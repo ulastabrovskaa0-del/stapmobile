@@ -1,0 +1,21 @@
+{
+  "name": "StapMobile — Магазин техники Apple",
+  "short_name": "StapMobile",
+  "description": "Оригинальная техника Apple, Sony, Dyson, Samsung в Вязьме и Сафоново",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#070d1d",
+  "theme_color": "#070d1d",
+  "icons": [
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "apple-touch-icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

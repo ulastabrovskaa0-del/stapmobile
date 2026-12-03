@@ -1,0 +1,667 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="StapMobile">
+<meta name="theme-color" content="#070d1d">
+<meta name="format-detection" content="telephone=no">
+<title>StapMobile </title><style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}body{background:radial-gradient(circle at 15% 10%,#1d3b82 0%,#070d1d 55%,#040812 100%);color:#f8fafc;padding-bottom:84px;min-height:100vh}
+.scroll-bar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#38bdf8,#0a84ff,#30d158);z-index:200;transition:width .1s}
+.w{max-width:1160px;margin:0 auto;padding:0 14px}a{text-decoration:none}
+header{background:rgba(7,13,29,0.82);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid rgba(255,255,255,0.09);padding:12px 0;position:sticky;top:0;z-index:20}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{padding:10px 15px;border-radius:12px;border:none;font-size:13px;font-weight:600;cursor:pointer;color:#fff;display:none;align-items:center;justify-content:center;transition:.2s}.btn:active{transform:scale(0.97)}
+.red{background:linear-gradient(135deg,#ff453a,#ff2d55)}.green{background:linear-gradient(135deg,#30d158,#28cd41)}.dark{background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.14)}
+.blue{background:linear-gradient(135deg,#0a84ff,#0066cc)}.cyan{background:linear-gradient(135deg,#32ade6,#007aff)}.orange{background:linear-gradient(135deg,#ff9f0a,#ff6b00)}.gbtn{background:#e2e8f0;color:#0f172a}
+.box{background:rgba(15,23,42,0.7);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,0.1);border-radius:22px;padding:20px;margin-top:18px;box-shadow:0 12px 32px rgba(0,0,0,0.35)}
+.stories-bar{display:flex;gap:12px;overflow-x:auto;padding:12px 2px 4px;margin-top:10px;scrollbar-width:none}.stories-bar::-webkit-scrollbar{display:none}
+.story-item{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;flex-shrink:0;width:74px;position:relative}
+.story-ring{width:66px;height:66px;border-radius:50%;padding:2.5px;background:linear-gradient(135deg,#38bdf8,#0a84ff,#ff3b30,#ff9f0a);display:flex;align-items:center;justify-content:center;transition:.2s}
+.story-item:active .story-ring{transform:scale(0.94)}
+.story-ring.add-ring{background:rgba(255,255,255,0.14);border:1px dashed #60a5fa}
+.story-ava{width:100%;height:100%;border-radius:50%;background:#0f172a;border:2.5px solid #070d1d;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff}
+.story-ava img{width:100%;height:100%;object-fit:cover}
+.story-lbl{font-size:11px;color:#cbd5e1;text-align:center;line-height:1.2;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.story-del{position:absolute;top:-2px;right:2px;width:20px;height:20px;border-radius:50%;border:none;background:#ff453a;color:#fff;font-size:11px;font-weight:800;display:none;align-items:center;justify-content:center;cursor:pointer;z-index:3}.admin-mode .story-del{display:flex}
+.story-view{max-width:390px!important;padding:12px!important;background:#090d16!important;color:#fff!important;border:1px solid rgba(255,255,255,0.18)}
+.story-prog{height:3px;background:rgba(255,255,255,0.22);border-radius:99px;overflow:hidden;margin-bottom:10px}.story-prog-fill{height:100%;width:0;background:#38bdf8}
+.story-media{position:relative;height:430px;border-radius:16px;overflow:hidden;background:#0f172a;display:flex;align-items:center;justify-content:center}
+.story-media img{width:100%;height:100%;object-fit:cover}
+.story-cap{position:absolute;left:0;right:0;bottom:0;padding:16px 14px 14px;background:linear-gradient(transparent,rgba(0,0,0,0.88));font-size:13px;line-height:1.4}
+.story-nav{position:absolute;top:0;bottom:0;width:35%;cursor:pointer;z-index:2}
+.bento-top{display:grid;grid-template-columns:1.65fr 1fr;gap:14px;margin-top:18px}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#0b1938,#1b3b82,#0d2047);background-size:200% 200%;animation:bgShift 8s ease infinite;padding:24px;border-radius:22px;border:1px solid rgba(96,165,250,0.3);display:flex;flex-direction:column;justify-content:space-between}
+.anim-title{font-size:27px;font-weight:800;letter-spacing:.5px;background:linear-gradient(90deg,#ffffff,#60a5fa,#38bdf8,#ffffff);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shineText 4s linear infinite}
+.ticker{overflow:hidden;white-space:nowrap;margin-top:12px;background:rgba(0,0,0,0.35);padding:7px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.08)}
+.ticker span{display:inline-block;padding-left:100%;animation:marquee 14s linear infinite;font-size:12px;font-weight:600;color:#93c5fd;letter-spacing:1.2px}
+@keyframes shineText{to{background-position:200% center}}@keyframes bgShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}@keyframes marquee{0%{transform:translate(0,0)}100%{transform:translate(-100%,0)}}
+.deal{background:linear-gradient(135deg,#ff3b30,#ff9500);color:#fff;border-radius:22px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;box-shadow:0 10px 28px rgba(255,59,48,0.28)}
+.warn{background:linear-gradient(135deg,rgba(245,158,11,0.16),rgba(234,88,12,0.14));border:1px solid rgba(251,191,36,0.45);color:#f8fafc;padding:13px 16px;border-radius:16px;margin-top:14px;font-size:13px;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,0.22)}.warn b,.warn a{color:#fde047!important;-webkit-text-fill-color:#fde047!important;text-decoration:none!important;font-weight:800;letter-spacing:.2px}
+.tabs{display:flex;gap:7px;overflow-x:auto;padding-bottom:6px;margin:14px 0;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tab{padding:8px 14px;border-radius:11px;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.06);color:#cbd5e1;cursor:pointer;font-weight:600;font-size:13px;white-space:nowrap;flex-shrink:0}.tab.active{background:#0a84ff;color:#fff;border-color:#0a84ff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:14px;grid-auto-flow:dense}
+.card{background:#ffffff;color:#0f172a;border-radius:18px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;position:relative;box-shadow:0 6px 20px rgba(0,0,0,0.18)}
+.card.feat{grid-column:span 2;background:linear-gradient(135deg,#ffffff 60%,#eef6ff 100%);border:2px solid #38bdf8}
+.card.wide{grid-column:span 2;background:linear-gradient(135deg,#0f172a,#1e293b);color:#f8fafc;border:1px solid rgba(56,189,248,0.35)}
+.card.wide .pic{background:rgba(255,255,255,0.07)}.card.wide .foot{border-top-color:rgba(255,255,255,0.12)}.card.wide p{color:#cbd5e1!important}
+.card{transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .25s ease,border-color .25s ease;transform-style:preserve-3d;will-change:transform}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s ease;background:radial-gradient(360px circle at var(--gx,50%) var(--gy,50%),rgba(56,189,248,0.22),transparent 65%)}
+.card.wide::after{background:radial-gradient(380px circle at var(--gx,50%) var(--gy,50%),rgba(96,165,250,0.26),transparent 65%)}
+.pic img{transition:transform .38s cubic-bezier(.22,1,.36,1)}
+@media(hover:hover) and (pointer:fine){
+  .card:hover{border-color:#38bdf8!important;box-shadow:0 18px 38px rgba(10,132,255,0.24),0 0 0 1px rgba(56,189,248,0.45)}
+  .card:hover::after{opacity:1}
+  .card:hover .pic img{transform:scale(1.065)}
+}
+header{box-shadow:0 8px 32px rgba(7,13,29,0.55),0 1px 0 rgba(96,165,250,0.18)}
+header .w.top > a{background:linear-gradient(90deg,#ffffff,#93c5fd,#ffffff);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:shineText 6s linear infinite}
+.status-pill{position:relative}
+.status-pill:not(.closed)::before{content:"";width:8px;height:8px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 0 rgba(74,222,128,0.7);animation:pulseDot 2s infinite;flex-shrink:0}
+@keyframes pulseDot{0%{box-shadow:0 0 0 0 rgba(74,222,128,0.7)}70%{box-shadow:0 0 0 8px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+.pic{position:relative;background:linear-gradient(110deg,#f8fafc 30%,#eef2f6 50%,#f8fafc 70%);background-size:200% 100%;animation:shimmerBg 2.2s ease-in-out infinite}
+.card.wide .pic{background:linear-gradient(110deg,rgba(255,255,255,0.06) 30%,rgba(255,255,255,0.13) 50%,rgba(255,255,255,0.06) 70%);background-size:200% 100%}
+@keyframes shimmerBg{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.card.reveal-init{opacity:1;transform:none}
+.card.reveal-in{opacity:1;transform:translateY(0);transition:opacity .45s ease,transform .45s cubic-bezier(.22,1,.36,1),box-shadow .25s ease,border-color .25s ease}
+.adm-acts{position:absolute;top:10px;right:10px;display:none;gap:5px;z-index:2}.admin-mode .adm-acts{display:flex}
+.adm-mini{border:none;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:700;color:#fff;cursor:pointer}
+.cimg-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:6px 10px;margin-bottom:6px;font-size:12px}.cimg-row img{width:34px;height:34px;object-fit:contain;border-radius:6px;background:#fff}
+.col-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:7px 0 3px}.col-dot{width:19px;height:19px;border-radius:50%;border:2px solid #cbd5e1;cursor:pointer;padding:0;transition:.15s;box-shadow:inset 0 0 0 1px rgba(0,0,0,0.12)}.col-dot.active{border-color:#0a84ff;transform:scale(1.18);box-shadow:0 0 0 2px rgba(10,132,255,0.3)}.col-lbl{font-size:11px;color:#64748b;font-weight:600;margin-left:2px}
+.mem-row{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0 3px}.mem-pill{padding:4px 8px;border-radius:7px;border:1px solid #cbd5e1;background:#f1f5f9;color:#0f172a;font-size:11px;font-weight:700;cursor:pointer}.mem-pill.active{background:#0a84ff;color:#fff;border-color:#0a84ff}
+.tag{background:#0f172a;color:#fff;font-size:11px;font-weight:700;padding:4px 9px;border-radius:8px;width:fit-content;margin-bottom:8px}.card.wide .tag{background:#0a84ff}
+.pic{background:#f8fafc;height:175px;border-radius:14px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;overflow:hidden;padding:6px;cursor:pointer}.admin-mode .pic{border:1px dashed #94a3b8}
+.pic img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px}.pic-hint{font-size:11px;color:#64748b;text-align:center;padding:8px}
+.foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #f1f5f9;padding-top:10px;margin-top:10px;gap:6px}
+.sub-link{font-size:11px;color:#0a84ff;background:none;border:none;cursor:pointer;margin-top:8px;text-align:left;padding:0;text-decoration:underline}
+.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin-top:14px}.gray{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:16px;padding:16px}
+.status-pill{display:none;align-items:center;gap:7px;padding:6px 12px;border-radius:99px;font-size:12px;font-weight:700;background:rgba(48,209,88,0.15);border:1px solid rgba(48,209,88,0.4);color:#4ade80}
+.status-pill.closed{background:rgba(255,69,58,0.15);border-color:rgba(255,69,58,0.4);color:#f87171}
+.map-box{margin-top:14px;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,0.14);height:260px}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.78);backdrop-filter:blur(6px);z-index:99;align-items:center;justify-content:center;padding:14px}.modal.open{display:flex}
+.mbox{background:#fff;color:#0f172a;border-radius:20px;padding:20px;width:100%;max-width:480px;max-height:88vh;overflow-y:auto}.inp{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;margin:5px 0 12px;font-size:16px}
+.prev-wrap{display:none;align-items:center;justify-content:space-between;background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:8px 12px;margin-bottom:12px;gap:10px}.prev-wrap img{height:64px;width:64px;object-fit:contain;border-radius:8px;background:#fff}
+.qv-pic{background:#f8fafc;height:220px;border-radius:16px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;padding:10px}.qv-pic img{max-width:100%;max-height:100%;object-fit:contain}
+.guar-box{background:#f0fdf4;border:1px solid #bbf7d0;color:#166534;border-radius:12px;padding:10px 12px;font-size:12px;margin:10px 0;line-height:1.45}
+.st-badge{border:none;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:800;cursor:pointer;transition:.15s;white-space:nowrap}
+.st-badge:active{transform:scale(0.95)}
+.st-new{background:#dbeafe;color:#1d4ed8}
+.st-work{background:#fef3c7;color:#b45309}
+.st-done{background:#dcfce7;color:#15803d}
+.lead-card{display:flex;justify-content:space-between;align-items:flex-start;padding:12px 0;border-bottom:1px solid #e2e8f0;gap:10px}
+.crow{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 0;border-bottom:1px solid #eee;gap:8px}.qbtn{padding:6px 11px;border:none;border-radius:7px;background:#e2e8f0;font-weight:bold;cursor:pointer}
+.toast{position:fixed;top:72px;right:16px;background:linear-gradient(135deg,#ff9f0a,#ff3b30);color:#fff;padding:14px 18px;border-radius:16px;font-size:13px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,0.45);z-index:120;display:none;cursor:pointer;max-width:330px;line-height:1.4}
+.top-up{position:fixed;right:16px;bottom:76px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,0.2);background:rgba(10,132,255,0.92);color:#fff;font-size:18px;font-weight:800;cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(0,0,0,0.4);z-index:40}
+.mnav{display:none;position:fixed;bottom:10px;left:12px;right:12px;background:rgba(11,19,38,0.92);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid rgba(255,255,255,0.16);border-radius:18px;padding:8px;z-index:35;justify-content:space-between;gap:7px;box-shadow:0 12px 32px rgba(0,0,0,0.55);transform:translateY(140%);opacity:0;pointer-events:none;transition:transform .32s cubic-bezier(.22,1,.36,1),opacity .25s ease}
+.mnav.show{transform:translateY(0);opacity:1;pointer-events:auto}
+.mnav a,.mnav button{flex:1;padding:10px 6px;border-radius:12px;border:1px solid rgba(255,255,255,0.1);font-size:12px;font-weight:700;color:#fff;text-align:center;cursor:pointer}
+.m-soc.tg{background:rgba(50,173,230,0.22);border-color:rgba(50,173,230,0.45);color:#7dd3fc}
+.m-soc.vk{background:rgba(10,132,255,0.22);border-color:rgba(10,132,255,0.45);color:#93c5fd}
+.m-soc.ya{background:rgba(255,69,58,0.22);border-color:rgba(255,69,58,0.45);color:#fca5a5}
+@media(max-width:780px){
+  body{padding-bottom:78px}
+  .bento-top,.grid2{grid-template-columns:1fr}
+  .hero .btns{display:none}
+  .anim-title{font-size:21px}
+  .mnav{display:flex}
+  .hide-m{display:none}
+  #cartBtn{padding:10px 16px;font-size:14px;font-weight:800;border-radius:14px;box-shadow:0 6px 20px rgba(10,132,255,0.45);letter-spacing:.2px}
+  .top-up{bottom:78px;right:14px;width:42px;height:42px}
+  .grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .card{padding:11px;border-radius:16px}
+  .card.feat,.card.wide{grid-column:span 2}
+  .pic{height:135px}
+  .foot{flex-direction:column;align-items:stretch}
+  .foot .btn{width:100%;padding:9px}
+}
+header{padding-top:calc(12px + env(safe-area-inset-top))!important}
+.toast{top:calc(72px + env(safe-area-inset-top))!important}
+.tag{background:linear-gradient(135deg,rgba(15,23,42,0.92),rgba(30,41,59,0.95));color:#f8fafc;border:1px solid rgba(56,189,248,0.38);box-shadow:0 4px 12px rgba(10,132,255,0.16);letter-spacing:.2px}
+.card.wide .tag{background:linear-gradient(135deg,#0a84ff,#0066cc);border-color:rgba(255,255,255,0.3)}
+.mem-pill{transition:all .2s cubic-bezier(.22,1,.36,1)}
+.mem-pill.active{background:linear-gradient(135deg,#0a84ff,#0066cc);color:#fff;border-color:#38bdf8;box-shadow:0 4px 12px rgba(10,132,255,0.38);transform:translateY(-1px)}
+@keyframes pricePulse{0%{color:#0a84ff;transform:scale(1.06)}100%{transform:scale(1)}}
+.price-flash{display:inline-block;animation:pricePulse .38s ease}
+.apple-footer{margin-top:26px;padding:24px 18px 28px;border-top:1px solid rgba(255,255,255,0.12);background:rgba(4,8,18,0.65);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:22px 22px 0 0;color:#94a3b8;font-size:12px;line-height:1.6}
+.apple-footer a{color:#cbd5e1;transition:.2s}.apple-footer a:hover{color:#38bdf8}
+.f-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:18px;margin-bottom:16px}
+.f-copy{display:none;align-items:center;gap:6px;padding:6px 11px;border-radius:9px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);color:#fde047;font-weight:700;cursor:pointer;font-size:12px;margin-top:6px}
+@media(max-width:780px){.f-grid{grid-template-columns:1fr;gap:12px}}
+#grid{position:relative}
+.grid-glow{pointer-events:none!important;position:fixed;width:440px;height:440px;border-radius:50%;pointer-events:none;z-index:1;opacity:0;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(56,189,248,0.22) 0%,rgba(10,132,255,0.10) 42%,transparent 72%);transition:opacity .35s ease;will-change:left,top}
+#grid .card{transition:transform .38s cubic-bezier(.22,1,.36,1),box-shadow .38s cubic-bezier(.22,1,.36,1),border-color .35s ease,opacity .35s ease,filter .35s ease;transform-style:preserve-3d;will-change:transform}
+#grid.has-hover .card:not(.is-hovered){opacity:.88;transform:scale(.992)}
+#grid .card.is-hovered{opacity:1!important;border-color:#38bdf8!important;box-shadow:0 22px 44px rgba(10,132,255,0.28),0 0 0 1.5px rgba(56,189,248,0.55);z-index:4}
+#grid .card.is-hovered .pic img{transform:scale(1.07)}
+.upsell-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:11px;margin:12px 0}
+.upsell-list{display:flex;flex-direction:column;gap:7px;margin-top:7px}
+.upsell-item{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:7px 10px;gap:8px}
+.upsell-btn{border:none;border-radius:8px;padding:6px 10px;background:#eff6ff;color:#0a84ff;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:.15s}
+.upsell-btn:active{transform:scale(0.95)}
+.upsell-btn.added{background:#dcfce7;color:#15803d}
+.pic{height:185px!important;padding:12px!important;display:flex!important;align-items:center!important;justify-content:center!important}
+.pic img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;border-radius:12px!important}
+.qv-pic{height:230px!important;padding:14px!important}
+.qv-pic img{width:100%!important;height:100%!important;object-fit:contain!important}
+@media(max-width:780px){.pic{height:140px!important;padding:8px!important}}
+body:not(.admin-mode) #addProdBtn,body:not(.admin-mode) #leadsBtn,body:not(.admin-mode) #adminBtn,body:not(.admin-mode) #cloudBtn,body:not(.admin-mode) #catsBtn,body:not(.admin-mode) #upsellsBtn,body:not(.admin-mode) #botLinkBtn,body:not(.admin-mode) #mLeadsBtn{display:none!important}
+.pic{height:185px!important;padding:10px!important;display:flex!important;align-items:center!important;justify-content:center!important;background:#ffffff!important;animation:none!important}
+.card.wide .pic{background:rgba(255,255,255,0.06)!important}
+</style></head><body >
+<div id="scrollBar" class="scroll-bar" style="width: 10.720887%;"></div><div id="adminToast" class="toast" onclick="openLeads()"></div>
+<button type="button" id="topUpBtn" class="top-up" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="display: none;">↑</button>
+<header><div class="w top"><a href="#" style="color:#fff;font-size:20px;font-weight:800"> StapMobile</a><div class="btns">
+<a href="https://yandex.ru/maps/org/stapmobile/47456806836/reviews/?ll=34.297417%2C55.206047&amp;tab=reviews&amp;z=15" target="_blank" rel="noopener" class="btn red hide-m">★ Яндекс 5.0</a>
+<a href="https://t.me" target="_blank" rel="noopener" class="btn cyan" id="botLinkBtn" style="display:none;">🤖 Бот Заказов</a>
+<button type="button" class="btn cyan" id="cloudBtn" style="display:none;" onclick="openModal('cloudM')">☁️ Облако / Бот</button>
+<button type="button" class="btn dark" id="catsBtn" style="display:none;" onclick="openCatsModal()">🗂 Категории</button><button type="button" class="btn dark" id="upsellsBtn" style="display:none;" onclick="openUpsellsModal()">🎁 Аксессуары</button>
+<button type="button" class="btn orange" id="leadsBtn" style="display:none;" onclick="openLeads()">📩 Заявки (0/0)</button>
+<button type="button" class="btn green" id="addProdBtn" style="display:none;" onclick="openProductModal(null)">+ Товар</button>
+<button type="button" class="btn dark" id="adminBtn" style="display:none;" onclick="logoutAdmin()">🔓 Выйти</button>
+<button type="button" class="btn blue" id="cartBtn" onclick="openCart()">🛒 Корзина (0)</button><button type="button" class="btn dark hide-m" id="pwaBtn" onclick="installPWA()">📲 На экран</button>
+</div></div></header><div class="w">
+<div id="storiesBar" class="stories-bar"><div class="story-item" onclick="openStoryAdd()"><div class="story-ring add-ring"><div class="story-ava">+</div></div><span class="story-lbl">Добавить</span></div><div class="story-item" onclick="openStoryView(0)"><button type="button" class="story-del" onclick="event.stopPropagation();deleteStory(101)">✕</button><div class="story-ring"><div class="story-ava"><img src="stap_photos/17pro_blue.png" onerror="this.style.display='none'" style="display: none;"></div></div><span class="story-lbl">Выдача 17 Pro</span></div><div class="story-item" onclick="openStoryView(1)"><button type="button" class="story-del" onclick="event.stopPropagation();deleteStory(102)">✕</button><div class="story-ring"><div class="story-ava"><img src="stap_photos/17_air.png" onerror="this.style.display='none'" style="display: none;"></div></div><span class="story-lbl">iPhone 17 Air</span></div><div class="story-item" onclick="openStoryView(2)"><button type="button" class="story-del" onclick="event.stopPropagation();deleteStory(103)">✕</button><div class="story-ring"><div class="story-ava"><img src="stap_photos/17promax_orange.png" onerror="this.style.display='none'" style="display: none;"></div></div><span class="story-lbl">Рассрочка 0%</span></div><div class="story-item" onclick="openStoryView(3)"><button type="button" class="story-del" onclick="event.stopPropagation();deleteStory(104)">✕</button><div class="story-ring"><div class="story-ava"><img src="stap_photos/dyson.png" onerror="this.style.display='none'" style="display: none;"></div></div><span class="story-lbl">Dyson Оригинал</span></div><div class="story-item" onclick="openStoryView(4)"><button type="button" class="story-del" onclick="event.stopPropagation();deleteStory(105)">✕</button><div class="story-ring"><div class="story-ava"><img src="stap_photos/16_promax.png" onerror="this.style.display='none'" style="display: none;"></div></div><span class="story-lbl">Trade-In</span></div></div>
+<div class="bento-top">
+<div class="hero"><div><div class="anim-title">STAPMOBILE  • ВЯЗЬМА И САФОНОВО</div>
+<p style="color:#cbd5e1;font-size:13px;margin-top:6px">ул. 25 Октября, 2 • Оригинал Apple, Sony, Dyson, Samsung • Рассрочка 0-0-36</p>
+<div class="ticker"><span>APPLE • SONY PLAYSTATION • DYSON • SAMSUNG • РЕЙТИНГ 5.0 ★ НА ЯНДЕКС КАРТАХ • ГАРАНТИЯ 1 ГОД</span></div></div>
+<div class="btns" style="margin-top:16px">
+<a href="https://yandex.ru/maps/org/stapmobile/47456806836/reviews/?ll=34.297417%2C55.206047&amp;tab=reviews&amp;z=15" target="_blank" rel="noopener" class="btn red">Яндекс Отзывы (128 фото)</a>
+<a href="https://t.me/stapmobile" target="_blank" rel="noopener" class="btn cyan">Telegram</a>
+<a href="https://vk.link/stapmobile" target="_blank" rel="noopener" class="btn blue">ВКонтакте</a></div></div>
+<div class="deal"><div><span style="background:rgba(0,0,0,0.28);padding:4px 9px;border-radius:7px;font-size:11px;font-weight:700">🔥 ПРЕДЛОЖЕНИЕ ДНЯ</span>
+<h3 style="margin-top:10px;font-size:19px">iPhone 17 Pro 256GB</h3><p style="font-size:13px;margin-top:6px;opacity:.95">Рассрочка 0-0-36 от 2 902 ₽/мес + защитное стекло в подарок!</p></div>
+<button type="button" class="btn" style="background:#0f172a;width:100%" onclick="addToCart(this,'iPhone 17 Pro 256GB (Акция дня)',104500)">Забрать по акции</button></div>
+</div>
+<div class="warn">⚠️ Единственный номер для связи и переводов: <b><a href="tel:+79206604444" style="color:#fde047;-webkit-text-fill-color:#fde047;text-decoration:none">8 (920) 660-44-44</a> Роман Игоревич Б.</b> Других номеров нет!</div>
+<section class="box"><div class="top"><h2>Каталог техники</h2><input id="q" placeholder="Поиск модели..." oninput="onSearchInput()" style="padding:9px 13px;border:1px solid rgba(255,255,255,0.2);border-radius:11px;background:rgba(255,255,255,0.08);color:#fff;width:100%;max-width:260px"></div>
+<div class="tabs" id="catTabs"><button type="button" class="tab active" onclick="setCat('all',this)">Все</button><button type="button" class="tab" onclick="setCat('sale',this)">🔥 Скидки / Б/У</button><button type="button" class="tab" onclick="setCat('ip17air',this)">iPhone 17 Air</button><button type="button" class="tab" onclick="setCat('ip17',this)">iPhone 17</button><button type="button" class="tab" onclick="setCat('ip17pro',this)">iPhone 17 Pro / Max</button><button type="button" class="tab" onclick="setCat('ip16',this)">iPhone 16</button><button type="button" class="tab" onclick="setCat('ip15',this)">iPhone 15</button><button type="button" class="tab" onclick="setCat('ds',this)">Dyson и Samsung</button><button type="button" class="tab" onclick="setCat('ap',this)">AirPods и Watch</button><button type="button" class="tab" onclick="setCat('ps',this)">MacBook и PS5</button></div>
+<input type="file" id="quickPhoto" accept="image/*" style="display:none" onchange="uploadCardPhoto(this)"><div id="gridGlow" class="grid-glow" style="opacity: 0; left: 779.9px; top: 489.2px;"></div><div class="grid" id="grid" data-flow-bound="1"><div class="card feat reveal-in"><div class="adm-acts"><button type="button" class="adm-mini" style="background:#475569" onclick="event.stopPropagation();moveProduct(1,-1)">↑</button><button type="button" class="adm-mini" style="background:#475569" onclick="event.stopPropagation();moveProduct(1,1)">↓</button><button type="button" class="adm-mini" style="background:#30d158" onclick="event.stopPropagation();toggleCardSpan(1)">↔</button><button type="button" class="adm-mini" style="background:#8b5cf6" onclick="event.stopPropagation();duplicateProduct(1)">⧉</button><button type="button" class="adm-mini" style="background:#0a84ff" onclick="event.stopPropagation();openProductModal(1)">✎</button><button type="button" class="adm-mini" style="background:#ff453a" onclick="event.stopPropagation();deleteProduct(1)">✕</button></div><div><span class="tag">★ Выбор покупателей</span><div class="pic" onclick="onPicClick(1)"><img src="stap_photos/prod_1.jpg" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="pic-hint" style="display:none">📷 Нет фото<br><b>iPhone 17 Pro Синий</b></div></div><b style="cursor:pointer" onclick="openQuickView(1)">iPhone 17 Pro Синий</b><div class="mem-row"><button type="button" class="mem-pill active" onclick="event.stopPropagation();pickMem(1,'256GB')">256GB</button><button type="button" class="mem-pill" onclick="event.stopPropagation();pickMem(1,'512GB')">512GB</button><button type="button" class="mem-pill" onclick="event.stopPropagation();pickMem(1,'1TB')">1TB</button></div><p style="font-size:12px;color:#64748b;margin-top:4px">Deep Blue • Тройная камера Pro • Гарантия 1 год</p><button type="button" class="sub-link" onclick="openNotify('iPhone 17 Pro Синий 256GB')">🔔 Узнать о торге / поступлении</button></div><div class="foot"><div><b class="">104&nbsp;500 ₽</b><div style="font-size:11px;color:#64748b">от 2&nbsp;903 ₽/мес</div></div><button type="button" class="btn blue" onclick="event.stopPropagation();addToCart(this,'iPhone 17 Pro Синий 256GB',104500)">В корзину</button></div></div><div class="card reveal-in" style="transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s, border-color 0.35s, opacity 0.35s; --gx: 138.0px; --gy: 115.7px;"><div class="adm-acts"><button type="button" class="adm-mini" style="background:#475569" onclick="event.stopPropagation();moveProduct(2,-1)">↑</button><button type="button" class="adm-mini" style="background:#475569" onclick="event.stopPropagation();moveProduct(2,1)">↓</button><button type="button" class="adm-mini" style="background:#30d158" onclick="event.stopPropagation();toggleCardSpan(2)">↔</button><button type="button" class="adm-mini" style="background:#8b5cf6" onclick="event.stopPropagation();duplicateProduct(2)">⧉</button><button type="button" class="adm-mini" style="background:#0a84ff" onclick="event.stopPropagation();openProductModal(2)">✎</button><button type="button" class="adm-mini" style="background:#ff453a" onclick="event.stopPropagation();deleteProduct(2)">✕</button></div><div><span class="tag">Pro серия</span><div class="pic" onclick="onPicClick(2)"><img src="stap_photos/prod_2.jpg" onerror="this.style.display='none';this.nextElementSibling.style.display='block'" style="transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);"><div class="pic-hint" style="display:none">📷 Нет фото<br><b>iPhone 17 Pro Чёрный</b></div></div><b style="cursor:pointer" onclick="openQuickView(2)">iPhone 17 Pro Чёрный</b><div class="mem-row"><button type="button" class="mem-pill active" onclick="event.stopPropagation();pickMem(2,'256GB')">256GB</button><button type="button" class="mem-pill" onclick="event.stopPropagation();pickMem(2,'512GB')">512GB</button></div><p style="font-size:12px;color:#64748b;margin-top:4px">Space Black • 120 Гц ProMotion • Новый запечатанный</p><button type="button" class="sub-link" onclick="openNotify('iPhone 17 Pro Чёрный 256GB')">🔔 Узнать о торге / поступлении</button></div><div class="foot"><div><b class="">104&nbsp;500 ₽</b><div style="font-size:11px;color:#64748b">от 2&nbsp;903 ₽/мес</div></div><button type="button" class="btn blue" onclick="event.stopPropagation();addToCart(this,'iPhone 17 Pro Чёрный 256GB',104500)">В корзину</button></div></div><div class="card reveal-in"><div class="adm-acts"><button type="button" class="adm-mini" style="background:#475569" onclick="event.stopPropagation();moveProduct(3,-1)">↑</button><button type="button" class="adm-mini" style="background:#475569" onclick="event.stopPropagation();moveProduct(3,1)">↓</button><button type="button" class="adm-mini" style="background:#30d158" onclick="event.stopPropagation();toggleCardSpan(3)">↔</button><button type="button" class="adm-mini" style="background:#8b5cf6" onclick="event.stopPropagation();duplicateProduct(3)">⧉</button><button type="button" class="adm-mini" style="background:#0a84ff" onclick="event.stopPropagation();openProductModal(3)">✎</button><button type="button" class="adm-mini" style="background:#ff453a" onclick="event.stopPropagation();deleteProduct(3)">✕</button></div><div><span class="tag">Хит продаж</span><div class="pic" onclick="onPicClick(3)"><img src="stap_photos/prod_3.png" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="pic-hint" style="display:none">📷 Нет фото<br><b>iPhone 17 Синий</b></div></div><b style="cursor:pointer" onclick="openQuickView(3)">iPhone 17 Синий</b><div class="mem-row"><button type="button" class="mem-pill active" onclick="event.stopPropagation();pickMem(3,'128GB')">128GB</button><button type="button" class="mem-pill" onclick="event.stopPropagation();pickMem(3,'256GB')">256GB</button><button type="button" class="mem-pill" onclick="event.stopPropagation();pickMem(3,'512GB')">512GB</button></div><p style="font-size:12px;color:#64748b;margin-top:4px">Заводская пломба • Гарантия 1 год</p><button type="button" class="sub-link" onclick="openNotify('iPhone 17 Синий 128GB')">🔔 Узнать о торге / поступлении</button></div><div class="foot"><div><b class="">78&nbsp;990 ₽</b><div style="font-size:11px;color:#64748b">от 2&nbsp;194 ₽/мес</div></div><button type="button" class="btn blue" onclick="event.stopPropagation();addToCart(this,'iPhone 17 Синий 128GB',78990)">В корзину</button></div></div><div class="card reveal-in"><div class="adm-acts"><button type="button" class="adm-mini" style="background:#475569" onclick="event.stopPropagation();moveProduct(4,-1)">↑</button><button type="button" class="adm-mini" style="background:#475569" onclick="event.stopPropagation();moveProduct(4,1)">↓</button><button type="button" class="adm-mini" style="background:#30d158" onclick="event.stopPropagation();toggleCardSpan(4)">↔</button><button type="button" class="adm-mini" style="background:#8b5cf6" onclick="event.stopPropagation();duplicateProduct(4)">⧉</button><button type="button" class="adm-mini" style="background:#0a84ff" onclick="event.stopPropagation();openProductModal(4)">✎</button><button type="button" class="adm-mini" style="background:#ff453a" onclick="event.stopPropagation();deleteProduct(4)">✕</button></div><div><span class="tag">В наличии</span><div class="pic" onclick="onPicClick(4)"><img src="stap_photos/prod_4.jpg" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="pic-hint" style="display:none">📷 Нет фото<br><b>iPhone 17 Розовый</b></div></div><b style="cursor:pointer" onclick="openQuickView(4)">iPhone 17 Розовый</b><div class="mem-row"><button type="button" class="mem-pill active" onclick="event.stopPropagation();pickMem(4,'128GB')">128GB</button><button type="button" class="mem-pill" onclick="event.stopPropagation();pickMem(4,'256GB')">256GB</button></div><p style="font-size:12px;color:#64748b;margin-top:4px">Новый оригинал • Проверка до оплаты</p><button type="button" class="sub-link" onclick="openNotify('iPhone 17 Розовый 128GB')">🔔 Узнать о торге / поступлении</button></div><div class="foot"><div><b class="">79&nbsp;200 ₽</b><div style="font-size:11px;color:#64748b">от 2&nbsp;200 ₽/мес</div></div><button type="button" class="btn blue" onclick="event.stopPropagation();addToCart(this,'iPhone 17 Розовый 128GB',79200)">В корзину</button></div></div><div class="card feat reveal-in" style="transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s, border-color 0.35s, opacity 0.35s; --gx: 418.7px; --gy: -412.0px;"><div class="adm-acts"><button type="button" class="adm-mini" style="background:#475569" onclick="event.stopPropagation();moveProduct(5,-1)">↑</button><button type="button" class="adm-mini" style="background:#475569" onclick="event.stopPropagation();moveProduct(5,1)">↓</button><button type="button" class="adm-mini" style="background:#30d158" onclick="event.stopPropagation();toggleCardSpan(5)">↔</button><button type="button" class="adm-mini" style="background:#8b5cf6" onclick="event.stopPropagation();duplicateProduct(5)">⧉</button><button type="button" class="adm-mini" style="background:#0a84ff" onclick="event.stopPropagation();openProductModal(5)">✎</button><button type="button" class="adm-mini" style="background:#ff453a" onclick="event.stopPropagation();deleteProduct(5)">✕</button></div><div><span class="tag">Новинка 2026</span><div class="pic" onclick="onPicClick(5)"><img src="stap_photos/prod_5.png" onerror="this.style.display='none';this.nextElementSibling.style.display='block'" style="transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);"><div class="pic-hint" style="display:none">📷 Нет фото<br><b>iPhone 17 Air Black</b></div></div><b style="cursor:pointer" onclick="openQuickView(5)">iPhone 17 Air Black</b><div class="mem-row"><button type="button" class="mem-pill active" onclick="event.stopPropagation();pickMem(5,'256GB')">256GB</button><button type="button" class="mem-pill" onclick="event.stopPropagation();pickMem(5,'512GB')">512GB</button></div><p style="font-size:12px;color:#64748b;margin-top:4px">Ультратонкий титановый корпус нового поколения • Гарантия 1 год</p><button type="button" class="sub-link" onclick="openNotify('iPhone 17 Air Black 256GB')">🔔 Узнать о торге / поступлении</button></div><div class="foot"><div><b class="">85&nbsp;000 ₽</b><div style="font-size:11px;color:#64748b">от 2&nbsp;361 ₽/мес</div></div><button type="button" class="btn blue" onclick="event.stopPropagation();addToCart(this,'iPhone 17 Air Black 256GB',85000)">В корзину</button></div></div><div class="card reveal-in"><div class="adm-acts"><button type="button" class="adm-mini" style="background:#475569" onclick="event.stopPropagation();moveProduct(6,-1)">↑</button><button type="button" class="adm-mini" style="background:#475569" onclick="event.stopPropagation();moveProduct(6,1)">↓</button><button type="button" class="adm-mini" style="background:#30d158" onclick="event.stopPropagation();toggleCardSpan(6)">↔</button><button type="button" class="adm-mini" style="background:#8b5cf6" onclick="event.stopPropagation();duplicateProduct(6)">⧉</button><button type="button" class="adm-mini" style="background:#0a84ff" onclick="event.stopPropagation();openProductModal(6)">✎</button><button type="button" class="adm-mini" style="background:#ff453a" onclick="event.stopPropagation();deleteProduct(6)">✕</button></div><div><span class="tag">Флагман</span><div class="pic" onclick="onPicClick(6)"><img src="stap_photos/prod_6.png" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="pic-hint" style="display:none">📷 Нет фото<br><b>iPhone 17 Pro Max Orange</b></div></div><b style="cursor:pointer" onclick="openQuickView(6)">iPhone 17 Pro Max Orange</b><div class="mem-row"><button type="button" class="mem-pill active" onclick="event.stopPropagation();pickMem(6,'256GB')">256GB</button><button type="button" class="mem-pill" onclick="event.stopPropagation();pickMem(6,'512GB')">512GB</button><button type="button" class="mem-pill" onclick="event.stopPropagation();pickMem(6,'1TB')">1TB</button></div><p style="font-size:12px;color:#64748b;margin-top:4px">Cosmic Orange • Гарантия 1 год</p><button type="button" class="sub-link" onclick="openNotify('iPhone 17 Pro Max Orange 256GB')">🔔 Узнать о торге / поступлении</button></div><div class="foot"><div><b class="">113&nbsp;200 ₽</b><div style="font-size:11px;color:#64748b">от 3&nbsp;144 ₽/мес</div></div><button type="button" class="btn blue" onclick="event.stopPropagation();addToCart(this,'iPhone 17 Pro Max Orange 256GB',113200)">В корзину</button></div></div><div class="card reveal-in"><div class="adm-acts"><button type="button" class="adm-mini" style="background:#475569" onclick="event.stopPropagation();moveProduct(7,-1)">↑</button><button type="button" class="adm-mini" style="background:#475569" onclick="event.stopPropagation();moveProduct(7,1)">↓</button><button type="button" class="adm-mini" style="background:#30d158" onclick="event.stopPropagation();toggleCardSpan(7)">↔</button><button type="button" class="adm-mini" style="background:#8b5cf6" onclick="event.stopPropagation();duplicateProduct(7)">⧉</button><button type="button" class="adm-mini" style="background:#0a84ff" onclick="event.stopPropagation();openProductModal(7)">✎</button><button type="button" class="adm-mini" style="background:#ff453a" onclick="event.stopPropagation();deleteProduct(7)">✕</button></div><div><span class="tag">Выгодно</span><div class="pic" onclick="onPicClick(7)"><img src="stap_photos/prod_7.png" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="pic-hint" style="display:none">📷 Нет фото<br><b>iPhone 16 Pro Max Desert</b></div></div><b style="cursor:pointer" onclick="openQuickView(7)">iPhone 16 Pro Max Desert</b><div class="mem-row"><button type="button" class="mem-pill active" onclick="event.stopPropagation();pickMem(7,'256GB')">256GB</button><button type="button" class="mem-pill" onclick="event.stopPropagation();pickMem(7,'512GB')">512GB</button></div><p style="font-size:12px;color:#64748b;margin-top:4px">Титановый корпус • В наличии</p><button type="button" class="sub-link" onclick="openNotify('iPhone 16 Pro Max Desert 256GB')">🔔 Узнать о торге / поступлении</button></div><div class="foot"><div><b class="">98&nbsp;500 ₽</b><div style="font-size:11px;color:#64748b">от 2&nbsp;736 ₽/мес</div></div><button type="button" class="btn blue" onclick="event.stopPropagation();addToCart(this,'iPhone 16 Pro Max Desert 256GB',98500)">В корзину</button></div></div><div class="card reveal-in"><div class="adm-acts"><button type="button" class="adm-mini" style="background:#475569" onclick="event.stopPropagation();moveProduct(8,-1)">↑</button><button type="button" class="adm-mini" style="background:#475569" onclick="event.stopPropagation();moveProduct(8,1)">↓</button><button type="button" class="adm-mini" style="background:#30d158" onclick="event.stopPropagation();toggleCardSpan(8)">↔</button><button type="button" class="adm-mini" style="background:#8b5cf6" onclick="event.stopPropagation();duplicateProduct(8)">⧉</button><button type="button" class="adm-mini" style="background:#0a84ff" onclick="event.stopPropagation();openProductModal(8)">✎</button><button type="button" class="adm-mini" style="background:#ff453a" onclick="event.stopPropagation();deleteProduct(8)">✕</button></div><div><span class="tag">В наличии</span><div class="pic" onclick="onPicClick(8)"><img src="stap_photos/prod_8.png" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="pic-hint" style="display:none">📷 Нет фото<br><b>iPhone 15 Pro Black</b></div></div><b style="cursor:pointer" onclick="openQuickView(8)">iPhone 15 Pro Black</b><div class="mem-row"><button type="button" class="mem-pill active" onclick="event.stopPropagation();pickMem(8,'128GB')">128GB</button><button type="button" class="mem-pill" onclick="event.stopPropagation();pickMem(8,'256GB')">256GB</button></div><p style="font-size:12px;color:#64748b;margin-top:4px">Оригинал • Гарантия 1 год</p><button type="button" class="sub-link" onclick="openNotify('iPhone 15 Pro Black 128GB')">🔔 Узнать о торге / поступлении</button></div><div class="foot"><div><b class="">74&nbsp;990 ₽</b><div style="font-size:11px;color:#64748b">от 2&nbsp;083 ₽/мес</div></div><button type="button" class="btn blue" onclick="event.stopPropagation();addToCart(this,'iPhone 15 Pro Black 128GB',74990)">В корзину</button></div></div><div class="card reveal-in"><div class="adm-acts"><button type="button" class="adm-mini" style="background:#475569" onclick="event.stopPropagation();moveProduct(9,-1)">↑</button><button type="button" class="adm-mini" style="background:#475569" onclick="event.stopPropagation();moveProduct(9,1)">↓</button><button type="button" class="adm-mini" style="background:#30d158" onclick="event.stopPropagation();toggleCardSpan(9)">↔</button><button type="button" class="adm-mini" style="background:#8b5cf6" onclick="event.stopPropagation();duplicateProduct(9)">⧉</button><button type="button" class="adm-mini" style="background:#0a84ff" onclick="event.stopPropagation();openProductModal(9)">✎</button><button type="button" class="adm-mini" style="background:#ff453a" onclick="event.stopPropagation();deleteProduct(9)">✕</button></div><div><span class="tag">🔥 Скидки / Б/У</span><div class="pic" onclick="onPicClick(9)"><img src="stap_photos/prod_9.png" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="pic-hint" style="display:none">📷 Нет фото<br><b>iPhone 14 Pro Purple (Б/У АКБ 89%)</b></div></div><b style="cursor:pointer" onclick="openQuickView(9)">iPhone 14 Pro Purple (Б/У АКБ 89%)</b><div class="mem-row"><button type="button" class="mem-pill active" onclick="event.stopPropagation();pickMem(9,'128GB')">128GB</button></div><p style="font-size:12px;color:#64748b;margin-top:4px">Без вскрытий и ремонтов • Остаток АКБ 89%</p><button type="button" class="sub-link" onclick="openNotify('iPhone 14 Pro Purple (Б/У АКБ 89%) 128GB')">🔔 Узнать о торге / поступлении</button></div><div class="foot"><div><b class="">48&nbsp;990 ₽</b><div style="font-size:11px;color:#64748b">от 1&nbsp;361 ₽/мес</div></div><button type="button" class="btn blue" onclick="event.stopPropagation();addToCart(this,'iPhone 14 Pro Purple (Б/У АКБ 89%) 128GB',48990)">В корзину</button></div></div><div class="card reveal-in"><div class="adm-acts"><button type="button" class="adm-mini" style="background:#475569" onclick="event.stopPropagation();moveProduct(10,-1)">↑</button><button type="button" class="adm-mini" style="background:#475569" onclick="event.stopPropagation();moveProduct(10,1)">↓</button><button type="button" class="adm-mini" style="background:#30d158" onclick="event.stopPropagation();toggleCardSpan(10)">↔</button><button type="button" class="adm-mini" style="background:#8b5cf6" onclick="event.stopPropagation();duplicateProduct(10)">⧉</button><button type="button" class="adm-mini" style="background:#0a84ff" onclick="event.stopPropagation();openProductModal(10)">✎</button><button type="button" class="adm-mini" style="background:#ff453a" onclick="event.stopPropagation();deleteProduct(10)">✕</button></div><div><span class="tag">Dyson</span><div class="pic" onclick="onPicClick(10)"><img src="stap_photos/prod_10.jpg" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="pic-hint" style="display:none">📷 Нет фото<br><b>Стайлер Dyson Airwrap Complete</b></div></div><b style="cursor:pointer" onclick="openQuickView(10)">Стайлер Dyson Airwrap Complete</b><p style="font-size:12px;color:#64748b;margin-top:4px">Оригинал • Полный комплект в фирменном кейсе</p><button type="button" class="sub-link" onclick="openNotify('Стайлер Dyson Airwrap Complete')">🔔 Узнать о торге / поступлении</button></div><div class="foot"><div><b class="">49&nbsp;990 ₽</b><div style="font-size:11px;color:#64748b">от 1&nbsp;389 ₽/мес</div></div><button type="button" class="btn blue" onclick="event.stopPropagation();addToCart(this,'Стайлер Dyson Airwrap Complete',49990)">В корзину</button></div></div><div class="card reveal-in"><div class="adm-acts"><button type="button" class="adm-mini" style="background:#475569" onclick="event.stopPropagation();moveProduct(11,-1)">↑</button><button type="button" class="adm-mini" style="background:#475569" onclick="event.stopPropagation();moveProduct(11,1)">↓</button><button type="button" class="adm-mini" style="background:#30d158" onclick="event.stopPropagation();toggleCardSpan(11)">↔</button><button type="button" class="adm-mini" style="background:#8b5cf6" onclick="event.stopPropagation();duplicateProduct(11)">⧉</button><button type="button" class="adm-mini" style="background:#0a84ff" onclick="event.stopPropagation();openProductModal(11)">✎</button><button type="button" class="adm-mini" style="background:#ff453a" onclick="event.stopPropagation();deleteProduct(11)">✕</button></div><div><span class="tag">Samsung</span><div class="pic" onclick="onPicClick(11)"><img src="stap_photos/prod_11.jpg" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="pic-hint" style="display:none">📷 Нет фото<br><b>Samsung Galaxy S25 Ultra</b></div></div><b style="cursor:pointer" onclick="openQuickView(11)">Samsung Galaxy S25 Ultra</b><div class="mem-row"><button type="button" class="mem-pill active" onclick="event.stopPropagation();pickMem(11,'256GB')">256GB</button><button type="button" class="mem-pill" onclick="event.stopPropagation();pickMem(11,'512GB')">512GB</button><button type="button" class="mem-pill" onclick="event.stopPropagation();pickMem(11,'1TB')">1TB</button></div><p style="font-size:12px;color:#64748b;margin-top:4px">12GB RAM • Стилус S-Pen • Камера 200 Мп</p><button type="button" class="sub-link" onclick="openNotify('Samsung Galaxy S25 Ultra 256GB')">🔔 Узнать о торге / поступлении</button></div><div class="foot"><div><b class="">104&nbsp;990 ₽</b><div style="font-size:11px;color:#64748b">от 2&nbsp;916 ₽/мес</div></div><button type="button" class="btn blue" onclick="event.stopPropagation();addToCart(this,'Samsung Galaxy S25 Ultra 256GB',104990)">В корзину</button></div></div><div class="card reveal-in"><div class="adm-acts"><button type="button" class="adm-mini" style="background:#475569" onclick="event.stopPropagation();moveProduct(12,-1)">↑</button><button type="button" class="adm-mini" style="background:#475569" onclick="event.stopPropagation();moveProduct(12,1)">↓</button><button type="button" class="adm-mini" style="background:#30d158" onclick="event.stopPropagation();toggleCardSpan(12)">↔</button><button type="button" class="adm-mini" style="background:#8b5cf6" onclick="event.stopPropagation();duplicateProduct(12)">⧉</button><button type="button" class="adm-mini" style="background:#0a84ff" onclick="event.stopPropagation();openProductModal(12)">✎</button><button type="button" class="adm-mini" style="background:#ff453a" onclick="event.stopPropagation();deleteProduct(12)">✕</button></div><div><span class="tag">Оригинал</span><div class="pic" onclick="onPicClick(12)"><img src="stap_photos/prod_12.jpg" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="pic-hint" style="display:none">📷 Нет фото<br><b>Apple AirPods Pro 2 (USB-C)</b></div></div><b style="cursor:pointer" onclick="openQuickView(12)">Apple AirPods Pro 2 (USB-C)</b><p style="font-size:12px;color:#64748b;margin-top:4px">Шумоподавление • Кейс MagSafe</p><button type="button" class="sub-link" onclick="openNotify('Apple AirPods Pro 2 (USB-C)')">🔔 Узнать о торге / поступлении</button></div><div class="foot"><div><b class="">21&nbsp;990 ₽</b><div style="font-size:11px;color:#64748b">от 611 ₽/мес</div></div><button type="button" class="btn blue" onclick="event.stopPropagation();addToCart(this,'Apple AirPods Pro 2 (USB-C)',21990)">В корзину</button></div></div><div class="card reveal-in"><div class="adm-acts"><button type="button" class="adm-mini" style="background:#475569" onclick="event.stopPropagation();moveProduct(13,-1)">↑</button><button type="button" class="adm-mini" style="background:#475569" onclick="event.stopPropagation();moveProduct(13,1)">↓</button><button type="button" class="adm-mini" style="background:#30d158" onclick="event.stopPropagation();toggleCardSpan(13)">↔</button><button type="button" class="adm-mini" style="background:#8b5cf6" onclick="event.stopPropagation();duplicateProduct(13)">⧉</button><button type="button" class="adm-mini" style="background:#0a84ff" onclick="event.stopPropagation();openProductModal(13)">✎</button><button type="button" class="adm-mini" style="background:#ff453a" onclick="event.stopPropagation();deleteProduct(13)">✕</button></div><div><span class="tag">Sony PS5</span><div class="pic" onclick="onPicClick(13)"><img src="stap_photos/prod_13.jpg" onerror="this.style.display='none';this.nextElementSibling.style.display='block'"><div class="pic-hint" style="display:none">📷 Нет фото<br><b>Sony PlayStation 5 Slim</b></div></div><b style="cursor:pointer" onclick="openQuickView(13)">Sony PlayStation 5 Slim</b><div class="mem-row"><button type="button" class="mem-pill active" onclick="event.stopPropagation();pickMem(13,'1TB')">1TB</button></div><p style="font-size:12px;color:#64748b;margin-top:4px">Геймпад DualSense в комплекте</p><button type="button" class="sub-link" onclick="openNotify('Sony PlayStation 5 Slim 1TB')">🔔 Узнать о торге / поступлении</button></div><div class="foot"><div><b class="">54&nbsp;990 ₽</b><div style="font-size:11px;color:#64748b">от 1&nbsp;528 ₽/мес</div></div><button type="button" class="btn blue" onclick="event.stopPropagation();addToCart(this,'Sony PlayStation 5 Slim 1TB',54990)">В корзину</button></div></div></div></section>
+<div class="grid2">
+<section class="box" style="margin-top:0"><h2>♻️ Калькулятор Trade-In</h2><p style="font-size:13px;color:#94a3b8;margin:4px 0 12px">Оцените свой старый iPhone за 5 секунд:</p>
+<select id="tiModel" class="inp" onchange="calcTradeIn()"><option value="55000">iPhone 15 Pro / Pro Max</option><option value="42000">iPhone 15 / 15 Plus</option><option value="38000">iPhone 14 Pro / Pro Max</option><option value="26000">iPhone 14 / 13 Pro</option><option value="18000">iPhone 13 / 12 Pro</option></select>
+<select id="tiCond" class="inp" onchange="calcTradeIn()"><option value="1">Отличное (всё родное)</option><option value="0.85">Хорошее (АКБ 80-85%)</option><option value="0.65">Требует внимания</option></select>
+<div class="gray" style="padding:12px;display:flex;justify-content:space-between;align-items:center"><div><span style="font-size:12px;color:#94a3b8">Скидка до:</span><br><b style="font-size:18px;color:#30d158" id="tiResult">55 000 ₽</b></div>
+<button type="button" class="btn blue" onclick="openNotify('Trade-In: ' + document.getElementById('tiModel').selectedOptions[0].text + ' (~' + document.getElementById('tiResult').innerText + ')')">Оценить точно</button></div></section>
+<section id="rev" class="box" style="margin-top:0;display:flex;flex-direction:column;justify-content:space-between"><div><h2>⭐ Отзывы 5.0 ★</h2><p style="font-size:13px;color:#94a3b8;margin-top:4px">159 оценок и 128 живых фото покупателей на Яндекс Картах</p>
+<div class="gray" style="margin-top:12px"><b>Кристина Никитина <span style="color:#fbbf24">★★★★★</span></b><p style="font-size:13px;color:#cbd5e1;margin-top:4px">«Обслуживание на высшем уровне! Помогли всё настроить и наклеили стекло.»</p></div></div>
+<div class="btns" style="margin-top:14px"><a href="https://yandex.ru/maps/org/stapmobile/47456806836/reviews/?ll=34.297417%2C55.206047&amp;tab=reviews&amp;z=15" target="_blank" rel="noopener" class="btn red">Яндекс Карты</a><a href="https://t.me/stapmobile" target="_blank" rel="noopener" class="btn cyan">Telegram</a><a href="https://vk.link/stapmobile" target="_blank" rel="noopener" class="btn blue">ВКонтакте</a></div></section>
+</div>
+<section class="box"><div class="top"><div><h2>📍 Магазин StapMobile в Вязьме</h2><p style="font-size:13px;color:#94a3b8;margin-top:4px">г. Вязьма, ул. 25 Октября, 2 • Доставка в Сафоново</p></div>
+<div id="workStatus" class="status-pill">Сейчас открыто • Работаем до 20:00</div></div>
+<div class="map-box"><iframe src="https://yandex.ru" width="100%" height="100%" frameborder="0" allowfullscreen="true"></iframe></div>
+<div class="btns" style="margin-top:14px"><a href="https://yandex.ru/maps/org/stapmobile/47456806836/reviews/?ll=34.297417%2C55.206047&amp;tab=reviews&amp;z=15" target="_blank" rel="noopener" class="btn red">Построить маршрут на Яндекс Картах</a><a href="https://t.me/stapmobile" target="_blank" rel="noopener" class="btn cyan">Написать в Telegram</a><a href="https://vk.link/stapmobile" target="_blank" rel="noopener" class="btn blue">Группа ВКонтакте</a></div></section></div>
+<footer class="apple-footer"><div class="w">
+<div class="f-grid">
+<div><b style="color:#f8fafc;font-size:14px"> StapMobile — Оригинальная техника</b><p style="margin-top:6px">г. Вязьма, ул. 25 Октября, 2 • Доставка в Сафоново.<br>Ежедневно с 10:00 до 20:00 • Проверка оригинала до оплаты.</p>
+<button type="button" class="f-copy" onclick="copyShopPhone(this)">📞 8 (920) 660-44-44 • Скопировать номер</button></div>
+<div><b style="color:#e2e8f0">Навигация</b><div style="display:flex;flex-direction:column;gap:5px;margin-top:6px">
+<a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">↑ Наверх страницы</a>
+<a href="#rev">★ Отзывы покупателей (5.0)</a>
+<a href="javascript:void(0)" onclick="openCart()">🛒 Перейти в корзину</a></div></div>
+<div><b style="color:#e2e8f0">Официальные каналы</b><div style="display:flex;flex-direction:column;gap:5px;margin-top:6px">
+<a href="https://t.me" target="_blank" rel="noopener">Telegram: @stapmobile</a>
+<a href="https://vk.link" target="_blank" rel="noopener">ВКонтакте: vk.link/stapmobile</a>
+<a href="https://yandex.ru" target="_blank" rel="noopener">Яндекс Карты • Рейтинг 5.0 ★</a></div></div>
+</div>
+<div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:11px;color:#64748b">
+<span>© 2026 StapMobile Вязьма и Сафоново. Все права защищены.</span>
+<span>Единственный номер для переводов: Роман Игоревич Б.</span>
+</div></div></footer>
+<nav class="mnav show" id="mNav"><a href="https://t.me" target="_blank" rel="noopener" class="m-soc tg">Telegram</a><a href="https://vk.link" target="_blank" rel="noopener" class="m-soc vk">ВКонтакте</a><a href="https://yandex.ru" target="_blank" rel="noopener" class="m-soc ya">Яндекс 5.0</a><button type="button" class="orange" id="mLeadsBtn" style="display: block;" onclick="openLeads()">📩 (0)</button></nav>
+<div class="modal" id="storyViewM" onclick="if(event.target===this)closeStoryView()"><div class="mbox story-view">
+<div class="story-prog"><div id="stProgFill" class="story-prog-fill"></div></div>
+<div class="top" style="margin-bottom:8px"><b id="stViewTitle" style="font-size:14px"></b><button type="button" class="btn dark" style="padding:5px 10px" onclick="closeStoryView()">✕</button></div>
+<div class="story-media"><div class="story-nav" style="left:0" onclick="stepStory(-1)"></div><div class="story-nav" style="right:0" onclick="stepStory(1)"></div><div id="stMediaBox" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center"></div><div id="stCapBox" class="story-cap"></div></div>
+<div class="btns" style="margin-top:10px"><button type="button" class="btn blue" style="flex:1" onclick="stepStory(-1)">← Назад</button><button type="button" class="btn green" style="flex:1" onclick="stepStory(1)">Далее →</button></div>
+</div></div>
+<div class="modal" id="storyAddM"><div class="mbox"><div class="top" style="margin-bottom:10px"><h3>📸 Добавить живое фото (Story)</h3><button type="button" class="btn gbtn" onclick="cancelStoryAdd()">✕</button></div>
+<input id="stTitleInp" class="inp" placeholder="Короткий заголовок (например: Выдача 17 Pro)">
+<input id="stTextInp" class="inp" placeholder="Описание (например: Вязьма • Поклеили стекло в подарок)">
+<input id="stFileInp" type="file" accept="image/*" class="inp" onchange="previewStoryPhoto(this)">
+<div id="stPrevBox" class="prev-wrap"><img id="stPrevImg" src=""><button type="button" class="btn red" style="padding:6px 10px;font-size:12px" onclick="clearStoryPhoto()">✕ Убрать фото</button></div>
+<div class="btns"><button type="button" class="btn green" style="flex:1;padding:11px" onclick="saveNewStory()">✅ Опубликовать Story</button><button type="button" class="btn gbtn" style="flex:1;padding:11px" onclick="cancelStoryAdd()">Отмена</button></div>
+</div></div>
+<div class="modal" id="pwaM" onclick="if(event.target===this)closeModal('pwaM')"><div class="mbox">
+<div class="top" style="margin-bottom:10px"><h3>📲 Установить StapMobile как приложение</h3><button type="button" class="btn gbtn" onclick="closeModal('pwaM')">✕</button></div>
+<p style="font-size:13px;color:#475569;line-height:1.5;margin-bottom:10px">Добавьте витрину на экран «Домой» в iPhone — она будет открываться на весь экран без адресной строки Safari:</p>
+<div class="guar-box" style="background:#eff6ff;border-color:#bfdbfe;color:#1e3a8a">
+1. Нажмите кнопку <b>«Поделиться»</b> (квадрат со стрелкой вверх) внизу экрана Safari.<br>
+2. Пролистайте меню вниз и выберите <b>«На экран „Домой“»</b>.<br>
+3. Нажмите <b>«Добавить»</b> в правом верхнем углу.
+</div>
+<button type="button" class="btn blue" style="width:100%;padding:11px" onclick="closeModal('pwaM')">Понятно</button>
+</div></div>
+<div class="modal" id="qvM"><div class="mbox"><div class="top" style="margin-bottom:10px"><span id="qvTag" class="tag" style="margin:0">В наличии</span><button type="button" class="btn gbtn" onclick="closeModal('qvM')">✕</button></div>
+<div id="qvPic" class="qv-pic"></div><h3 id="qvTitle" style="font-size:19px"></h3><div id="qvMem" class="mem-row" style="margin:10px 0"></div>
+<p id="qvDesc" style="font-size:13px;color:#475569;line-height:1.45"></p>
+<div class="guar-box">🛡️ <b>Гарантия 1 год от StapMobile</b> • Проверка оригинальности до оплаты • Бесплатная поклейка защитного стекла и перенос данных.</div>
+<div class="foot" style="margin-top:12px"><div><b id="qvPrice" style="font-size:20px"></b><div id="qvMonth" style="font-size:12px;color:#64748b"></div></div>
+<button type="button" class="btn green" style="padding:12px 18px" onclick="buyNowOneClick()">⚡ Купить в 1 клик</button></div></div></div>
+<div class="modal" id="authM"><div class="mbox"><div class="top" style="margin-bottom:10px"><h3 id="authTitle">🛡️ Вход в режим администратора</h3><button type="button" class="btn gbtn" onclick="closeModal('authM')">✕</button></div>
+<p id="authHint" style="font-size:13px;color:#64748b;margin-bottom:10px">Введите логин и пароль администратора.</p>
+<input id="aLogin" class="inp" placeholder="Логин администратора"><input id="aPass" type="password" class="inp" placeholder="Пароль администратора">
+<button type="button" class="btn blue" style="width:100%;padding:11px" onclick="submitAuth()">Войти в режим администратора</button></div></div>
+<div class="modal" id="cloudM"><div class="mbox"><div class="top" style="margin-bottom:10px"><h3>☁️ Облако Supabase и Telegram-бот</h3><button type="button" class="btn gbtn" onclick="closeModal('cloudM')">✕</button></div>
+<p style="font-size:12px;color:#64748b;margin-bottom:8px">Telegram Chat ID для мгновенных заявок в <a href="https://t.me" target="_blank" style="color:#0a84ff;font-weight:700">@StapmobileApple_bot</a> (нажмите <b>Start</b> в боте, ID определится сам или впишите вручную):</p>
+<input id="tgChatId" class="inp" placeholder="Ваш числовой Telegram Chat ID (например, 123456789)">
+<p style="font-size:12px;color:#64748b;margin-bottom:8px">Параметры облачной базы Supabase (таблицы <b>products</b> и <b>leads</b>):</p>
+<input id="sbUrl" class="inp" placeholder="https://supabase.co"><input id="sbKey" class="inp" placeholder="Supabase Anon Public Key">
+<button type="button" class="btn green" style="width:100%;padding:11px;margin-bottom:8px" onclick="saveSupabaseCfg()">Сохранить настройки бота и облака</button>
+<button type="button" class="btn blue" style="width:100%;padding:10px" onclick="pushProductsToCloud()">Выгрузить текущий каталог в облако</button><hr style="border:none;border-top:1px solid #e2e8f0;margin:14px 0 12px">
+<p style="font-size:12px;color:#475569;font-weight:700;margin-bottom:8px">💾 Резервная копия (каталог, фото, категории и Stories):</p>
+<div class="btns">
+<button type="button" class="btn dark" style="color:#0f172a;flex:1;padding:10px" onclick="exportBackupJSON()">⬇️ Скачать JSON</button>
+<label class="btn green" style="flex:1;padding:10px;cursor:pointer;margin:0">⬆️ Загрузить JSON<input type="file" accept=".json,application/json" style="display:none" onchange="importBackupJSON(this)"></label>
+</div><button type="button" class="btn orange" style="width:100%;padding:10px;margin-top:8px" onclick="exportStandaloneHTML()">📦 Скачать готовый index.html (с фото для хостинга)</button></div></div>
+<div class="modal" id="upsellsM"><div class="mbox"><div class="top" style="margin-bottom:10px"><h3>🎁 Аксессуары в корзине</h3><div class="btns"><button type="button" class="btn dark" style="color:#0f172a;padding:6px 10px;font-size:12px" onclick="resetUpsells()">Сбросить</button><button type="button" class="btn gbtn" onclick="closeModal('upsellsM')">✕</button></div></div>
+<p style="font-size:12px;color:#64748b;margin-bottom:10px">Эти товары предлагаются покупателю в корзине в 1 клик:</p>
+<div style="display:grid;grid-template-columns:1.5fr 1fr .8fr;gap:6px;margin-bottom:8px">
+<input id="uNewName" class="inp" style="margin:0;padding:9px;font-size:13px" placeholder="Название (напр. Кабель USB-C)">
+<input id="uNewPrice" type="number" class="inp" style="margin:0;padding:9px;font-size:13px" placeholder="Цена ₽">
+<input id="uNewBadge" class="inp" style="margin:0;padding:9px;font-size:13px" placeholder="Бейдж (Хит)">
+</div>
+<button type="button" class="btn green" style="width:100%;padding:10px;margin-bottom:12px" onclick="addUpsellConfig()">+ Добавить аксессуар</button>
+<div id="upsellsAdminList"></div></div></div>
+<div class="modal" id="catsM"><div class="mbox"><div class="top" style="margin-bottom:10px"><h3>🗂 Категории каталога</h3><button type="button" class="btn gbtn" onclick="closeModal('catsM')">✕</button></div>
+<div style="display:flex;gap:8px;margin-bottom:12px"><input id="newCatName" class="inp" style="margin:0" placeholder="Название новой категории..."><button type="button" class="btn green" onclick="addCategoryFromModal()">Добавить</button></div><div id="catsList"></div></div></div>
+<div class="modal" id="notifyM"><div class="mbox"><div class="top" style="margin-bottom:10px"><h3>🔔 Оставить заявку</h3><button type="button" class="btn gbtn" onclick="closeModal('notifyM')">✕</button></div>
+<p id="nProdTitle" style="font-size:13px;font-weight:600;color:#007aff;margin-bottom:10px"></p><input id="hpTrap1" style="display:none" tabindex="-1">
+<input id="nName" class="inp" placeholder="Ваше имя"><input id="nPhone" type="tel" class="inp" placeholder="+7 900 111 11 11 (начните с 9)" oninput="formatPhone(this)">
+<button type="button" class="btn green" style="width:100%;padding:11px" onclick="sendLead()">Отправить заявку</button></div></div>
+<div class="modal" id="leadsM"><div class="mbox"><div class="top" style="margin-bottom:10px"><h3>📩 Все заказы и заявки</h3><div class="btns"><button type="button" class="btn red" style="padding:6px 10px;font-size:12px" onclick="clearLeads()">Очистить</button><button type="button" class="btn gbtn" onclick="closeModal('leadsM')">✕</button></div></div><div id="leadsList"></div></div></div>
+<div class="modal" id="cartM"><div class="mbox"><div class="top" style="margin-bottom:10px"><h3>🛒 Оформление заказа</h3><button type="button" class="btn gbtn" onclick="closeModal('cartM')">✕</button></div>
+<div id="cList"><div class="crow"><div style="flex:1"><b>iPhone 17 Pro Синий 256GB</b><br><span style="font-size:12px;color:#64748b">104&nbsp;500 ₽ × 1</span></div><div style="display:flex;align-items:center;gap:5px"><button type="button" class="qbtn" onclick="chQ(0,-1)">-</button><b>1</b><button type="button" class="qbtn" onclick="chQ(0,1)">+</button><button type="button" class="btn red" style="padding:4px 8px" onclick="rmI(0)">Удалить</button></div></div></div><div id="cUpsell"></div><div style="margin:14px 0;font-size:17px"><b>Итого: <span id="cTot">104&nbsp;500</span> ₽</b></div><input id="hpTrap2" style="display:none" tabindex="-1">
+<input id="cName" class="inp" placeholder="Ваше имя"><input id="cPhone" type="tel" class="inp" placeholder="+7 900 111 11 11 (начните с 9)" oninput="formatPhone(this)">
+<select id="cPlace" class="inp"><option>Самовывоз: Вязьма (ул. 25 Октября, 2)</option><option>Доставка в Сафоново</option><option>Связь через Telegram (@stapmobile)</option><option>Связь через ВКонтакте</option><option>Через Яндекс Карты</option></select>
+<button type="button" class="btn green" style="width:100%;padding:13px;font-size:15px;margin-bottom:10px" onclick="submitSiteOrder('Заказ на сайте')">✅ Оформить заказ на сайте</button>
+<div class="btns"><a href="https://t.me/stapmobile" target="_blank" rel="noopener" class="btn cyan" style="flex:1;padding:10px" onclick="orderViaChannel('Заказ через Telegram')">Telegram</a><a href="https://vk.link/stapmobile" target="_blank" rel="noopener" class="btn blue" style="flex:1;padding:10px" onclick="orderViaChannel('Заказ через ВКонтакте')">ВКонтакте</a><a href="https://yandex.ru/maps/org/stapmobile/47456806836/reviews/?ll=34.297417%2C55.206047&amp;tab=reviews&amp;z=15" target="_blank" rel="noopener" class="btn red" style="flex:1;padding:10px" onclick="orderViaChannel('Заказ через Яндекс Карты')">Яндекс</a></div></div></div>
+<div class="modal" id="addM"><div class="mbox"><div class="top" style="margin-bottom:10px"><h3 id="prodModalTitle">+ Новый товар</h3><button type="button" class="btn gbtn" onclick="cancelNewProduct()">✕</button></div>
+<select id="pCat" class="inp"></select><input id="pNewCat" class="inp" placeholder="Или введите новую категорию (создастся сама)">
+<input id="pName" class="inp" placeholder="Модель (например, iPhone 17 Pro)"><input id="pMem" class="inp" placeholder="Память и цены (256GB:104500, 512GB:124500)">
+<input id="pPrice" type="number" class="inp" placeholder="Базовая цена"><input id="pFile" type="file" accept="image/*" class="inp" onchange="previewNewPhoto(this)">
+<div id="pPrevBox" class="prev-wrap"><img id="pPrevImg" src=""><button type="button" class="btn red" style="padding:6px 10px;font-size:12px" onclick="clearNewPhoto()">✕ Убрать фото</button></div>
+<input id="pDesc" class="inp" placeholder="Описание"><input id="pTag" class="inp" value="В наличии">
+<select id="pSpan" class="inp"><option value="">Размер карточки: Обычная (1 колонка)</option><option value="feat">Размер карточки: Широкая акцентная (2 колонки)</option><option value="wide">Размер карточки: Широкая тёмная (2 колонки)</option></select>
+<div class="btns"><button type="button" class="btn green" style="flex:1;padding:11px" onclick="saveNewProduct()">✅ Сохранить товар</button><button type="button" class="btn gbtn" style="flex:1;padding:11px" onclick="cancelNewProduct()">Отмена</button></div></div></div>
+
+<script id="stapMainScript">
+
+const TG_DEFAULT_WORKER = ['https://stapmobile-bot', 'ulastabrovskaa0', 'workers.dev'].join('.');
+const TG_DEFAULT_CID = '1684675037', SB_DEFAULT_URL = '', SB_DEFAULT_KEY = '';
+var sbCfg = JSON.parse(localStorage.getItem('stap_sb_cfg') || 'null') || { url: SB_DEFAULT_URL, key: SB_DEFAULT_KEY };
+var defaultCats = [{"id":"sale","name":"🔥 Скидки / Б/У"},{"id":"ip17air","name":"iPhone 17 Air"},{"id":"ip17","name":"iPhone 17"},{"id":"ip17pro","name":"iPhone 17 Pro / Max"},{"id":"ip16","name":"iPhone 16"},{"id":"ip15","name":"iPhone 15"},{"id":"ds","name":"Dyson и Samsung"},{"id":"ap","name":"AirPods и Watch"},{"id":"ps","name":"MacBook и PS5"}];
+
+var defaultProducts = [{"id":1,"cat":"ip17pro","span":"feat","colors":"Deep Blue:#1d4ed8, Space Black:#18181b, Silver:#e2e8f0, Cosmic Orange:#f97316","name":"iPhone 17 Pro Синий","mem":"256GB:104500, 512GB:124500, 1TB:144500","price":104500,"desc":"Deep Blue • Тройная камера Pro • Гарантия 1 год","tag":"★ Выбор покупателей","img":"stap_photos/prod_14.jpg","colorImgs":{}},{"id":2,"cat":"ip17pro","colors":"Space Black:#18181b, Deep Blue:#1d4ed8, Natural:#d6d3d1","name":"iPhone 17 Pro Чёрный","mem":"256GB:104500, 512GB:124500","price":104500,"desc":"Space Black • 120 Гц ProMotion • Новый запечатанный","tag":"Pro серия","img":"stap_photos/prod_15.jpg"},{"id":3,"cat":"ip17","colors":"Синий:#3b82f6, Розовый:#f472b6, Чёрный:#1e293b, Белый:#f8fafc","name":"iPhone 17 Синий","mem":"128GB:78990, 256GB:88990, 512GB:108990","price":78990,"desc":"Заводская пломба • Гарантия 1 год","tag":"Хит продаж","img":"stap_photos/prod_16.png","span":""},{"id":4,"cat":"ip17","colors":"Розовый:#f472b6, Синий:#3b82f6, Бирюзовый:#2dd4bf","name":"iPhone 17 Розовый","mem":"128GB:79200, 256GB:89200","price":79200,"desc":"Новый оригинал • Проверка до оплаты","tag":"В наличии","img":"stap_photos/prod_17.jpg","span":""},{"id":5,"cat":"ip17air","span":"feat","colors":"Space Black:#0f172a, Titanium White:#f1f5f9, Sky Blue:#7dd3fc","name":"iPhone 17 Air Black","mem":"256GB:85000, 512GB:104000","price":85000,"desc":"Ультратонкий титановый корпус нового поколения • Гарантия 1 год","tag":"Новинка 2026","img":"stap_photos/prod_18.png"},{"id":6,"cat":"ip17pro","colors":"Cosmic Orange:#ea580c, Space Black:#18181b, Deep Blue:#1e40af","name":"iPhone 17 Pro Max Orange","mem":"256GB:113200, 512GB:133200, 1TB:153200","price":113200,"desc":"Cosmic Orange • Гарантия 1 год","tag":"Флагман","img":"stap_photos/prod_19.png"},{"id":7,"cat":"ip16","colors":"Desert Titanium:#d6c7b2, Black Titanium:#1c1917, White:#f8fafc","name":"iPhone 16 Pro Max Desert","mem":"256GB:98500, 512GB:116500","price":98500,"desc":"Титановый корпус • В наличии","tag":"Выгодно","img":"stap_photos/prod_20.png"},{"id":8,"cat":"ip15","colors":"Black Titanium:#18181b, Natural Titanium:#a8a29e","name":"iPhone 15 Pro Black","mem":"128GB:74990, 256GB:83990","price":74990,"desc":"Оригинал • Гарантия 1 год","tag":"В наличии","img":"stap_photos/prod_21.png"},{"id":9,"cat":"sale","colors":"Deep Purple:#581c87","name":"iPhone 14 Pro Purple (Б/У АКБ 89%)","mem":"128GB:48990","price":48990,"desc":"Без вскрытий и ремонтов • Остаток АКБ 89%","tag":"🔥 Скидки / Б/У","img":"stap_photos/prod_22.png"},{"id":10,"cat":"ds","colors":"Prussian Blue:#1e3a8a, Ceramic Pop:#fb7185","name":"Стайлер Dyson Airwrap Complete","mem":"","price":49990,"desc":"Оригинал • Полный комплект в фирменном кейсе","tag":"Dyson","img":"stap_photos/prod_23.jpg"},{"id":11,"cat":"ds","colors":"Titanium Black:#18181b, Titanium Gray:#9ca3af, Silverblue:#93c5fd","name":"Samsung Galaxy S25 Ultra","mem":"256GB:104990, 512GB:116990, 1TB:134990","price":104990,"desc":"12GB RAM • Стилус S-Pen • Камера 200 Мп","tag":"Samsung","img":"stap_photos/prod_24.jpg"},{"id":12,"cat":"ap","colors":"Белый:#ffffff","name":"Apple AirPods Pro 2 (USB-C)","mem":"","price":21990,"desc":"Шумоподавление • Кейс MagSafe","tag":"Оригинал","img":"stap_photos/prod_25.jpg"},{"id":13,"cat":"ps","colors":"Белый:#f8fafc","name":"Sony PlayStation 5 Slim","mem":"1TB:54990","price":54990,"desc":"Геймпад DualSense в комплекте","tag":"Sony PS5","img":"stap_photos/prod_26.jpg"}];
+
+var defaultStories = [{"id":101,"title":"Выдача 17 Pro","text":"Выдали новый iPhone 17 Pro Deep Blue в Вязьме • Бесплатно перенесли данные и поклеили стекло!","img":"stap_photos/17pro_blue.png"},{"id":102,"title":"iPhone 17 Air","text":"Ультратонкий iPhone 17 Air уже в наличии на ул. 25 Октября, 2 • Проверка оригинала до оплаты.","img":"stap_photos/17_air.png"},{"id":103,"title":"Рассрочка 0%","text":"Оформление рассрочки 0-0-36 за 10 минут без первого взноса • Вязьма и Сафоново.","img":"stap_photos/17promax_orange.png"},{"id":104,"title":"Dyson Оригинал","text":"Стайлеры Dyson Airwrap Complete в фирменных кейсах • Гарантия 1 год от StapMobile.","img":"stap_photos/dyson.png"},{"id":105,"title":"Trade-In","text":"Обменяли старый iPhone на новый за 15 минут с максимальной выгодой для клиента!","img":"stap_photos/16_promax.png"}];
+const DEFAULT_CART_UPSELLS = [{"name":"Защитное стекло с поклейкой","price":990,"badge":"Хит"},{"name":"Оригинальный блок питания Apple 20W","price":2490,"badge":"Оригинал"},{"name":"Прозрачный чехол MagSafe","price":1490,"badge":"-20%"}];
+var categories = JSON.parse(localStorage.getItem('stap_cats_v1') || 'null') || defaultCats.slice();
+var savedProds = JSON.parse(localStorage.getItem('stap_products_v3') || 'null');
+var products = (Array.isArray(savedProds) && savedProds.length) ? savedProds : defaultProducts.slice();
+var savedStories = JSON.parse(localStorage.getItem('stap_stories_v1') || 'null');
+var stories = (Array.isArray(savedStories) && savedStories.length) ? savedStories : defaultStories.slice();
+var savedUpsells = JSON.parse(localStorage.getItem('stap_upsells_v1') || 'null');
+var cartUpsells = Array.isArray(savedUpsells) ? savedUpsells : DEFAULT_CART_UPSELLS.slice();
+var leads = JSON.parse(localStorage.getItem('stap_leads_v2') || '[]'), cart = JSON.parse(localStorage.getItem('stap_cart_v1') || '[]');
+var curCat = 'all', isAdmin = false, editProdId = null, formProdId = null, newProdImg = '', selectedMem = {}, qvProdId = null, flashedCardId = null, curStoryIdx = 0, storyTimer = null, newStoryImg = '', deferredPrompt = null;
+localStorage.removeItem('stap_lock'); localStorage.removeItem('stap_fails');
+
+function compressPhotoFile(file, maxSide = 480, quality = 0.80) {
+  return new Promise(resolve => {
+    let reader = new FileReader();
+    reader.onload = ev => {
+      let img = new Image();
+      img.onload = () => {
+        let w = img.width, h = img.height;
+        if (w > maxSide || h > maxSide) {
+          if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
+          else { w = Math.round(w * maxSide / h); h = maxSide; }
+        }
+        let canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        let ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        let webp = canvas.toDataURL('image/webp', quality);
+        if (webp.startsWith('data:image/webp')) {
+          resolve(webp);
+        } else {
+          let isPng = (file.type || '').indexOf('png') !== -1;
+          resolve(isPng ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', quality));
+        }
+      };
+      img.onerror = () => resolve(ev.target.result);
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+function parseMemOptions(p) {
+  let raw = (p.mem || '').split(',').map(s => s.trim()).filter(Boolean);
+  return raw.map(item => { let pts = item.split(':'); return { label: (pts.at(0) || '').trim(), price: pts.at(1) ? Number(pts.at(1).trim()) : Number(p.price) }; });
+}
+function getActiveVariant(p) {
+  let opts = parseMemOptions(p);
+  if (!opts.length) return { label: '', price: Number(p.price) || 0, opts: [] };
+  let chosen = opts.find(o => o.label === selectedMem[p.id]) || opts.at(0);
+  return { label: chosen.label, price: chosen.price || Number(p.price) || 0, opts };
+}
+
+function pickMem(id, m) {
+  selectedMem[id] = m; flashedCardId = id;
+  let p = products.find(x => x.id === id);
+  if (p) {
+    let v = getActiveVariant(p), monthly = Math.round(v.price / 36).toLocaleString(), fullName = ((p.name || '') + (v.label ? ' ' + v.label : '')).replace(/'/g, '');
+    document.querySelectorAll('#grid .card').forEach(card => {
+      let picEl = card.querySelector('.pic');
+      if (picEl && (picEl.getAttribute('onclick') || '').indexOf('(' + id + ')') !== -1) {
+        card.querySelectorAll('.mem-pill').forEach(btn => btn.classList.toggle('active', btn.innerText.trim() === v.label));
+        let footB = card.querySelector('.foot b');
+        if (footB) { footB.innerText = v.price.toLocaleString() + ' ₽'; footB.classList.remove('price-flash'); void footB.offsetWidth; footB.classList.add('price-flash'); }
+        let footSub = card.querySelector('.foot div > div'); if (footSub) footSub.innerText = 'от ' + monthly + ' ₽/мес';
+        let cartBtn = card.querySelector('.foot .btn.blue'); if (cartBtn) cartBtn.setAttribute('onclick', "event.stopPropagation();addToCart(this,'" + fullName + "'," + v.price + ")");
+      }
+    });
+  }
+  if (qvProdId === id) openQuickView(id);
+}
+function openQuickView(id) {
+  let p = products.find(x => x.id === id); if (!p) return;
+  qvProdId = id; let v = getActiveVariant(p);
+  document.getElementById('qvTag').innerText = p.tag || 'В наличии';
+  document.getElementById('qvTitle').innerText = p.name + (v.label ? ' ' + v.label : '');
+  document.getElementById('qvDesc').innerText = p.desc || 'Оригинальная техника с официальной гарантией.';
+  document.getElementById('qvPic').innerHTML = p.img ? '<img loading="lazy" decoding="async" src="' + p.img + '">' : '<div class="pic-hint">📷 Фото скоро появится</div>';
+  document.getElementById('qvMem').innerHTML = v.opts.map(o => '<button type="button" class="mem-pill' + (o.label === v.label ? ' active' : '') + '" onclick="pickMem(' + p.id + ',\'' + o.label + '\')">' + o.label + '</button>').join('');
+  let qp = document.getElementById('qvPrice'); qp.innerText = v.price.toLocaleString() + ' ₽'; qp.classList.remove('price-flash'); void qp.offsetWidth; qp.classList.add('price-flash');
+  document.getElementById('qvMonth').innerText = 'Рассрочка 0-0-36 от ' + Math.round(v.price / 36).toLocaleString() + ' ₽/мес';
+  openModal('qvM');
+}
+function buyNowOneClick() { let p = products.find(x => x.id === qvProdId); if (!p) return; let v = getActiveVariant(p); addToCart(null, p.name + (v.label ? ' ' + v.label : ''), v.price); closeModal('qvM'); openCart(); }
+function onPicClick(id) { if (isAdmin) triggerCardPhoto(id); else openQuickView(id); }
+
+function initScrollReveal() {
+  let cards = document.querySelectorAll('#grid .card'); if (!('IntersectionObserver' in window)) return;
+  let io = new IntersectionObserver((entries, obs) => { entries.forEach((en, i) => { if (en.isIntersecting) { setTimeout(() => { en.target.classList.remove('reveal-init'); en.target.classList.add('reveal-in'); }, (i % 4) * 55); obs.unobserve(en.target); } }); }, { threshold: 0.08 });
+  cards.forEach(c => { if (!c.classList.contains('reveal-in')) { c.classList.add('reveal-init'); io.observe(c); } });
+}
+function initCardGlassHover() {
+  let grid = document.getElementById('grid'), glow = document.getElementById('gridGlow'); if (!grid || grid.dataset.flowBound) return; grid.dataset.flowBound = '1';
+  let tx = 0, ty = 0, cx = 0, cy = 0, active = false, activeCard = null, curShiftX = 0, curShiftY = 0, curRotX = 0, curRotY = 0;
+  function tick() {
+    if (active) {
+      cx += (tx - cx) * 0.16; cy += (ty - cy) * 0.16;
+      if (glow) { glow.style.left = cx.toFixed(1) + 'px'; glow.style.top = cy.toFixed(1) + 'px'; }
+      if (activeCard) {
+        let r = activeCard.getBoundingClientRect(), lx = cx - r.left, ly = cy - r.top;
+        let nx = Math.max(-0.55, Math.min(0.55, (lx / r.width) - 0.5)), ny = Math.max(-0.55, Math.min(0.55, (ly / r.height) - 0.5));
+        curShiftX += (nx * 28 - curShiftX) * 0.2; curShiftY += (ny * 16 - curShiftY) * 0.2; curRotX += (ny * -10 - curRotX) * 0.2; curRotY += (nx * 12 - curRotY) * 0.2;
+        activeCard.style.transition = 'box-shadow .3s ease, border-color .3s ease, opacity .3s ease';
+        activeCard.style.setProperty('--gx', lx.toFixed(1) + 'px'); activeCard.style.setProperty('--gy', ly.toFixed(1) + 'px');
+        activeCard.style.transform = 'perspective(900px) translate3d(' + curShiftX.toFixed(2) + 'px,' + (curShiftY - 5).toFixed(2) + 'px,0) rotateX(' + curRotX.toFixed(2) + 'deg) rotateY(' + curRotY.toFixed(2) + 'deg) scale(1.018)';
+        let picImg = activeCard.querySelector('.pic img'); if (picImg) { picImg.style.transition = 'transform .14s ease-out'; picImg.style.transform = 'scale(1.07) translate3d(' + (curShiftX * 0.45).toFixed(1) + 'px,' + (curShiftY * 0.45).toFixed(1) + 'px,0)'; }
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+  function resetCard(card) { if (!card) return; card.classList.remove('is-hovered'); card.style.transition = 'transform .42s cubic-bezier(.22,1,.36,1), box-shadow .35s ease, border-color .35s ease, opacity .35s ease'; card.style.transform = ''; let p = card.querySelector('.pic img'); if (p) { p.style.transition = 'transform .42s cubic-bezier(.22,1,.36,1)'; p.style.transform = ''; } }
+  grid.addEventListener('mousemove', e => {
+    if (window.matchMedia && !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    tx = e.clientX; ty = e.clientY; if (!active) { cx = tx; cy = ty; active = true; if (glow) glow.style.opacity = '1'; }
+    let card = e.target.closest('.card');
+    if (card !== activeCard) { resetCard(activeCard); curShiftX = 0; curShiftY = 0; curRotX = 0; curRotY = 0; activeCard = card; if (activeCard) { activeCard.classList.add('is-hovered'); grid.classList.add('has-hover'); } else grid.classList.remove('has-hover'); }
+  });
+  grid.addEventListener('mouseleave', () => { active = false; if (glow) glow.style.opacity = '0'; grid.classList.remove('has-hover'); resetCard(activeCard); activeCard = null; });
+}
+
+function renderCatalog() {
+  if (!Array.isArray(products) || !products.length) products = defaultProducts.slice();
+  let q = (document.getElementById('q').value || '').toLowerCase();
+  document.getElementById('grid').innerHTML = products.filter(p => (curCat === 'all' || p.cat === curCat) && ((p.name || '') + ' ' + (p.desc || '') + ' ' + (p.mem || '')).toLowerCase().includes(q)).map(p => {
+    let v = getActiveVariant(p), monthly = Math.round(v.price / 36).toLocaleString(), extra = p.span ? ' ' + p.span : '', fullName = ((p.name || '') + (v.label ? ' ' + v.label : '')).replace(/'/g, '');
+    let memHtml = v.opts.length ? '<div class="mem-row">' + v.opts.map(o => '<button type="button" class="mem-pill' + (o.label === v.label ? ' active' : '') + '" onclick="event.stopPropagation();pickMem(' + p.id + ',\'' + o.label + '\')">' + o.label + '</button>').join('') + '</div>' : '';
+    let imgHtml = p.img ? '<img loading="lazy" decoding="async" src="' + p.img + '" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'block\'"><div class="pic-hint" style="display:none">📷 Нет фото<br><b>' + p.name + '</b></div>' : '<div class="pic-hint">📷 Нет фото<br><b>' + p.name + '</b></div>';
+    return '<div class="card' + extra + '"><div class="adm-acts"><button type="button" class="adm-mini" style="background:#475569" onclick="event.stopPropagation();moveProduct(' + p.id + ',-1)">↑</button><button type="button" class="adm-mini" style="background:#475569" onclick="event.stopPropagation();moveProduct(' + p.id + ',1)">↓</button><button type="button" class="adm-mini" style="background:#30d158" onclick="event.stopPropagation();toggleCardSpan(' + p.id + ')">↔</button><button type="button" class="adm-mini" style="background:#8b5cf6" onclick="event.stopPropagation();duplicateProduct(' + p.id + ')">⧉</button><button type="button" class="adm-mini" style="background:#0a84ff" onclick="event.stopPropagation();openProductModal(' + p.id + ')">✎</button><button type="button" class="adm-mini" style="background:#ff453a" onclick="event.stopPropagation();deleteProduct(' + p.id + ')">✕</button></div>' +
+      '<div><span class="tag">' + (p.tag || 'В наличии') + '</span><div class="pic" onclick="onPicClick(' + p.id + ')">' + imgHtml + '</div><b style="cursor:pointer" onclick="openQuickView(' + p.id + ')">' + p.name + '</b>' + memHtml + '<p style="font-size:12px;color:#64748b;margin-top:4px">' + (p.desc || '') + '</p><button type="button" class="sub-link" onclick="openNotify(\'' + fullName + '\')">🔔 Узнать о торге / поступлении</button></div>' +
+      '<div class="foot"><div><b class="' + (flashedCardId === p.id ? 'price-flash' : '') + '">' + v.price.toLocaleString() + ' ₽</b><div style="font-size:11px;color:#64748b">от ' + monthly + ' ₽/мес</div></div><button type="button" class="btn blue" onclick="event.stopPropagation();addToCart(this,\'' + fullName + '\',' + v.price + ')">В корзину</button></div></div>';
+  }).join('');
+}
+function renderStories() {
+  let bar = document.getElementById('storiesBar'); if (!bar) return;
+  let addHtml = isAdmin ? '<div class="story-item" onclick="openStoryAdd()"><div class="story-ring add-ring"><div class="story-ava">+</div></div><span class="story-lbl">Добавить</span></div>' : '';
+  bar.innerHTML = addHtml + stories.map((s, idx) => '<div class="story-item" onclick="openStoryView(' + idx + ')"><button type="button" class="story-del" onclick="event.stopPropagation();deleteStory(' + s.id + ')">✕</button><div class="story-ring"><div class="story-ava">' + (s.img ? '<img loading="lazy" decoding="async" src="' + s.img + '" onerror="this.style.display=\'none\'">' : '') + '</div></div><span class="story-lbl">' + (s.title || 'Выдача') + '</span></div>').join('');
+}
+function openStoryView(idx) {
+  if (!stories.length) return; curStoryIdx = (idx + stories.length) % stories.length; let s = stories.at(curStoryIdx);
+  document.getElementById('stViewTitle').innerText = s.title || 'Живая выдача StapMobile';
+  document.getElementById('stMediaBox').innerHTML = s.img ? '<img loading="lazy" decoding="async" src="' + s.img + '">' : '<div style="font-size:42px"> StapMobile</div>';
+  document.getElementById('stCapBox').innerHTML = '<b>' + (s.title || '') + '</b><br>' + (s.text || '');
+  openModal('storyViewM'); clearInterval(storyTimer);
+  let fill = document.getElementById('stProgFill'); fill.style.transition = 'none'; fill.style.width = '0%';
+  setTimeout(() => { fill.style.transition = 'width 5s linear'; fill.style.width = '100%'; }, 30);
+  storyTimer = setInterval(() => stepStory(1), 5000);
+}
+function stepStory(dir) { if (!stories.length) return closeStoryView(); let n = curStoryIdx + dir; if (n >= stories.length || n < 0) return closeStoryView(); openStoryView(n); }
+function closeStoryView() { clearInterval(storyTimer); closeModal('storyViewM'); }
+
+function openStoryAdd() { if (!isAdmin) return; clearStoryPhoto(); document.getElementById('stTitleInp').value = ''; document.getElementById('stTextInp').value = ''; openModal('storyAddM'); }
+async function previewStoryPhoto(input) {
+  let f = input && input.files && input.files[0];
+  if (!f) return;
+  newStoryImg = await compressPhotoFile(f, 900, 0.84);
+  document.getElementById('stPrevImg').src = newStoryImg;
+  document.getElementById('stPrevBox').style.display = 'flex';
+}
+function clearStoryPhoto() { newStoryImg = ''; if (document.getElementById('stFileInp')) document.getElementById('stFileInp').value = ''; if (document.getElementById('stPrevImg')) document.getElementById('stPrevImg').src = ''; if (document.getElementById('stPrevBox')) document.getElementById('stPrevBox').style.display = 'none'; }
+function cancelStoryAdd() { clearStoryPhoto(); closeModal('storyAddM'); }
+function saveNewStory() { if (!isAdmin || !newStoryImg) return alert('Выберите фото!'); stories.unshift({ id: Date.now(), title: document.getElementById('stTitleInp').value.trim() || 'Новая выдача', text: document.getElementById('stTextInp').value.trim() || 'г. Вязьма, ул. 25 Октября, 2', img: newStoryImg }); localStorage.setItem('stap_stories_v1', JSON.stringify(stories)); renderStories(); cancelStoryAdd(); }
+function deleteStory(id) { if (isAdmin && confirm('Удалить Story?')) { stories = stories.filter(x => x.id !== id); localStorage.setItem('stap_stories_v1', JSON.stringify(stories)); renderStories(); } }
+
+function exportStandaloneHTML() {
+  if (!isAdmin) return;
+  let mainSc = document.getElementById('stapMainScript'); if (!mainSc) return;
+  let cleanScriptSrc = mainSc.textContent;
+  function repVar(srcStr, name, val) { let s = srcStr.indexOf(name); if (s === -1) return srcStr; let e = srcStr.indexOf('];', s); if (e === -1) return srcStr; return srcStr.slice(0, s) + name + val + ';' + srcStr.slice(e + 2); }
+  cleanScriptSrc = repVar(cleanScriptSrc, 'var defaultCats = ', JSON.stringify(categories));
+  cleanScriptSrc = repVar(cleanScriptSrc, 'var defaultProducts = ', JSON.stringify(products));
+  cleanScriptSrc = repVar(cleanScriptSrc, 'var defaultStories = ', JSON.stringify(stories));
+  cleanScriptSrc = repVar(cleanScriptSrc, 'const DEFAULT_CART_UPSELLS = ', JSON.stringify(cartUpsells));
+  let docHtml = '<!DOCTYPE html>' + document.documentElement.outerHTML;
+  let tagOpen = '<script id="stapMainScript">', sStart = docHtml.indexOf(tagOpen), sEnd = sStart !== -1 ? docHtml.indexOf('</' + 'script>', sStart) : -1;
+  if (sStart !== -1 && sEnd !== -1) docHtml = docHtml.slice(0, sStart + tagOpen.length) + '\n' + cleanScriptSrc + '\n' + docHtml.slice(sEnd);
+  docHtml = docHtml.replace(/class="modal\s+open"/g, 'class="modal"').replace(/display:\s*inline-flex/g, 'display:none');
+  // cleaned grid
+  let a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([docHtml], { type: 'text/html;charset=utf-8' })); a.download = 'index.html'; document.body.appendChild(a); a.click(); a.remove();
+  alert('✅ Готовый index.html скачан!');
+}
+function exportBackupJSON() { if (!isAdmin) return; let a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: "StapMobile", categories, products, stories, upsells: cartUpsells }, null, 2)], { type: "application/json" })); a.download = "stapmobile_backup_" + new Date().toISOString().slice(0, 10) + ".json"; document.body.appendChild(a); a.click(); a.remove(); }
+function importBackupJSON(input) {
+  let f = input && input.files && input.files[0]; if (!isAdmin || !f) return;
+  let r = new FileReader(); r.onload = e => { try { let d = JSON.parse(e.target.result); if (!Array.isArray(d.products)) return alert('Неверный файл!'); if (Array.isArray(d.categories)) { categories = d.categories; localStorage.setItem('stap_cats_v1', JSON.stringify(categories)); } products = d.products; localStorage.setItem('stap_products_v3', JSON.stringify(products)); if (Array.isArray(d.stories)) { stories = d.stories; localStorage.setItem('stap_stories_v1', JSON.stringify(stories)); renderStories(); } if (Array.isArray(d.upsells)) { cartUpsells = d.upsells; localStorage.setItem('stap_upsells_v1', JSON.stringify(cartUpsells)); } saveProducts(); closeModal('cloudM'); alert('✅ Восстановлено!'); } catch (err) { alert('Ошибка чтения JSON.'); } }; r.readAsText(f); input.value = '';
+}
+
+window.addEventListener('scroll', () => {
+  let doc = document.documentElement, st = doc.scrollTop || document.body.scrollTop, sh = doc.scrollHeight - doc.clientHeight;
+  document.getElementById('scrollBar').style.width = (sh > 0 ? (st / sh) * 100 : 0) + '%';
+  document.getElementById('topUpBtn').style.display = st > 360 ? 'flex' : 'none';
+  let mn = document.getElementById('mNav'); if (mn) mn.classList.toggle('show', st > 260);
+});
+function ensureCategory(id, name) { if (id && id !== 'all' && !categories.some(c => c.id === id)) { categories.push({ id, name: name || id }); localStorage.setItem('stap_cats_v1', JSON.stringify(categories)); } }
+function renderCatTabs() { if (!categories.some(c => c.id === curCat)) curCat = 'all'; document.getElementById('catTabs').innerHTML = '<button type="button" class="tab' + (curCat==='all'?' active':'') + '" onclick="setCat(\'all\',this)">Все</button>' + categories.map(c => '<button type="button" class="tab' + (curCat===c.id?' active':'') + '" onclick="setCat(\'' + c.id + '\',this)">' + c.name + '</button>').join(''); }
+async function sbReq(path, method = 'GET', body = null) {
+  if (!sbCfg.url || !sbCfg.key) return null;
+  try { let opt = { method, headers: { 'apikey': sbCfg.key, 'Authorization': 'Bearer ' + sbCfg.key, 'Content-Type': 'application/json', 'Prefer': 'return=representation' } }; if (body) opt.body = JSON.stringify(body); let res = await fetch(sbCfg.url.replace(/\/$/, '') + '/rest/v1/' + path, opt); return res.ok ? await res.json() : null; } catch (e) { return null; }
+}
+async function syncFromCloud() { let cloudProds = await sbReq('products?select=*&order=id.desc'); if (Array.isArray(cloudProds) && cloudProds.length) { products = cloudProds; localStorage.setItem('stap_products_v3', JSON.stringify(products)); renderCatTabs(); renderCatalog(); } }
+function openCatsModal() { document.getElementById('catsList').innerHTML = categories.map((c, i) => '<div class="crow"><div><b>' + c.name + '</b></div><button type="button" class="btn red" style="padding:6px 10px;font-size:12px" onclick="delCategory(' + i + ')">🗑 Удалить</button></div>').join(''); openModal('catsM'); }
+function addCategoryFromModal() { let inp = document.getElementById('newCatName'), name = inp.value.trim(); if (!name) return; ensureCategory('cat_' + Date.now(), name); inp.value = ''; renderCatTabs(); openCatsModal(); }
+async function delCategory(i) { if (!isAdmin || !categories.at(i) || !confirm('Удалить категорию?')) return; let rem = categories.at(i); categories.splice(i, 1); localStorage.setItem('stap_cats_v1', JSON.stringify(categories)); products.forEach(p => { if (p.cat === rem.id) p.cat = 'all'; }); saveProducts(); openCatsModal(); }
+function resetCategories() { if (isAdmin && confirm('Сбросить категории?')) { categories = defaultCats.slice(); localStorage.setItem('stap_cats_v1', JSON.stringify(categories)); curCat = 'all'; renderCatTabs(); renderCatalog(); openCatsModal(); } }
+function saveSupabaseCfg() { let wUrl = document.getElementById('tgWorkerUrl').value.trim(), cid = document.getElementById('tgChatId').value.trim(); if (wUrl) localStorage.setItem('stap_tg_worker', wUrl); if (cid) localStorage.setItem('stap_tg_cid', cid); sbCfg = { url: document.getElementById('sbUrl').value.trim(), key: document.getElementById('sbKey').value.trim() }; localStorage.setItem('stap_sb_cfg', JSON.stringify(sbCfg)); closeModal('cloudM'); syncFromCloud(); alert('Настройки сохранены!'); }
+async function pushProductsToCloud() { if (!sbCfg.url || !sbCfg.key) return alert('Укажите URL и Key Supabase!'); await sbReq('products?id=gt.0', 'DELETE'); await sbReq('products', 'POST', products); alert('✅ Выгружено в Supabase!'); }
+function openModal(id) {
+  let el = document.getElementById(id);
+  if (!el) return;
+  if (id === 'cloudM') {
+    let wEl = document.getElementById('tgWorkerUrl');
+    let cEl = document.getElementById('tgChatId');
+    let uEl = document.getElementById('sbUrl');
+    let kEl = document.getElementById('sbKey');
+    if (wEl) wEl.value = localStorage.getItem('stap_tg_worker') || TG_DEFAULT_WORKER;
+    if (cEl) cEl.value = localStorage.getItem('stap_tg_cid') || TG_DEFAULT_CID;
+    if (uEl) uEl.value = sbCfg.url || '';
+    if (kEl) kEl.value = sbCfg.key || '';
+  }
+  el.style.display = 'flex';
+  el.classList.add('open');
+}
+function closeModal(id) { let el = document.getElementById(id); if (el) { el.classList.remove('open'); el.style.display = ''; } }
+async function pbkdf2(str) { let enc = new TextEncoder(), key = await crypto.subtle.importKey('raw', enc.encode(str), 'PBKDF2', false, ['deriveBits']); let bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode('stapmobile_vyazma_guard_2026'), iterations: 100000, hash: 'SHA-256' }, key, 256); return Array.from(new Uint8Array(bits)).map(b => b.toString(16).padStart(2, '0')).join(''); }
+function updateAdminUI() {
+  document.body.classList.toggle('admin-mode', isAdmin); renderStories();
+  ['addProdBtn','leadsBtn','adminBtn','cloudBtn','catsBtn','upsellsBtn','botLinkBtn'].forEach(id => { let el = document.getElementById(id); if (el) el.style.display = isAdmin ? 'inline-flex' : 'none'; });
+  let ml = document.getElementById('mLeadsBtn'); if (ml) ml.style.display = isAdmin ? 'block' : 'none';
+  let activeCnt = leads.filter(x => (x.status || 'new') !== 'done').length;
+  document.getElementById('leadsBtn').innerText = '📩 Заявки (' + activeCnt + '/' + leads.length + ')';
+}
+function logoutAdmin() { isAdmin = false; history.replaceState(null, '', location.pathname); updateAdminUI(); }
+
+function onSearchInput() { let el = document.getElementById('q'); if (el.value.trim() === '/admin4444') { el.value = ''; renderCatalog(); openAuth(); return; } renderCatalog(); initScrollReveal(); }
+async function submitAuth() {
+  let login = document.getElementById('aLogin').value.trim(), pass = document.getElementById('aPass').value.trim(); if (!login || !pass) return alert('Введите логин и пароль!');
+  let hash = await pbkdf2(login + ':' + pass), saved = localStorage.getItem('stap_admin_v4');
+  if (!saved) localStorage.setItem('stap_admin_v4', hash); else if (saved !== hash) return alert('Неверный логин или пароль!');
+  isAdmin = true; document.getElementById('aLogin').value = ''; document.getElementById('aPass').value = ''; closeModal('authM'); updateAdminUI();
+}
+
+function triggerCardPhoto(id) { if (isAdmin) { editProdId = id; document.getElementById('quickPhoto').click(); } }
+async function uploadCardPhoto(input) {
+  let f = input && input.files && input.files[0];
+  if (!isAdmin || !f || !editProdId) return;
+  let comp = await compressPhotoFile(f);
+  let item = products.find(x => x.id === editProdId);
+  if (item) { item.img = comp; saveProducts(); }
+  input.value = '';
+}
+function moveProduct(id, dir) { if (!isAdmin) return; let i = products.findIndex(x => x.id === id), t = i + dir; if (i < 0 || t < 0 || t >= products.length) return; let tmp = products.at(i); products[i] = products.at(t); products[t] = tmp; saveProducts(); }
+function toggleCardSpan(id) { if (!isAdmin) return; let item = products.find(x => x.id === id); if (!item) return; let o = ['', 'feat', 'wide']; item.span = o[(o.indexOf(item.span || '') + 1) % o.length]; saveProducts(); }
+function duplicateProduct(id) { if (!isAdmin) return; let i = products.findIndex(x => x.id === id); if (i < 0) return; products.splice(i + 1, 0, Object.assign({}, products.at(i), { id: Date.now(), name: products.at(i).name + ' (копия)' })); saveProducts(); }
+function deleteProduct(id) { if (isAdmin && confirm('Удалить товар?')) { products = products.filter(x => x.id !== id); saveProducts(); } }
+async function previewNewPhoto(input) {
+  let f = input && input.files && input.files[0];
+  if (!f) return;
+  newProdImg = await compressPhotoFile(f);
+  document.getElementById('pPrevImg').src = newProdImg;
+  document.getElementById('pPrevBox').style.display = 'flex';
+}
+function clearNewPhoto() { newProdImg = ''; document.getElementById('pFile').value = ''; document.getElementById('pPrevImg').src = ''; document.getElementById('pPrevBox').style.display = 'none'; }
+function openProductModal(id) {
+  formProdId = id; document.getElementById('pCat').innerHTML = '<option value="all">Без категории</option>' + categories.map(c => '<option value="' + c.id + '">' + c.name + '</option>').join('');
+  document.getElementById('pNewCat').value = ''; document.getElementById('prodModalTitle').innerText = id ? '✎ Редактировать товар' : '+ Новый товар';
+  let item = id ? products.find(x => x.id === id) : null;
+  if (item) {
+    document.getElementById('pCat').value = categories.some(c => c.id === item.cat) ? item.cat : 'all';
+    document.getElementById('pName').value = item.name || ''; document.getElementById('pMem').value = item.mem || ''; document.getElementById('pPrice').value = item.price || '';
+    document.getElementById('pDesc').value = item.desc || ''; document.getElementById('pTag').value = item.tag || 'В наличии';
+    if (document.getElementById('pSpan')) document.getElementById('pSpan').value = item.span || '';
+    newProdImg = item.img || ''; document.getElementById('pPrevImg').src = newProdImg; document.getElementById('pPrevBox').style.display = newProdImg ? 'flex' : 'none';
+  } else {
+    clearNewPhoto(); document.getElementById('pName').value = ''; document.getElementById('pMem').value = ''; document.getElementById('pPrice').value = ''; document.getElementById('pDesc').value = ''; document.getElementById('pTag').value = 'В наличии';
+    if (document.getElementById('pSpan')) document.getElementById('pSpan').value = '';
+  }
+  openModal('addM');
+}
+function cancelNewProduct() { formProdId = null; clearNewPhoto(); closeModal('addM'); }
+function saveNewProduct() {
+  if (!isAdmin) return;
+  let newCat = document.getElementById('pNewCat').value.trim(), cat = document.getElementById('pCat').value;
+  if (newCat) { cat = 'cat_' + Date.now(); ensureCategory(cat, newCat); }
+  let name = document.getElementById('pName').value.trim(), mem = document.getElementById('pMem').value.trim(), price = Number(document.getElementById('pPrice').value);
+  let desc = document.getElementById('pDesc').value.trim() || 'Оригинал • Гарантия 1 год', tag = document.getElementById('pTag').value.trim() || 'В наличии', span = document.getElementById('pSpan') ? document.getElementById('pSpan').value : '';
+  if (!name || !price) return alert('Укажите название и цену!');
+  if (formProdId) { let idx = products.findIndex(x => x.id === formProdId); if (idx > -1) products[idx] = Object.assign({}, products.at(idx), { cat, name, mem, price, desc, tag, span, img: newProdImg }); }
+  else products.unshift({ id: Date.now(), cat, name, mem, price, desc, tag, span, img: newProdImg });
+  saveProducts(); cancelNewProduct();
+}
+
+async function sendTelegramBotMsg(item) {
+  let wUrl = localStorage.getItem('stap_tg_worker') || TG_DEFAULT_WORKER;
+  if (!wUrl.includes('stapmobile-bot')) { wUrl = TG_DEFAULT_WORKER; localStorage.setItem('stap_tg_worker', wUrl); }
+  let text = '🍏 STAPMOBILE — НОВАЯ ЗАЯВКА\n\n📌 Тип: ' + item.type + '\n📦 Товар / услуга: ' + item.product + '\n👤 Имя: ' + item.name + '\n📞 Телефон: ' + item.phone + '\n📍 Получение: ' + item.place + '\n🕒 Время: ' + item.time;
+  try { let r = await fetch(wUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text }) }); return r.ok; } catch (e) { return false; }
+}
+async function testTelegramBot() { let ok = await sendTelegramBotMsg({ type: '✅ Проверка связи', product: 'Тестовое уведомление сайта StapMobile', name: 'Администратор', phone: '+7 920 660 44 44', place: 'Вязьма', time: new Date().toLocaleTimeString('ru-RU') }); alert(ok ? '✅ Сообщение доставлено в @StapmobileApple_bot!' : '⚠️ Не удалось связаться со шлюзом.'); }
+function formatPhone(el) {
+  let v = el.value.trim(); if (v === '9') { el.value = '+7 9'; return; }
+  let d = v.replace(/\D/g, ''); if (!d) { el.value = ''; return; }
+  if (d.startsWith('9')) d = '7' + d; else if (d.startsWith('8')) d = '7' + d.slice(1);
+  if (d.startsWith('7')) { d = d.slice(0, 11); let r = '+7'; if (d.length > 1) r += ' ' + d.slice(1, 4); if (d.length > 4) r += ' ' + d.slice(4, 7); if (d.length > 7) r += ' ' + d.slice(7, 9); if (d.length > 9) r += ' ' + d.slice(9, 11); el.value = r; }
+}
+function updateWorkStatus() { let el = document.getElementById('workStatus'); if (!el) return; let mskHour = Number(new Date().toLocaleString('en-US', { timeZone: 'Europe/Moscow', hour: 'numeric', hour12: false })); if (mskHour >= 10 && mskHour < 20) { el.className = 'status-pill'; el.innerText = 'Сейчас открыто • Работаем до 20:00'; } else { el.className = 'status-pill closed'; el.innerText = '🔴 Сейчас закрыто • Откроемся в 10:00'; } }
+async function pushAdminLead(type, product, name, phone, place) {
+  let time = new Date().toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+  let item = { type, product, name: name || 'Не указано', phone: phone || 'Не указан', place: place || 'Не указан', time, status: 'new' };
+  leads.unshift(item); localStorage.setItem('stap_leads_v2', JSON.stringify(leads)); updateAdminUI();
+  await Promise.all([sendTelegramBotMsg(item), sbReq('leads', 'POST', item)]);
+}
+function syncCartCount() { localStorage.setItem('stap_cart_v1', JSON.stringify(cart)); let cnt = cart.reduce((s, x) => s + x.qty, 0), sum = cart.reduce((s, x) => s + x.price * x.qty, 0), btn = document.getElementById('cartBtn'); if (btn) btn.innerText = cnt > 0 ? '🛒 ' + cnt + ' • ' + sum.toLocaleString() + ' ₽' : '🛒 Корзина (0)'; }
+function saveProducts() {
+  try {
+    localStorage.setItem('stap_products_v3', JSON.stringify(products));
+  } catch (e) {
+    alert('⚠️ Память браузера заполнена! Нажмите «☁️ Облако / Бот» → «📦 Скачать готовый index.html», чтобы сохранить все фото в файл.');
+  }
+  renderCatTabs(); renderCatalog(); initScrollReveal(); initCardGlassHover();
+}
+function calcTradeIn() { document.getElementById('tiResult').innerText = Math.round(Number(document.getElementById('tiModel').value) * Number(document.getElementById('tiCond').value)).toLocaleString() + ' ₽'; }
+function openNotify(prodName) { document.getElementById('nProdTitle').innerText = prodName; openModal('notifyM'); }
+function sendLead() { let product = document.getElementById('nProdTitle').innerText, name = document.getElementById('nName').value.trim(), phone = document.getElementById('nPhone').value.trim(); if (!name || !phone) return alert('Укажите имя и контакт!'); pushAdminLead(product.startsWith('Trade-In') ? '♻️ Заявка Trade-In' : '🔔 Запрос по товару', product, name, phone, 'Форма на сайте'); document.getElementById('nName').value = ''; document.getElementById('nPhone').value = ''; closeModal('notifyM'); alert('Заявка принята!'); }
+function submitSiteOrder(sourceLabel) { if (!cart.length) return alert('Добавьте товары в корзину!'); let name = document.getElementById('cName').value.trim(), phone = document.getElementById('cPhone').value.trim(), place = document.getElementById('cPlace').value; if (!name || !phone) return alert('Укажите имя и телефон!'); pushAdminLead('🛒 ' + sourceLabel, cart.map(x => x.name + ' (' + x.qty + ' шт.)').join(', ') + ' • Итого: ' + document.getElementById('cTot').innerText + ' ₽', name, phone, place); cart = []; 
+syncCartCount(); document.getElementById('cName').value = ''; document.getElementById('cPhone').value = ''; closeModal('cartM'); alert('✅ Заказ оформлен!'); }
+function orderViaChannel(channelLabel) { if (!cart.length) return; let name = document.getElementById('cName').value.trim(), phone = document.getElementById('cPhone').value.trim(), place = document.getElementById('cPlace').value; pushAdminLead('📲 ' + channelLabel, cart.map(x => x.name + ' (' + x.qty + ' шт.)').join(', ') + ' • Итого: ' + document.getElementById('cTot').innerText + ' ₽', name, phone, place); }
+
+const LEAD_STATUSES = [{ key: 'new', label: '🆕 Новая', cls: 'st-new' }, { key: 'work', label: '📞 В работе', cls: 'st-work' }, { key: 'done', label: '✅ Выдано', cls: 'st-done' }];
+function cycleLeadStatus(idx) { if (!isAdmin || !leads.at(idx)) return; let pos = LEAD_STATUSES.findIndex(s => s.key === (leads.at(idx).status || 'new')); leads.at(idx).status = LEAD_STATUSES.at((pos + 1) % LEAD_STATUSES.length).key; localStorage.setItem('stap_leads_v2', JSON.stringify(leads)); updateAdminUI(); openLeads(); }
+function deleteSingleLead(idx) { if (isAdmin && leads.at(idx) && confirm('Удалить заявку?')) { leads.splice(idx, 1); localStorage.setItem('stap_leads_v2', JSON.stringify(leads)); updateAdminUI(); openLeads(); } }
+function openLeads() { document.getElementById('leadsList').innerHTML = leads.length ? leads.map((x, idx) => { let st = LEAD_STATUSES.find(s => s.key === (x.status || 'new')) || LEAD_STATUSES.at(0); return '<div class="lead-card"><div style="flex:1"><span style="font-size:11px;font-weight:700;color:#0a84ff">' + (x.type||'Заявка') + ' • ' + (x.time||'') + '</span><br><b>' + x.product + '</b><br><span style="font-size:12px">👤 ' + x.name + ' • 📞 ' + x.phone + '</span></div><div style="display:flex;flex-direction:column;gap:5px"><button type="button" class="st-badge ' + st.cls + '" onclick="cycleLeadStatus(' + idx + ')">' + st.label + '</button><button type="button" class="btn gbtn" style="padding:3px 7px;font-size:11px" onclick="deleteSingleLead(' + idx + ')">✕</button></div></div>'; }).join('') : '<p style="color:#64748b">Пока нет новых заказов.</p>'; openModal('leadsM'); }
+function clearLeads() { if (isAdmin && confirm('Очистить все заявки?')) { leads = []; localStorage.setItem('stap_leads_v2', '[]'); updateAdminUI(); openLeads(); } }
+function setCat(c, btn) { curCat = c; document.querySelectorAll('.tab').forEach(x => x.classList.remove('active')); btn.classList.add('active'); renderCatalog(); initScrollReveal(); }
+function addToCart(btn, name, price) { let found = cart.find(x => x.name === name); if (found) found.qty++; else cart.push({ name, price, qty: 1 }); syncCartCount(); if (btn) { let o = btn.innerText; btn.innerText = '✓ Добавлено'; btn.style.background = '#30d158'; setTimeout(() => { btn.innerText = o; btn.style.background = ''; }, 700); } }
+function saveUpsellsCfg() { localStorage.setItem('stap_upsells_v1', JSON.stringify(cartUpsells)); renderCartUpsells(); }
+function openUpsellsModal() { document.getElementById('upsellsAdminList').innerHTML = cartUpsells.map((u, i) => '<div class="crow"><div style="flex:1"><b>' + u.name + '</b> (' + Number(u.price).toLocaleString() + ' ₽)</div><div style="display:flex;gap:5px"><button type="button" class="btn blue" style="padding:5px 8px;font-size:11px" onclick="editUpsellConfig(' + i + ')">✎</button><button type="button" class="btn red" style="padding:5px 8px;font-size:11px" onclick="delUpsellConfig(' + i + ')">✕</button></div></div>').join(''); openModal('upsellsM'); }
+function addUpsellConfig() { let n = document.getElementById('uNewName').value.trim(), p = Number(document.getElementById('uNewPrice').value), b = document.getElementById('uNewBadge').value.trim() || 'Выгодно'; if (!n || !p) return; cartUpsells.push({ name: n, price: p, badge: b }); document.getElementById('uNewName').value = ''; document.getElementById('uNewPrice').value = ''; document.getElementById('uNewBadge').value = ''; saveUpsellsCfg(); openUpsellsModal(); }
+function editUpsellConfig(i) { let c = cartUpsells.at(i); if (!c) return; let n = prompt('Название:', c.name); if (n === null) return; let p = prompt('Цена:', String(c.price)); if (p === null) return; cartUpsells[i] = { name: n.trim() || c.name, price: Number(p) || c.price, badge: c.badge }; saveUpsellsCfg(); openUpsellsModal(); }
+function delUpsellConfig(i) { if (confirm('Удалить?')) { cartUpsells.splice(i, 1); saveUpsellsCfg(); openUpsellsModal(); } }
+function resetUpsells() { cartUpsells = DEFAULT_CART_UPSELLS.slice(); saveUpsellsCfg(); openUpsellsModal(); }
+function addUpsellItem(idx) { let u = cartUpsells.at(idx); if (u) { addToCart(null, u.name, Number(u.price)); renderCart(); } }
+function renderCartUpsells() { let box = document.getElementById('cUpsell'); if (!box) return; if (!cart.length || !cartUpsells.length) { box.innerHTML = ''; return; } box.innerHTML = '<div class="upsell-box"><div style="font-size:12px;font-weight:800;color:#0f172a">✨ Полезные аксессуары к заказу:</div><div class="upsell-list">' + cartUpsells.map((u, idx) => { let inC = cart.find(x => x.name === u.name); return '<div class="upsell-item"><div><b style="font-size:12px;color:#0f172a">' + u.name + '</b> <span style="font-size:10px;background:#e0f2fe;color:#0369a1;padding:2px 6px;border-radius:6px;font-weight:700">' + (u.badge||'Акция') + '</span><br><span style="font-size:12px;color:#64748b;font-weight:700">' + Number(u.price).toLocaleString() + ' ₽</span></div><button type="button" class="upsell-btn' + (inC ? ' added' : '') + '" onclick="addUpsellItem(' + idx + ')">' + (inC ? '✓ В корзине (' + inC.qty + ')' : '+ Добавить') + '</button></div>'; }).join('') + '</div></div>'; }
+
+function openCart() { renderCart(); openModal('cartM'); }
+function renderCart() { let list = document.getElementById('cList'); if (!cart.length) { list.innerHTML = '<p style="color:#64748b">Корзина пуста.</p>'; document.getElementById('cTot').innerText = '0'; renderCartUpsells(); return; } let sum = 0; list.innerHTML = cart.map((x, i) => { sum += x.price * x.qty; return '<div class="crow"><div style="flex:1"><b>' + x.name + '</b><br><span style="font-size:12px;color:#64748b">' + x.price.toLocaleString() + ' ₽ × ' + x.qty + '</span></div><div style="display:flex;align-items:center;gap:5px"><button type="button" class="qbtn" onclick="chQ(' + i + ',-1)">-</button><b>' + x.qty + '</b><button type="button" class="qbtn" onclick="chQ(' + i + ',1)">+</button><button type="button" class="btn red" style="padding:4px 8px" onclick="rmI(' + i + ')">Удалить</button></div></div>'; }).join(''); document.getElementById('cTot').innerText = sum.toLocaleString(); renderCartUpsells(); }
+function chQ(i, d) { cart.at(i).qty += d; if (cart.at(i).qty <= 0) cart.splice(i, 1); syncCartCount(); renderCart(); }
+function rmI(i) { cart.splice(i, 1); syncCartCount(); renderCart(); }
+function copyShopPhone(btn) { if (navigator.clipboard) navigator.clipboard.writeText('+7 920 660 44 44'); let o = btn.innerText; btn.innerText = '✅ Номер скопирован'; setTimeout(() => { btn.innerText = o; }, 2000); }
+function installPWA() { if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; return; } openModal('pwaM'); }
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; });
+syncCartCount(); updateWorkStatus(); setInterval(updateWorkStatus, 60000); renderStories(); renderCatTabs(); renderCatalog(); initScrollReveal(); initCardGlassHover();
+
+function openAuth() {
+  if (isAdmin) return;
+  let m = document.getElementById('authM');
+  if (!m) return alert('Окно авторизации не найдено в HTML');
+  m.style.display = 'flex';
+  m.classList.add('open');
+}
+function checkHashRoute() {
+  if ((location.hash || '').indexOf('admin-stap') !== -1 && !isAdmin) openAuth();
+}
+window.addEventListener('hashchange', checkHashRoute);
+window.addEventListener('DOMContentLoaded', checkHashRoute);
+setTimeout(checkHashRoute, 150);
+
+
+</script>
+</body></html>
