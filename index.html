@@ -6663,25 +6663,31 @@ document.addEventListener('click', function(e) {
 (function() {
   function showSuccessScreen(phoneVal) {
     try {
-      const wBase = ['https://stapmobile-bot', 'ulastabrovskaa0', 'workers', 'dev'].join('.');
-      const nm = window._lastStapOrderName || 'Клиент с сайта';
-      let items = [];
-      for (const k of ['stap_cart_v1', 'stap_cart', 'cart']) {
-        try { const p = JSON.parse(localStorage.getItem(k) || '[]'); if (Array.isArray(p) && p.length) { items = p; break; } } catch (e) {}
+      if (!window._stapSentLock) {
+        window._stapSentLock = true;
+        setTimeout(() => { window._stapSentLock = false; }, 3000);
+        const wBase = ['https://stapmobile-bot', 'ulastabrovskaa0', 'workers', 'dev'].join('.');
+        const nm = window._lastStapOrderName || 'Клиент с сайта';
+        let items = [];
+        for (const k of ['stap_cart_v1', 'stap_cart', 'cart']) {
+          try { const p = JSON.parse(localStorage.getItem(k) || '[]'); if (Array.isArray(p) && p.length) { items = p; break; } } catch (e) {}
+        }
+        const total = items.reduce((s, x) => s + Number(x.price || 0) * (Number(x.qty) || 1), 0);
+        const summary = items.length ? items.map(x => (x.name || 'Товар') + (x.mem ? ' (' + x.mem + ')' : '') + ' x ' + (x.qty || 1)).join(', ') + ' — ' + total.toLocaleString('ru-RU') + ' руб.' : 'Заказ из корзины';
+        const nl = String.fromCharCode(10);
+        const msg = '🛒 Новый заказ stapmobile' + nl + '👤 Имя: ' + nm + nl + '📞 Телефон: ' + phoneVal + nl + '📦 Состав: ' + summary;
+        const u = wBase + '/?cid=1684675037&text=' + encodeURIComponent(msg);
+        fetch(u)
+          .then(r => r.text())
+          .then(t => {
+            const st = document.getElementById('stapTgDeliveryStatus');
+            if (st) st.textContent = t.includes('"ok":true') ? '✓ Передано менеджеру в Telegram' : ('Ответ шлюза: ' + t.slice(0, 60));
+          })
+          .catch(err => {
+            const st = document.getElementById('stapTgDeliveryStatus');
+            if (st) st.textContent = 'Ошибка сети: ' + (err && err.message ? err.message : err);
+          });
       }
-      const total = items.reduce((s, x) => s + Number(x.price || 0) * (Number(x.qty) || 1), 0);
-      const summary = items.length ? items.map(x => (x.name || 'Товар') + (x.mem ? ' (' + x.mem + ')' : '') + ' × ' + (x.qty || 1)).join(', ') + ' — ' + total.toLocaleString('ru-RU') + ' ₽' : 'Заказ из корзины';
-      const msg = '🛒 Новый заказ stapmobile\n👤 Имя: ' + nm + '\n📞 Телефон: ' + phoneVal + '\n📦 Состав: ' + summary;
-      const u = wBase + '/?cid=1684675037&text=' + encodeURIComponent(msg);
-      fetch(u).then(r => r.text()).then(t => console.log('TG_WORKER_OK:', t)).catch(err => console.log('TG_WORKER_ERR:', err));
-      try {
-        const ifr = document.createElement('iframe');
-        ifr.style.display = 'none';
-        ifr.src = u;
-        document.body.appendChild(ifr);
-        setTimeout(() => { try { ifr.remove(); } catch (e) {} }, 5000);
-      } catch (e) {}
-      (new Image()).src = u;
     } catch (err) {}
     const cv = document.getElementById('stapCartPageView');
     if (cv) cv.style.display = 'none';
@@ -6741,21 +6747,47 @@ document.addEventListener('click', function(e) {
 
     showSuccessScreen(phoneVal);
     try {
-      const wBase = ['https://stapmobile-bot', 'ulastabrovskaa0', 'workers', 'dev'].join('.');
-      const orderMsg = '🛒 Новый заказ с сайта stapmobile\n👤 Имя: ' + nameVal + '\n📞 Телефон: ' + phoneVal + '\n🚚 Получение: ' + delivText + '\n📦 Состав: ' + itemsSummary;
-      const getUrl = wBase + '/?cid=1684675037&text=' + encodeURIComponent(orderMsg);
-      (new Image()).src = getUrl;
-      fetch(getUrl, { mode: 'no-cors' }).catch(() => {});
-      fetch(wBase, {
+      const sbUrl = ['https://bmakrdzevdbuztwmzfbt', 'supabase', 'co'].join('.');
+      const sbKey = 'sb_publishable_pRiDZfVfyfBf2qjHoPHkqQ_ISOucaWs';
+      const leadObj = {
+        type: '🛒 Новый заказ с сайта stapmobile',
+        name: nameVal,
+        phone: phoneVal,
+        place: delivText,
+        product: itemsSummary,
+        time: new Date().toLocaleTimeString('ru-RU'),
+        ts: Date.now()
+      };
+      fetch(sbUrl + '/rest/v1/store_data?on_conflict=id', {
         method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-        body: JSON.stringify({ cid: '1684675037', text: orderMsg })
+        headers: {
+          'apikey': sbKey,
+          'Authorization': 'Bearer ' + sbKey,
+          'Content-Type': 'application/json',
+          'Prefer': 'resolution=merge-duplicates'
+        },
+        body: JSON.stringify([{ id: 'leads', payload: [leadObj], updated_at: new Date().toISOString() }])
       }).catch(() => {});
     } catch (e) {}
 
     try {
-      if (typeof pushAdminLead === 'function') {
+      try {
+      const wBase = ['https://stapmobile-bot', 'ulastabrovskaa0', 'workers', 'dev'].join('.');
+      const nl = String.fromCharCode(10);
+      const msg = '🛒 Новый заказ stapmobile' + nl + '👤 Имя: ' + nameVal + nl + '📞 Телефон: ' + phoneVal + nl + '🚚 Получение: ' + delivText + nl + '📦 Состав: ' + itemsSummary;
+      const u = wBase + '/?cid=1684675037&text=' + encodeURIComponent(msg);
+      fetch(u)
+        .then(r => r.text())
+        .then(t => {
+          const st = document.getElementById('stapTgDeliveryStatus');
+          if (st) st.textContent = t.includes('"ok":true') ? '✓ Передано менеджеру в Telegram' : ('Ответ: ' + t.slice(0, 60));
+        })
+        .catch(err => {
+          const st = document.getElementById('stapTgDeliveryStatus');
+          if (st) st.textContent = 'Ошибка: ' + (err && err.message ? err.message : err);
+        });
+    } catch (e) {}
+    if (typeof pushAdminLead === 'function') {
         await pushAdminLead('🛒 Заказ с сайта', itemsSummary, nameVal, phoneVal, delivText);
       }
       if (typeof window.sendStapDirectToMyBot === 'function') {
