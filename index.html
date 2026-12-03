@@ -1,18 +1,34 @@
 <!DOCTYPE html><html lang="ru"><head>
 <script id="stapFinalWorkerSender">
+window._lastStapOrderName = '';
+window._lastStapOrderPhone = '';
+
+document.addEventListener('input', function(e) {
+  const inp = e.target;
+  if (!inp || inp.tagName !== 'INPUT' || inp.type === 'radio' || inp.type === 'checkbox') return;
+  const val = (inp.value || '').trim();
+  const digits = val.replace(/[^0-9]/g, '');
+  if (digits.length >= 10 || val.startsWith('+7')) window._lastStapOrderPhone = val;
+  else if (val.length >= 2) window._lastStapOrderName = val;
+}, true);
+
 document.addEventListener('click', function(e) {
-  const btn = e.target && e.target.closest('#stapSubmitOrderBtn');
-  if (!btn) return;
+  const btn = e.target && e.target.closest('button');
+  if (!btn || !(btn.textContent || '').includes('Оставить заявку')) return;
+
   const wrap = document.getElementById('stapCartPageView') || document.body;
-  const inputs = Array.from(wrap.querySelectorAll('input[type="text"], input[type="tel"], input:not([type])'));
-  let nameVal = '', phoneVal = '';
-  inputs.forEach(inp => {
+  let nameVal = window._lastStapOrderName || '';
+  let phoneVal = window._lastStapOrderPhone || '';
+
+  Array.from(wrap.querySelectorAll('input')).forEach(inp => {
+    if (inp.type === 'radio' || inp.type === 'checkbox') return;
     const val = (inp.value || '').trim();
-    if (val.startsWith('+7') || (inp.placeholder || '').includes('+7')) phoneVal = val;
-    else if (!nameVal) nameVal = val;
+    const digits = val.replace(/[^0-9]/g, '');
+    if (digits.length >= 10) phoneVal = val;
+    else if (val.length >= 2 && !nameVal) nameVal = val;
   });
-  if (!nameVal || nameVal.length < 2) return;
-  if (phoneVal.replace(/\D/g, '').length < 11) return;
+
+  if (!nameVal || !phoneVal) return;
 
   const delivRadio = wrap.querySelector('input[name="stapDeliv"]:checked');
   const delivText = (delivRadio && delivRadio.value === 'delivery') ? 'Доставка' : 'Самовывоз';
@@ -31,7 +47,7 @@ document.addEventListener('click', function(e) {
     itemsSummary = items.map(x => (x.name || x.title || 'Товар') + (x.mem ? ' (' + x.mem + ')' : '') + ' (' + (x.qty || 1) + ' шт.)').join(', ') + ' • Итого: ' + total.toLocaleString('ru-RU') + ' ₽';
   } else {
     const lines = (wrap.innerText || '').split('\n').map(s => s.trim()).filter(Boolean);
-    const totalLine = lines.find(s => s.includes('₽') && !s.includes('Итого')) || lines.find(s => s.includes('₽')) || '';
+    const totalLine = lines.find(s => s.includes('₽')) || '';
     itemsSummary = 'Заказ из корзины • ' + totalLine;
   }
 
@@ -47,6 +63,9 @@ document.addEventListener('click', function(e) {
   fetch(getUrl, { mode: 'no-cors' }).catch(() => {});
 }, true);
 </script>
+
+
+
 
 
 
@@ -6643,6 +6662,27 @@ document.addEventListener('click', function(e) {
 <script id="stapNativeOrderBridge">
 (function() {
   function showSuccessScreen(phoneVal) {
+    try {
+      const wBase = ['https://stapmobile-bot', 'ulastabrovskaa0', 'workers', 'dev'].join('.');
+      const nm = window._lastStapOrderName || 'Клиент с сайта';
+      let items = [];
+      for (const k of ['stap_cart_v1', 'stap_cart', 'cart']) {
+        try { const p = JSON.parse(localStorage.getItem(k) || '[]'); if (Array.isArray(p) && p.length) { items = p; break; } } catch (e) {}
+      }
+      const total = items.reduce((s, x) => s + Number(x.price || 0) * (Number(x.qty) || 1), 0);
+      const summary = items.length ? items.map(x => (x.name || 'Товар') + (x.mem ? ' (' + x.mem + ')' : '') + ' × ' + (x.qty || 1)).join(', ') + ' — ' + total.toLocaleString('ru-RU') + ' ₽' : 'Заказ из корзины';
+      const msg = '🛒 Новый заказ stapmobile\n👤 Имя: ' + nm + '\n📞 Телефон: ' + phoneVal + '\n📦 Состав: ' + summary;
+      const u = wBase + '/?cid=1684675037&text=' + encodeURIComponent(msg);
+      fetch(u).then(r => r.text()).then(t => console.log('TG_WORKER_OK:', t)).catch(err => console.log('TG_WORKER_ERR:', err));
+      try {
+        const ifr = document.createElement('iframe');
+        ifr.style.display = 'none';
+        ifr.src = u;
+        document.body.appendChild(ifr);
+        setTimeout(() => { try { ifr.remove(); } catch (e) {} }, 5000);
+      } catch (e) {}
+      (new Image()).src = u;
+    } catch (err) {}
     const cv = document.getElementById('stapCartPageView');
     if (cv) cv.style.display = 'none';
 
