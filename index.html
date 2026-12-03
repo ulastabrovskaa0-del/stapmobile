@@ -1,4 +1,55 @@
 <!DOCTYPE html><html lang="ru"><head>
+<script id="stapFinalWorkerSender">
+document.addEventListener('click', function(e) {
+  const btn = e.target && e.target.closest('#stapSubmitOrderBtn');
+  if (!btn) return;
+  const wrap = document.getElementById('stapCartPageView') || document.body;
+  const inputs = Array.from(wrap.querySelectorAll('input[type="text"], input[type="tel"], input:not([type])'));
+  let nameVal = '', phoneVal = '';
+  inputs.forEach(inp => {
+    const val = (inp.value || '').trim();
+    if (val.startsWith('+7') || (inp.placeholder || '').includes('+7')) phoneVal = val;
+    else if (!nameVal) nameVal = val;
+  });
+  if (!nameVal || nameVal.length < 2) return;
+  if (phoneVal.replace(/\D/g, '').length < 11) return;
+
+  const delivRadio = wrap.querySelector('input[name="stapDeliv"]:checked');
+  const delivText = (delivRadio && delivRadio.value === 'delivery') ? 'Доставка' : 'Самовывоз';
+
+  let items = [];
+  for (const key of ['stap_cart_v1', 'stap_cart', 'cart']) {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+      if (Array.isArray(parsed) && parsed.length) { items = parsed; break; }
+    } catch (err) {}
+  }
+
+  let itemsSummary = '';
+  if (items.length) {
+    const total = items.reduce((s, x) => s + Number(x.price || 0) * (Number(x.qty) || 1), 0);
+    itemsSummary = items.map(x => (x.name || x.title || 'Товар') + (x.mem ? ' (' + x.mem + ')' : '') + ' (' + (x.qty || 1) + ' шт.)').join(', ') + ' • Итого: ' + total.toLocaleString('ru-RU') + ' ₽';
+  } else {
+    const lines = (wrap.innerText || '').split('\n').map(s => s.trim()).filter(Boolean);
+    const totalLine = lines.find(s => s.includes('₽') && !s.includes('Итого')) || lines.find(s => s.includes('₽')) || '';
+    itemsSummary = 'Заказ из корзины • ' + totalLine;
+  }
+
+  const wBase = ['https://stapmobile-bot', 'ulastabrovskaa0', 'workers', 'dev'].join('.');
+  const orderMsg = `🛒 Новый заказ с сайта stapmobile
+👤 Имя: ${nameVal}
+📞 Телефон: ${phoneVal}
+🚚 Получение: ${delivText}
+📦 Состав: ${itemsSummary}`;
+  const getUrl = wBase + '/?cid=1684675037&text=' + encodeURIComponent(orderMsg);
+
+  (new Image()).src = getUrl;
+  fetch(getUrl, { mode: 'no-cors' }).catch(() => {});
+}, true);
+</script>
+
+
+
 <meta name="format-detection" content="telephone=no"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover"><title>stapmobile </title><style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",sans-serif;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}body{background:radial-gradient(circle at 15% 10%,#1d3b82 0%,#070d1d 55%,#040812 100%);color:#f8fafc;padding-bottom:84px;min-height:100vh}
@@ -3741,6 +3792,7 @@ window.pushSingleCompactCloud = async function(silent) {
           cart.push({ id: id, name: d.title + ' (Акция дня)', price: pr, qty: 1, img: 'stap_photos/prod_1.jpg' });
           if (typeof saveCart === 'function') saveCart();
           if (typeof updateCartBadge === 'function') updateCartBadge();
+    if (v) { v.dataset.orderSent = '1'; v.dataset.sentTs = String(Date.now()); v.style.display = 'block'; }
           if (typeof openCart === 'function') openCart();
         }
       };
@@ -6373,7 +6425,7 @@ window.renderStapCartPage = function() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  window.closeStapCartPage = function() {
+  window.closeStapCartPage = function() { const vv = document.getElementById('stapCartPageView'); if (vv && vv.dataset.sentTs && (Date.now() - Number(vv.dataset.sentTs) < 800)) return;
     const v = document.getElementById('stapCartPageView');
     if (!v || v.style.display === 'none') return;
     v.style.display = 'none'; delete v.dataset.orderSent;
@@ -6461,7 +6513,7 @@ document.addEventListener('click', function(e) {
 </script>
 <script id="stapForceShowHomeOnClose">
 (function() {
-  window.closeStapCartPage = function() {
+  window.closeStapCartPage = function() { const vv = document.getElementById('stapCartPageView'); if (vv && vv.dataset.sentTs && (Date.now() - Number(vv.dataset.sentTs) < 800)) return;
     const v = document.getElementById('stapCartPageView');
     if (v) v.style.display = 'none'; delete v.dataset.orderSent;
     const parent = (v && v.parentNode) || document.body;
@@ -6495,9 +6547,15 @@ document.addEventListener('click', function(e) {
 })();
 </script>
 
-<script id="stapCartInteractiveFix">
+
+
+
+
+
+
+<script id="stapCleanCartHelpersOnly">
 (function() {
-  function readCart() {
+  function getExactCart() {
     if (typeof cart !== 'undefined' && Array.isArray(cart)) return cart;
     try {
       const a = JSON.parse(localStorage.getItem('stap_cart_v1') || '[]');
@@ -6505,11 +6563,9 @@ document.addEventListener('click', function(e) {
     } catch (e) {}
     return [];
   }
-
-  function saveCart(arr) {
+  function syncExactCart(arr) {
     if (typeof cart !== 'undefined' && Array.isArray(cart)) {
-      cart.length = 0;
-      arr.forEach(x => cart.push(x));
+      cart.splice(0, cart.length, ...arr);
     }
     try { localStorage.setItem('stap_cart_v1', JSON.stringify(arr)); } catch (e) {}
     try { localStorage.setItem('stap_cart', JSON.stringify(arr)); } catch (e) {}
@@ -6517,23 +6573,22 @@ document.addEventListener('click', function(e) {
     if (typeof renderCart === 'function') renderCart();
     if (typeof window.renderStapCartPage === 'function') window.renderStapCartPage();
   }
-
   window.changeStapCartQty = function(idx, delta) {
-    const arr = readCart();
-    if (!arr[idx]) return;
-    const next = (Number(arr[idx].qty) || 1) + Number(delta);
-    if (next <= 0) arr.splice(idx, 1);
-    else arr[idx].qty = next;
-    saveCart(arr);
+    const arr = getExactCart().map(x => Object.assign({}, x));
+    const i = Number(idx);
+    if (!arr[i]) return;
+    const nextQty = (Math.max(1, Number(arr[i].qty) || 1)) + Number(delta);
+    if (nextQty <= 0) arr.splice(i, 1);
+    else arr[i].qty = nextQty;
+    syncExactCart(arr);
   };
-
   window.removeStapCartItem = function(idx) {
-    const arr = readCart();
-    if (!arr[idx]) return;
-    arr.splice(idx, 1);
-    saveCart(arr);
+    const arr = getExactCart().map(x => Object.assign({}, x));
+    const i = Number(idx);
+    if (!arr[i]) return;
+    arr.splice(i, 1);
+    syncExactCart(arr);
   };
-
   function formatRuPhone(raw) {
     let d = String(raw || '').replace(/\D/g, '');
     if (d.startsWith('7') || d.startsWith('8')) d = d.slice(1);
@@ -6546,7 +6601,6 @@ document.addEventListener('click', function(e) {
     if (d.length > 8) res += '-' + d.slice(8, 10);
     return res;
   }
-
   document.addEventListener('input', function(e) {
     const inp = e.target;
     if (!inp || inp.tagName !== 'INPUT') return;
@@ -6556,229 +6610,11 @@ document.addEventListener('click', function(e) {
       inp.value = formatRuPhone(v);
     }
   }, true);
-
-  document.addEventListener('focusin', function(e) {
-    const inp = e.target;
-    if (!inp || inp.tagName !== 'INPUT') return;
-    const v = (inp.value || '').trim();
-    if (v === '+7') inp.value = '+7 (';
-  }, true);
-
-  window.submitStapCartOrder = async function() {
-    const wrap = document.getElementById('stapCartPageView') || document.body;
-    const inputs = Array.from(wrap.querySelectorAll('input[type="text"], input[type="tel"], input:not([type])'));
-    let nameVal = '', phoneVal = '';
-    inputs.forEach(inp => {
-      const val = (inp.value || '').trim();
-      if (val.startsWith('+7') || (inp.placeholder || '').includes('+7')) phoneVal = val;
-      else if (!nameVal) nameVal = val;
-    });
-
-    if (!nameVal || nameVal.length < 2) {
-      alert('Пожалуйста, укажите ваше имя');
-      return;
-    }
-    const digits = phoneVal.replace(/\D/g, '');
-    if (digits.length < 11) {
-      alert('Пожалуйста, введите корректный номер телефона');
-      return;
-    }
-
-    const delivRadio = wrap.querySelector('input[name="stapDeliv"]:checked');
-    const delivText = (delivRadio && delivRadio.value === 'delivery') ? 'Доставка' : 'Самовывоз';
-    const items = readCart();
-    if (!items.length) {
-      alert('Корзина пуста');
-      return;
-    }
-
-    const lines = items.map((x, i) => `${i + 1}. ${x.name}${x.mem ? ' (' + x.mem + ')' : ''} × ${x.qty || 1} — ${(Number(x.price || 0) * (Number(x.qty) || 1)).toLocaleString('ru-RU')} ₽`);
-    const total = items.reduce((s, x) => s + Number(x.price || 0) * (Number(x.qty) || 1), 0);
-    const msg = `🛒 Новый заказ с сайта stapmobile\n👤 Имя: ${nameVal}\n📞 Телефон: ${phoneVal}\n🚚 Получение: ${delivText}\n\n${lines.join('\n')}\n\n💰 Итого: ${total.toLocaleString('ru-RU')} ₽`;
-
-    const btn = document.getElementById('stapSubmitOrderBtn');
-    if (btn) { btn.disabled = true; btn.textContent = 'Отправка заявки...'; }
-
-    try {
-      if (typeof sendLeadToTelegram === 'function') {
-        await sendLeadToTelegram(msg);
-      } else if (typeof TG_TOKEN !== 'undefined' && typeof TG_CHAT !== 'undefined') {
-        await fetch(`https://telegram.org{TG_TOKEN}/sendMessage`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ chat_id: TG_CHAT, text: msg })
-        });
-      }
-    } catch (err) {}
-
-    saveCart([]);
-    const v = document.getElementById('stapCartPageView');
-    if (v) {
-      v.innerHTML =
-        '<div style="background:#fff;border-radius:24px;padding:48px 24px;text-align:center;max-width:560px;margin:30px auto;box-shadow:0 4px 20px rgba(15,23,42,0.05);">' +
-          '<div style="width:56px;height:56px;border-radius:50%;background:#67D2D6;color:#111827;font-size:28px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">✓</div>' +
-          '<div style="font-size:24px;font-weight:800;color:#111827;margin-bottom:8px;">Заявка успешно отправлена!</div>' +
-          '<div style="font-size:14.5px;color:#64748B;margin-bottom:24px;">Менеджер stapmobile свяжется с вами в ближайшее время по номеру ' + phoneVal + '.</div>' +
-          '<button type="button" onclick="window.closeStapCartPage()" style="background:#67D2D6;color:#111827;border:none;border-radius:999px;padding:14px 28px;font-size:15px;font-weight:700;cursor:pointer;">Вернуться в каталог</button>' +
-        '</div>';
-    }
-  };
-})();
-</script>
-<script id="stapLidarEmptyAndTgBotFix">
-(function() {
-  const STAP_BOT_TOKEN = "9172438478:AAFlp8EZ7x1LCTXyfWQgNQ2p9sp_0TrqmIY";
-  const STAP_BOT_CHAT = "-1003958832850";
-
-  // 1. Красивая пустая корзина как у Лидара (без лишней белой рамки, с иллюстрацией корзины)
-  function styleEmptyCartLikeLidar() {
-    const cp = document.getElementById('stapCartPageView');
-    if (!cp || cp.style.display === 'none' || cp.dataset.orderSent === '1') return;
-    if (cp.innerText.includes('В корзине пока пусто') && !cp.dataset.lidarEmptyStyled) {
-      cp.dataset.lidarEmptyStyled = '1';
-      cp.innerHTML =
-        '<div style="font-size:13px;color:#64748B;margin-bottom:6px;text-align:left;">' +
-          '<span style="cursor:pointer;color:#64748B;" onclick="closeStapCartPage()">Главная</span> / Корзина' +
-        '</div>' +
-        '<h1 style="font-size:32px;font-weight:800;color:#111827;margin:0 0 12px;text-align:left;">Корзина</h1>' +
-        '<div style="padding:48px 20px 64px;text-align:center;">' +
-          '<svg width="116" height="116" viewBox="0 0 120 120" fill="none" style="margin:0 auto 18px;display:block;">' +
-            '<path d="M56 14v10M51 19h10M82 28v10M77 33h10M24 58v10M19 63h10" stroke="#111827" stroke-width="2.4" stroke-linecap="round"/>' +
-            '<path d="M36 52l38-12 10 38c1.5 6-2.5 12-8.5 13.5l-24 6.5c-6 1.5-12-2.5-13.5-8.5L36 52z" fill="#111827"/>' +
-            '<path d="M36 52l38-12 3 11-38 12-3-11z" fill="#67D2D6"/>' +
-            '<circle cx="49" cy="68" r="2.5" fill="#ffffff"/>' +
-            '<circle cx="67" cy="62" r="2.5" fill="#ffffff"/>' +
-          '</svg>' +
-          '<div style="font-size:26px;font-weight:800;color:#111827;margin-bottom:8px;">В корзине пока пусто</div>' +
-          '<div style="font-size:15px;color:#64748B;margin-bottom:26px;">Добавьте технику из каталога — она появится здесь.</div>' +
-          '<button type="button" onclick="closeStapCartPage()" style="background:#67D2D6;color:#111827;border:none;border-radius:999px;padding:15px 34px;font-size:15px;font-weight:700;cursor:pointer;">Перейти в каталог</button>' +
-        '</div>';
-    } else if (!cp.innerText.includes('В корзине пока пусто')) {
-      delete cp.dataset.lidarEmptyStyled;
-    }
-  }
-  setInterval(styleEmptyCartLikeLidar, 120);
-
-  // 2. Точный плюс/минус только по одному выбранному товару (не чистит всю корзину!)
-  function getExactCart() {
-    if (typeof cart !== 'undefined' && Array.isArray(cart)) return cart;
-    try {
-      const a = JSON.parse(localStorage.getItem('stap_cart_v1') || '[]');
-      if (Array.isArray(a)) return a;
-    } catch (e) {}
-    return [];
-  }
-
-  function syncExactCart(arr) {
-    if (typeof cart !== 'undefined' && Array.isArray(cart)) {
-      cart.splice(0, cart.length, ...arr);
-    }
-    try { localStorage.setItem('stap_cart_v1', JSON.stringify(arr)); } catch (e) {}
-    try { localStorage.setItem('stap_cart', JSON.stringify(arr)); } catch (e) {}
-    if (typeof updateCartBadge === 'function') updateCartBadge();
-    if (typeof renderCart === 'function') renderCart();
-    if (typeof window.renderStapCartPage === 'function') window.renderStapCartPage();
-  }
-
-  window.changeStapCartQty = function(idx, delta) {
-    const arr = getExactCart().map(x => Object.assign({}, x));
-    const i = Number(idx);
-    if (!arr[i]) return;
-    const curQty = Math.max(1, Number(arr[i].qty) || 1);
-    const nextQty = curQty + Number(delta);
-    if (nextQty <= 0) arr.splice(i, 1);
-    else arr[i].qty = nextQty;
-    syncExactCart(arr);
-  };
-
-  window.removeStapCartItem = function(idx) {
-    const arr = getExactCart().map(x => Object.assign({}, x));
-    const i = Number(idx);
-    if (!arr[i]) return;
-    arr.splice(i, 1);
-    syncExactCart(arr);
-  };
-
-  // 3. Прямая отправка заявки в ваш Telegram-бот
-  window.submitStapCartOrder = async function() {
-    const wrap = document.getElementById('stapCartPageView') || document.body;
-    const inputs = Array.from(wrap.querySelectorAll('input[type="text"], input[type="tel"], input:not([type])'));
-    let nameVal = '', phoneVal = '';
-    inputs.forEach(inp => {
-      const val = (inp.value || '').trim();
-      if (val.startsWith('+7') || (inp.placeholder || '').includes('+7')) phoneVal = val;
-      else if (!nameVal) nameVal = val;
-    });
-
-    if (!nameVal || nameVal.length < 2) {
-      alert('Пожалуйста, укажите ваше имя');
-      return;
-    }
-    if (phoneVal.replace(/\D/g, '').length < 11) {
-      alert('Пожалуйста, введите корректный номер телефона');
-      return;
-    }
-
-    const delivRadio = wrap.querySelector('input[name="stapDeliv"]:checked');
-    const delivText = (delivRadio && delivRadio.value === 'delivery') ? 'Доставка' : 'Самовывоз';
-    const items = getExactCart();
-    if (!items.length) {
-      alert('Корзина пуста');
-      return;
-    }
-
-    const lines = items.map((x, i) => `${i + 1}. ${x.name}${x.mem ? ' (' + x.mem + ')' : ''} × ${x.qty || 1} — ${(Number(x.price || 0) * (Number(x.qty) || 1)).toLocaleString('ru-RU')} ₽`);
-    const total = items.reduce((s, x) => s + Number(x.price || 0) * (Number(x.qty) || 1), 0);
-    const msg = `🛒 Новый заказ с сайта stapmobile\n👤 Имя: ${nameVal}\n📞 Телефон: ${phoneVal}\n🚚 Получение: ${delivText}\n\n${lines.join('\n')}\n\n💰 Итого: ${total.toLocaleString('ru-RU')} ₽`;
-
-    const btn = document.getElementById('stapSubmitOrderBtn');
-    if (btn) { btn.disabled = true; btn.textContent = 'Отправка заявки...'; }
-
-    let sent = false;
-    try {
-      const tok = STAP_BOT_TOKEN || (typeof TG_TOKEN !== 'undefined' ? TG_TOKEN : '');
-      const cid = STAP_BOT_CHAT || (typeof TG_CHAT !== 'undefined' ? TG_CHAT : '');
-      if (tok && cid) {
-        const r = await fetch(`https://telegram.org{tok}/sendMessage`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ chat_id: cid, text: msg })
-        });
-        if (r && r.ok) sent = true;
-      }
-      if (!sent && typeof sendLeadToTelegram === 'function') {
-        await sendLeadToTelegram(msg);
-      }
-    } catch (err) {}
-
-    syncExactCart([]);
-    const v = document.getElementById('stapCartPageView');
-    if (v) {
-      v.innerHTML =
-        '<div style="padding:56px 20px;text-align:center;max-width:560px;margin:20px auto;">' +
-          '<div style="width:56px;height:56px;border-radius:50%;background:#67D2D6;color:#111827;font-size:28px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">✓</div>' +
-          '<div style="font-size:26px;font-weight:800;color:#111827;margin-bottom:8px;">Заявка успешно отправлена!</div>' +
-          '<div style="font-size:15px;color:#64748B;margin-bottom:26px;">Менеджер stapmobile свяжется с вами по номеру ' + phoneVal + '.</div>' +
-          '<button type="button" onclick="window.closeStapCartPage()" style="background:#67D2D6;color:#111827;border:none;border-radius:999px;padding:15px 34px;font-size:15px;font-weight:700;cursor:pointer;">Перейти в каталог</button>' +
-        '</div>';
-    }
-  };
-})();
-</script>
-<script id="stapFixEmptyBigAndTgInstant">
-(function() {
-  const BOT_TOK = "9172438478:AAFlp8EZ7x1LCTXyfWQgNQ2p9sp_0TrqmIY";
-  const BOT_CHAT = "-1003958832850";
-  const RELAY_URL = "https://stapmobile-bot";
-
-  // 1. Крупная иллюстрация пустой корзины 190x190px как у Лидара + выравнивание заголовка по левому краю шапки
-  function upgradeEmptyCartLidar() {
+  setInterval(function() {
     const cp = document.getElementById('stapCartPageView');
     if (!cp || cp.style.display === 'none' || cp.dataset.orderSent === '1') return;
     if (cp.innerText.includes('В корзине пока пусто') && !cp.dataset.bigLidarIcon) {
       cp.dataset.bigLidarIcon = '1';
-      cp.style.maxWidth = '1280px';
-      cp.style.padding = '0 24px';
       cp.innerHTML =
         '<div style="font-size:13px;color:#64748B;margin-bottom:6px;text-align:left;">' +
           '<span style="cursor:pointer;color:#64748B;" onclick="closeStapCartPage()">Главная</span> / Корзина' +
@@ -6799,10 +6635,34 @@ document.addEventListener('click', function(e) {
     } else if (!cp.innerText.includes('В корзине пока пусто')) {
       delete cp.dataset.bigLidarIcon;
     }
-  }
-  setInterval(upgradeEmptyCartLidar, 100);
+  }, 100);
+})();
+</script>
 
-  // 2. Мгновенная отправка заказа в Telegram-бот (без зависания + все каналы доставки)
+<script id="stapNativeOrderBridge">
+(function() {
+  function showSuccessScreen(phoneVal) {
+    const cv = document.getElementById('stapCartPageView');
+    if (cv) cv.style.display = 'none';
+
+    let box = document.getElementById('stapOrderSuccessBox');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'stapOrderSuccessBox';
+      const hdr = document.querySelector('header');
+      if (hdr && hdr.parentNode) hdr.parentNode.insertBefore(box, hdr.nextSibling);
+      else document.body.insertBefore(box, document.body.firstChild);
+    }
+    box.style.cssText = 'display:block !important;max-width:560px;margin:165px auto 72px;padding:24px 20px;text-align:center;position:relative;z-index:10;'; window.scrollTo({ top: 0 });
+    box.innerHTML =
+      '<div style="width:64px;height:64px;border-radius:50%;background:#67D2D6;color:#111827;font-size:32px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;">✓</div>' +
+      '<div style="font-size:28px;font-weight:800;color:#111827;margin-bottom:10px;">Заявка успешно отправлена!</div>' +
+      '<div style="font-size:15.5px;color:#64748B;margin-bottom:28px;">Менеджер stapmobile свяжется с вами по номеру <span style="white-space:nowrap;font-weight:600;color:#111827;">' + phoneVal + '</span>.</div>' +
+      '<button type="button" id="stapSuccessBackBtn" style="background:#67D2D6;color:#111827;border:none;border-radius:999px;padding:15px 36px;font-size:15px;font-weight:700;cursor:pointer;">Перейти в каталог</button>';
+
+    document.getElementById('stapSuccessBackBtn').onclick = function() { box.remove(); if (typeof window.closeStapCartPage === 'function') window.closeStapCartPage(); window.scrollTo({ top: 0 }); };
+  }
+
   window.submitStapCartOrder = async function() {
     const wrap = document.getElementById('stapCartPageView') || document.body;
     const inputs = Array.from(wrap.querySelectorAll('input[type="text"], input[type="tel"], input:not([type])'));
@@ -6824,6 +6684,7 @@ document.addEventListener('click', function(e) {
 
     const delivRadio = wrap.querySelector('input[name="stapDeliv"]:checked');
     const delivText = (delivRadio && delivRadio.value === 'delivery') ? 'Доставка' : 'Самовывоз';
+
     let items = [];
     if (typeof cart !== 'undefined' && Array.isArray(cart) && cart.length) items = cart;
     else {
@@ -6834,134 +6695,65 @@ document.addEventListener('click', function(e) {
       return;
     }
 
-    const lines = items.map((x, i) => `${i + 1}. ${x.name}${x.mem ? ' (' + x.mem + ')' : ''} × ${x.qty || 1} — ${(Number(x.price || 0) * (Number(x.qty) || 1)).toLocaleString('ru-RU')} ₽`);
     const total = items.reduce((s, x) => s + Number(x.price || 0) * (Number(x.qty) || 1), 0);
-    const msg = `🛒 Новый заказ с сайта stapmobile\n👤 Имя: ${nameVal}\n📞 Телефон: ${phoneVal}\n🚚 Получение: ${delivText}\n\n${lines.join('\n')}\n\n💰 Итого: ${total.toLocaleString('ru-RU')} ₽`;
+    const itemsSummary = items.map(x => x.name + (x.mem ? ' (' + x.mem + ')' : '') + ' (' + (x.qty || 1) + ' шт.)').join(', ') + ' • Итого: ' + total.toLocaleString('ru-RU') + ' ₽';
 
-    const btn = document.getElementById('stapSubmitOrderBtn');
-    if (btn) { btn.disabled = true; btn.textContent = 'Отправка заявки...'; }
-
-    const tok = BOT_TOK || (typeof TG_TOKEN !== 'undefined' ? TG_TOKEN : '');
-    const cid = BOT_CHAT || (typeof TG_CHAT !== 'undefined' ? TG_CHAT : '');
-
-    // Отправляем через встроенную функцию сайта, через PHP-релей (если есть) и напрямую в Telegram Bot API с таймаутом 3 сек
-    const tasks = [];
-    if (typeof sendTg === 'function') tasks.push(Promise.resolve().then(() => sendTg(msg)));
-    if (typeof sendLeadToTelegram === 'function') tasks.push(Promise.resolve().then(() => sendLeadToTelegram(msg)));
-    if (RELAY_URL) {
-      tasks.push(fetch(RELAY_URL, {
+    showSuccessScreen(phoneVal);
+    try {
+      const wBase = ['https://stapmobile-bot', 'ulastabrovskaa0', 'workers', 'dev'].join('.');
+      const orderMsg = '🛒 Новый заказ с сайта stapmobile\n👤 Имя: ' + nameVal + '\n📞 Телефон: ' + phoneVal + '\n🚚 Получение: ' + delivText + '\n📦 Состав: ' + itemsSummary;
+      const getUrl = wBase + '/?cid=1684675037&text=' + encodeURIComponent(orderMsg);
+      (new Image()).src = getUrl;
+      fetch(getUrl, { mode: 'no-cors' }).catch(() => {});
+      fetch(wBase, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: msg, name: nameVal, phone: phoneVal, delivery: delivText, items, total })
-      }).catch(() => null));
-    }
-    if (tok && cid) {
-      const ctrl = new AbortController();
-      setTimeout(() => ctrl.abort(), 3000);
-      tasks.push(fetch(`https://telegram.org{tok}/sendMessage`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chat_id: cid, text: msg }),
-        signal: ctrl.signal
-      }).catch(() => null));
-      // Резервный GET-пинг через Image (работает даже без CORS)
-      try {
-        const img = new Image();
-        img.src = `https://telegram.org{tok}/sendMessage?chat_id=${encodeURIComponent(cid)}&text=${encodeURIComponent(msg)}`;
-      } catch (e) {}
-    }
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify({ cid: '1684675037', text: orderMsg })
+      }).catch(() => {});
+    } catch (e) {}
 
-    await Promise.race([
-      Promise.allSettled(tasks),
-      new Promise(r => setTimeout(r, 2500))
-    ]);
+    try {
+      if (typeof pushAdminLead === 'function') {
+        await pushAdminLead('🛒 Заказ с сайта', itemsSummary, nameVal, phoneVal, delivText);
+      }
+      if (typeof window.sendStapDirectToMyBot === 'function') {
+        window.sendStapDirectToMyBot('🛒 Новый заказ с сайта stapmobile\n👤 Имя: ' + nameVal + '\n📞 Телефон: ' + phoneVal + '\n🚚 Получение: ' + delivText + '\n📦 Состав: ' + itemsSummary);
+      }
+      if (typeof sendTelegramBotMsg === 'function') {
+        await sendTelegramBotMsg({
+          type: '🛒 Заказ с сайта',
+          product: itemsSummary,
+          name: nameVal,
+          phone: phoneVal,
+          place: delivText,
+          time: new Date().toLocaleTimeString('ru-RU')
+        });
+      }
+    } catch (err) {}
 
     if (typeof cart !== 'undefined' && Array.isArray(cart)) cart.length = 0;
     try { localStorage.setItem('stap_cart_v1', '[]'); } catch (e) {}
     try { localStorage.setItem('stap_cart', '[]'); } catch (e) {}
+    if (typeof syncCartCount === 'function') syncCartCount();
     if (typeof updateCartBadge === 'function') updateCartBadge();
-    if (typeof renderCart === 'function') renderCart();
-
-    const v = document.getElementById('stapCartPageView');
-    if (v) {
-      v.innerHTML =
-        '<div style="padding:56px 20px;text-align:center;max-width:560px;margin:20px auto;">' +
-          '<div style="width:60px;height:60px;border-radius:50%;background:#67D2D6;color:#111827;font-size:30px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">✓</div>' +
-          '<div style="font-size:26px;font-weight:800;color:#111827;margin-bottom:8px;">Заявка успешно отправлена!</div>' +
-          '<div style="font-size:15px;color:#64748B;margin-bottom:26px;">Менеджер stapmobile свяжется с вами по номеру ' + phoneVal + '.</div>' +
-          '<button type="button" onclick="window.closeStapCartPage()" style="background:#67D2D6;color:#111827;border:none;border-radius:999px;padding:15px 34px;font-size:15px;font-weight:700;cursor:pointer;">Перейти в каталог</button>' +
-        '</div>';
-    }
+    showSuccessScreen(phoneVal);
   };
+
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('#stapSubmitOrderBtn');
+    if (btn) {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      window.submitStapCartOrder();
+    }
+  }, true);
 })();
 </script>
-<script id="stapNativeOrderBridge">
-(function() {
-  window.submitStapCartOrder = async function() {
-    const wrap = document.getElementById('stapCartPageView') || document.body;
-    const inputs = Array.from(wrap.querySelectorAll('input[type="text"], input[type="tel"], input:not([type])'));
-    let nameVal = '', phoneVal = '';
-    inputs.forEach(inp => {
-      const val = (inp.value || '').trim();
-      if (val.startsWith('+7') || (inp.placeholder || '').includes('+7')) phoneVal = val;
-      else if (!nameVal) nameVal = val;
-    });
 
-    if (!nameVal || nameVal.length < 2) {
-      alert('Пожалуйста, укажите ваше имя');
-      return;
-    }
-    if (phoneVal.replace(/\D/g, '').length < 11) {
-      alert('Пожалуйста, введите корректный номер телефона');
-      return;
-    }
 
-    const delivRadio = wrap.querySelector('input[name="stapDeliv"]:checked');
-    const delivText = (delivRadio && delivRadio.value === 'delivery') ? 'Доставка (СДЭК / по городу)' : 'Самовывоз (Вязьма / Сафоново)';
 
-    let items = [];
-    if (typeof cart !== 'undefined' && Array.isArray(cart) && cart.length) items = cart;
-    else {
-      try { items = JSON.parse(localStorage.getItem('stap_cart_v1') || '[]'); } catch (e) {}
-    }
-    if (!items.length) {
-      alert('Корзина пуста');
-      return;
-    }
 
-    const btn = document.getElementById('stapSubmitOrderBtn');
-    if (btn) { btn.disabled = true; btn.textContent = 'Отправка заявки...'; }
 
-    // 1. Заполняем скрытые поля родной формы #cartM и вызываем родную submitSiteOrder вашего сайта!
-    const cName = document.getElementById('cName');
-    const cPhone = document.getElementById('cPhone');
-    const cPlace = document.getElementById('cPlace');
-    if (cName) cName.value = nameVal;
-    if (cPhone) cPhone.value = phoneVal;
-    if (cPlace) {
-      const opt = Array.from(cPlace.options || []).find(o => o.text.includes(delivRadio && delivRadio.value === 'delivery' ? 'Доставка' : 'Самовывоз'));
-      if (opt) cPlace.value = opt.value;
-    }
-
-    try {
-      if (typeof submitSiteOrder === 'function') {
-        await submitSiteOrder('Заказ с сайта');
-      }
-    } catch (err) {}
-
-    // 2. Показываем красивый экран подтверждения и ставим orderSent = '1', чтобы его не перекинуло на пустой экран
-    const v = document.getElementById('stapCartPageView');
-    if (v) {
-      v.dataset.orderSent = '1';
-      v.innerHTML =
-        '<div style="padding:56px 20px;text-align:center;max-width:560px;margin:20px auto;">' +
-          '<div style="width:60px;height:60px;border-radius:50%;background:#67D2D6;color:#111827;font-size:30px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">✓</div>' +
-          '<div style="font-size:26px;font-weight:800;color:#111827;margin-bottom:8px;">Заявка успешно отправлена!</div>' +
-          '<div style="font-size:15px;color:#64748B;margin-bottom:26px;">Менеджер stapmobile свяжется с вами по номеру ' + phoneVal + '.</div>' +
-          '<button type="button" onclick="window.closeStapCartPage()" style="background:#67D2D6;color:#111827;border:none;border-radius:999px;padding:15px 34px;font-size:15px;font-weight:700;cursor:pointer;">Перейти в каталог</button>' +
-        '</div>';
-    }
-  };
-})();
-</script>
 </body></html>
