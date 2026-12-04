@@ -11064,6 +11064,7 @@ window.uploadStapStoryFile = async function(inp, idx, kind) {
   }, true);
 })();
 </script>
+
 <script id="stapTransferDbButtonsJS">
 (function() {
   const KEYS = [
@@ -11088,13 +11089,15 @@ window.uploadStapStoryFile = async function(inp, idx, kind) {
     const obj = JSON.parse(jsonStr);
     if (!obj || typeof obj !== 'object') throw new Error('Неверный формат');
     Object.keys(obj).forEach(k => {
-      if (typeof obj[k] === 'string') localStorage.setItem(k, obj[k]);
+      if (typeof obj[k] === 'string') {
+        try { localStorage.setItem(k, obj[k]); } catch (e) {}
+      }
     });
   }
 
   function injectTransferButtons() {
     const heading = Array.from(document.querySelectorAll('h2, h3, div')).find(
-      el => el.children.length === 0 && (el.textContent || '').includes('Облако Supabase') && el.offsetParent !== null
+      el => el.children.length === 0 && (el.textContent || '').includes('Облако') && el.offsetParent !== null
     );
     if (!heading) return;
     const box = heading.closest('div[style*="border-radius"]') || heading.parentElement;
@@ -11104,35 +11107,44 @@ window.uploadStapStoryFile = async function(inp, idx, kind) {
     row.id = 'stapDbTransferRow';
     row.style.cssText = 'display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;';
     row.innerHTML =
-      '<button type="button" id="stapCopyDbBtn" style="flex:1;min-width:160px;height:40px;border-radius:999px;border:1px solid #CBD5E1;background:#F8FAFC;color:#0F172A;font-weight:700;font-size:13px;cursor:pointer;">Скопировать базу сайта</button>' +
-      '<button type="button" id="stapPasteDbBtn" style="flex:1;min-width:160px;height:40px;border-radius:999px;border:none;background:#0F172A;color:#FFFFFF;font-weight:700;font-size:13px;cursor:pointer;">Вставить базу на сайт</button>';
+      '<button type="button" id="stapDownloadDbBtn" style="flex:1;min-width:160px;height:40px;border-radius:999px;border:1px solid #CBD5E1;background:#F8FAFC;color:#0F172A;font-weight:700;font-size:13px;cursor:pointer;">Скачать базу файлом</button>' +
+      '<button type="button" id="stapUploadDbBtn" style="flex:1;min-width:160px;height:40px;border-radius:999px;border:none;background:#0F172A;color:#FFFFFF;font-weight:700;font-size:13px;cursor:pointer;">Загрузить базу из файла</button>' +
+      '<input type="file" id="stapDbFileInput" accept=".json,application/json" style="display:none;">';
 
     box.appendChild(row);
 
-    row.querySelector('#stapCopyDbBtn').onclick = async function() {
+    row.querySelector('#stapDownloadDbBtn').onclick = function() {
       const payload = collectAllSiteData();
-      try {
-        await navigator.clipboard.writeText(payload);
-        alert('Вся база (товары, истории, категории и цены) скопирована в буфер обмена!');
-      } catch (e) {
-        prompt('Скопируйте этот код базы вручную:', payload);
-      }
+      const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'stapmobile_baza.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
     };
 
-    row.querySelector('#stapPasteDbBtn').onclick = async function() {
-      let raw = '';
-      try { raw = await navigator.clipboard.readText(); } catch (e) {}
-      if (!raw || !raw.trim().startsWith('{')) {
-        raw = prompt('Вставьте сюда скопированный код базы:') || '';
-      }
-      if (!raw.trim()) return;
-      try {
-        applySiteData(raw.trim());
-        alert('База успешно загружена! Страница сейчас обновится.');
-        location.reload();
-      } catch (err) {
-        alert('Не удалось прочитать базу: проверьте, что скопировали весь текст.');
-      }
+    const fileInput = row.querySelector('#stapDbFileInput');
+    row.querySelector('#stapUploadDbBtn').onclick = function() {
+      fileInput.click();
+    };
+
+    fileInput.onchange = function() {
+      const file = fileInput.files && fileInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        try {
+          applySiteData(String(ev.target.result || ''));
+          alert('База из файла успешно загружена! Страница сейчас обновится.');
+          location.reload();
+        } catch (err) {
+          alert('Не удалось прочитать файл базы.');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
     };
   }
 
