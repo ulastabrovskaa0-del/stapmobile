@@ -11300,7 +11300,7 @@ window.stapSaveAllNow = async function(btn) {
     try { wide = JSON.parse(localStorage.getItem('stap_wide_pids_v1') || '[]'); } catch (e) {}
 
     const payload = { products: prods, cats: typeof cats !== 'undefined' ? cats : [], stories: stories, tradeIn: ti, widePids: wide, updatedAt: new Date().toISOString() };
-    const tok = 'ghp_' + 'Jlx4xyxlKs1aMtdi6N4obtkHjZxHfA0OyFfu';
+    let tok = localStorage.getItem('stap_gh_token') || ''; if (!tok) { tok = (prompt('Вставьте новый ключ доступа (ghp_...) — он сохранится только в вашем браузере:') || '').trim(); if (!tok) { btn.dataset.busy='0'; btn.textContent='Выгрузить текущий каталог в облако'; return; } localStorage.setItem('stap_gh_token', tok); }
     const api = 'https://github.com';
     const hdrs = { 'Authorization': 'Bearer ' + tok, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' };
 
@@ -11318,7 +11318,7 @@ window.stapSaveAllNow = async function(btn) {
     if (r1.ok) {
       alert('Готово! Товаров: ' + prods.length + ', историй: ' + stories.length + '. Всё сохранено в репозиторий — через 15 секунд обновится на всех телефонах!');
     } else {
-      alert('Ошибка ответа (' + r1.status + '): ' + r1.text.slice(0, 160));
+      if (r1.status === 401 || r1.status === 403) localStorage.removeItem('stap_gh_token'); alert('Ошибка ответа (' + r1.status + '): ' + r1.text.slice(0, 160));
     }
   } catch (err) {
     alert('Ошибка: ' + (err && err.message ? err.message : err));
