@@ -1504,6 +1504,76 @@ body:not(.admin-mode) #addProdBtn,body:not(.admin-mode) #leadsBtn,body:not(.admi
     setTimeout(show, 120);
   })();
 </script>
+
+<style>
+  #stapStoryViewer button[onclick*="lead"],
+  #stapStoryViewer a[href*="t.me"],
+  .stap-story-cta-btn {
+    display: none !important;
+  }
+</style>
+<style>
+  .stap-stories-bar {
+    max-width: 1320px;
+    width: 100%;
+    margin: 18px auto 6px;
+    padding: 6px 24px 8px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .stap-stories-bar::-webkit-scrollbar { display: none; }
+  .stap-story-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 82px;
+    flex-shrink: 0;
+    cursor: pointer;
+    user-select: none;
+  }
+  .stap-story-ring {
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    padding: 3px;
+    background: linear-gradient(135deg, #67D2D6 0%, #0E7490 100%);
+    box-sizing: border-box;
+    transition: transform 0.18s ease;
+  }
+  .stap-story-item:hover .stap-story-ring { transform: scale(1.05); }
+  .stap-story-avatar {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 2.5px solid #FFFFFF;
+    background: #0F172A;
+    color: #67D2D6;
+    font-size: 22px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+  .stap-story-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .stap-story-label {
+    margin-top: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #111827;
+    text-align: center;
+    line-height: 1.2;
+    max-width: 82px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>
 </head><body >
 <div id="scrollBar" class="scroll-bar" style="width: 9.018918%;"></div><div id="adminToast" class="toast" onclick="openLeads()"></div>
 <button type="button" id="topUpBtn" class="top-up" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="display: none;">↑</button>
@@ -1511,8 +1581,9 @@ body:not(.admin-mode) #addProdBtn,body:not(.admin-mode) #leadsBtn,body:not(.admi
 <a href="https://yandex.ru/maps/org/stapmobile/47456806836/reviews/?ll=34.297417%2C55.206047&amp;tab=reviews&amp;z=15" target="_blank" rel="noopener" class="btn red hide-m">★ Яндекс 5.0</a>
 
 <button type="button" class="btn cyan" id="cloudBtn" style="display:none" onclick="openModal('cloudM')">☁️ Облако / Бот</button>
-<button type="button" class="btn dark" id="catsBtn" style="display:none" onclick="openCatsModal()">🗂 Категории</button>
-<button id="admDealBtn" onclick="window.openDealAdmin && window.openDealAdmin()" type="button" class="btn dark"  style="display:none" >🔥 Акция дня</button>
+<button type="button" class="btn dark" id="catsBtn" style="display:none" onclick="window.openTiffanyCatsManager()">🗂 Категории</button>
+        <button id="admTiBtn" type="button" class="btn" onclick="openTradeInAdmin()" style="display:none;">♻️ Trade-In</button>
+<button id="admDealBtn" onclick="window.openDealAdmin && window.openDealAdmin()" type="button" class="btn dark"  style="display:none" >⭕ Сторис</button>
 <button type="button" class="btn orange" id="leadsBtn" style="display:none" onclick="openLeads()">📩 Заявки (1)</button>
 <button type="button" class="btn green" id="addProdBtn" style="display:none" onclick="openProductModal(null)">+ Товар</button>
 <button type="button" class="btn dark" id="adminBtn" style="display:none" onclick="logoutAdmin()">🔓 Выйти</button>
@@ -1577,7 +1648,7 @@ body:not(.admin-mode) #addProdBtn,body:not(.admin-mode) #leadsBtn,body:not(.admi
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
       </div>
       <div style="font-size:17px;font-weight:800;line-height:1.3;color:#0F172A;margin-bottom:8px;">Забота с первой минуты</div>
-      <div style="font-size:13.5px;line-height:1.5;color:#475569;">Бесплатно перенесём все данные, настроим нужные приложения и аккуратно наклеим стекло.</div>
+      <div style="font-size:13.5px;line-height:1.5;color:#475569;">Поможем с переносом данных, настройкой нужных приложений и аккуратной поклейкой защитного стекла.</div>
     </div>
     <div style="background:#FFFFFF;border-radius:20px;padding:24px 24px 26px;color:#0F172A;box-shadow:0 8px 24px rgba(15,23,42,0.08);">
       <div style="width:32px;height:32px;display:flex;align-items:center;justify-content:center;color:#0F172A;margin-bottom:14px;">
@@ -1640,10 +1711,10 @@ body:not(.admin-mode) #addProdBtn,body:not(.admin-mode) #leadsBtn,body:not(.admi
       <div>
         <div style="font-size:21px;font-weight:800;color:#FFFFFF;letter-spacing:-0.03em;line-height:1.1;margin-bottom:14px;">stapmobile</div>
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;">
-          <a href="https://vk.com" target="_blank" rel="noopener" aria-label="ВКонтакте" style="width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.11);color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">
+          <a href="https://vk.link/stapmobile" target="_blank" rel="noopener" target="_blank" rel="noopener" aria-label="ВКонтакте" style="width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.11);color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M13.162 18.994c.609 0 .858-.406.851-.915-.031-1.917.714-2.949 2.059-1.604 1.488 1.488 1.796 2.519 3.603 2.519h3.2c.808 0 1.126-.26 1.126-.668 0-.863-1.421-2.386-2.625-3.504-1.686-1.565-1.765-1.602-.313-3.486 1.801-2.339 4.157-5.336 2.073-5.336h-3.981c-.772 0-.828.435-1.103 1.083-.995 2.347-2.886 5.387-3.604 4.922-.751-.485-.407-2.406-.35-5.261.015-.754.011-1.271-1.141-1.539-.629-.145-1.241-.205-1.809-.205-2.273 0-3.841.953-2.95 1.119 1.571.293 1.42 3.692 1.054 5.16-.638 2.556-3.036-2.024-4.035-4.305-.241-.548-.315-.974-1.175-.974h-3.255c-.492 0-.787.16-.787.516 0 .602 2.96 6.72 5.786 9.77 2.756 2.975 5.48 2.708 7.376 2.708z"/></svg>
           </a>
-          <a href="https://t.me" target="_blank" rel="noopener" aria-label="Telegram" style="width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.11);color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">
+          <a href="https://t.me/stapmobile" target="_blank" rel="noopener" target="_blank" rel="noopener" aria-label="Telegram" style="width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,0.11);color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 3.5L2.8 10.7c-1.3.5-1.3 1.2-.2 1.6l4.8 1.5 11.1-7c.5-.3 1-.1.6.2l-9 8.1-.3 4.9c.5 0 .7-.2 1-.5l2.4-2.3 5 3.7c.9.5 1.6.2 1.8-.9l3.2-15.1c.3-1.3-.5-1.9-1.7-1.4z"/></svg>
           </a>
         </div>
@@ -1692,7 +1763,7 @@ body:not(.admin-mode) #addProdBtn,body:not(.admin-mode) #leadsBtn,body:not(.admi
 <input id="aLogin" class="inp" placeholder="Логин администратора"><input id="aPass" type="password" class="inp" placeholder="Пароль администратора">
 <button type="button" class="btn blue" style="width:100%;padding:11px" onclick="submitAuth()">Войти в режим администратора</button></div></div>
 <div class="modal" id="cloudM"><div class="mbox"><div class="top" style="margin-bottom:10px"><h3>☁️ Облако Supabase и Telegram-бот</h3><button type="button" class="btn gbtn" onclick="closeModal('cloudM')">✕</button></div>
-<p style="font-size:12px;color:#64748b;margin-bottom:8px">Telegram Chat ID для мгновенных заявок в <a href="https://t.me" target="_blank" style="color:#0a84ff;font-weight:700">@StapmobileApple_bot</a> (нажмите <b>Start</b> в боте, ID определится сам или впишите вручную):</p>
+<p style="font-size:12px;color:#64748b;margin-bottom:8px">Telegram Chat ID для мгновенных заявок в <a href="https://t.me/stapmobile" target="_blank" style="color:#0a84ff;font-weight:700">@StapmobileApple_bot</a> (нажмите <b>Start</b> в боте, ID определится сам или впишите вручную):</p>
 <input id="tgChatId" class="inp" placeholder="Ваш числовой Telegram Chat ID (например, 123456789)">
 <p style="font-size:12px;color:#64748b;margin-bottom:8px">Параметры облачной базы Supabase (таблицы <b>products</b> и <b>leads</b>):</p>
 <input id="sbUrl" class="inp" placeholder="/cloud"><input id="sbKey" class="inp" placeholder="Supabase Anon Public Key">
@@ -4086,7 +4157,7 @@ window.pushSingleCompactCloud = async function(silent) {
       b.id = 'admDealBtn';
       b.type = 'button';
       b.className = refBtn.className || 'btn';
-      b.textContent = '🔥 Акция дня';
+      b.textContent = '⭕ Сторис';
       b.onclick = window.openDealAdmin;
       refBtn.parentNode.insertBefore(b, refBtn.nextSibling);
     }
@@ -4235,7 +4306,7 @@ window.pushSingleCompactCloud = async function(silent) {
       b.id = 'admDealBtn';
       b.type = 'button';
       b.className = refBtn.className || 'btn';
-      b.textContent = '🔥 Акция дня';
+      b.textContent = '⭕ Сторис';
       b.onclick = window.openDealAdmin;
       refBtn.parentNode.insertBefore(b, refBtn.nextSibling);
     }
@@ -5078,12 +5149,129 @@ function updateFavBadge() {
 }
 
 function toggleFavFilter() {
+  if (typeof window.closeStapCartPage === 'function') {
+    const cv = document.getElementById('stapCartPageView');
+    if (cv && cv.style.display === 'block') window.closeStapCartPage();
+  }
+
   favFilterOn = !favFilterOn;
-  document.querySelectorAll('.card, [class*="card"]').forEach(c => {
-    if (!c.querySelector('img')) return;
-    const t = (c.querySelector('h3, h4, b, strong')?.textContent || '').trim();
-    c.style.display = (!favFilterOn || window.stapFavs.includes(t)) ? '' : 'none';
-  });
+  const gridEl = document.getElementById('grid');
+  const catTitle = Array.from(document.querySelectorAll('h1, h2, h3, div')).find(
+    el => el.children.length === 0 && ((el.textContent || '').trim() === 'Каталог техники' || (el.textContent || '').trim() === 'Избранное')
+  );
+  const favBtn = document.querySelector('#lidarHdrActions .lidar-hdr-btn');
+
+  if (!favFilterOn) {
+    const favBox = document.getElementById('stapFavHeaderExactBox');
+    if (favBox) favBox.remove();
+    const emptyFav = document.getElementById('stapEmptyFavNotice');
+    if (emptyFav) emptyFav.remove();
+    if (favBtn) favBtn.style.background = 'transparent';
+    if (catTitle) {
+      catTitle.textContent = 'Каталог техники';
+      catTitle.style.removeProperty('display');
+    }
+    const allBtn = Array.from(document.querySelectorAll('header a, header button, header div, header span')).find(
+      el => el.children.length === 0 && (el.textContent || '').trim() === 'Все'
+    );
+    if (allBtn) allBtn.click();
+    if (typeof renderProducts === 'function') renderProducts();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+
+  const favList = Array.isArray(window.stapFavs) ? window.stapFavs : [];
+  let visibleCount = 0;
+
+  if (gridEl) {
+    gridEl.style.removeProperty('display');
+    gridEl.querySelectorAll('div:has(button.stap-cart-circle), article:has(button.stap-cart-circle), .card').forEach(c => {
+      if (!c.querySelector('img')) return;
+      const cardText = (c.innerText || c.textContent || '');
+      const isFav = favList.some(name => name && cardText.includes(name));
+      if (isFav) {
+        c.style.setProperty('display', 'flex', 'important');
+        visibleCount++;
+      } else {
+        c.style.setProperty('display', 'none', 'important');
+      }
+    });
+  }
+
+  if (catTitle) {
+    catTitle.style.setProperty('display', 'none', 'important');
+  }
+
+  let favHeaderBox = document.getElementById('stapFavHeaderExactBox');
+  if (!favHeaderBox) {
+    const hdr = document.querySelector('header');
+    favHeaderBox = document.createElement('div');
+    favHeaderBox.id = 'stapFavHeaderExactBox';
+    favHeaderBox.style.cssText = 'width:100%;padding:22px 18px 8px 18px;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,Inter,sans-serif;text-align:left;';
+
+    const crumb = document.createElement('div');
+    crumb.id = 'stapFavBreadcrumb';
+    crumb.style.cssText = 'font-size:13px;font-weight:400;color:#9CA3AF;margin-bottom:6px;line-height:1.4;';
+
+    const homeSpan = document.createElement('span');
+    homeSpan.textContent = 'Главная';
+    homeSpan.style.cssText = 'cursor:pointer;color:#9CA3AF;transition:color 0.15s;';
+    homeSpan.onmouseenter = function() { this.style.color = '#475569'; };
+    homeSpan.onmouseleave = function() { this.style.color = '#9CA3AF'; };
+    homeSpan.onclick = function() { toggleFavFilter(); };
+
+    const tailSpan = document.createElement('span');
+    tailSpan.textContent = ' / Избранное';
+    tailSpan.style.cssText = 'color:#9CA3AF;';
+
+    crumb.append(homeSpan, tailSpan);
+
+    const titleDiv = document.createElement('div');
+    titleDiv.textContent = 'Избранное';
+    titleDiv.style.cssText = 'font-size:30px;font-weight:800;color:#0F172A;line-height:1.2;letter-spacing:-0.02em;';
+
+    favHeaderBox.append(crumb, titleDiv);
+    if (hdr && hdr.parentNode) {
+      hdr.insertAdjacentElement('afterend', favHeaderBox);
+    }
+  }
+
+  let emptyFavEl = document.getElementById('stapEmptyFavNotice');
+  if (visibleCount === 0 && gridEl) {
+    if (!emptyFavEl) {
+      emptyFavEl = document.createElement('div');
+      emptyFavEl.id = 'stapEmptyFavNotice';
+      emptyFavEl.style.cssText = 'grid-column:1/-1;padding:24px 24px 68px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,Inter,sans-serif;';
+      emptyFavEl.innerHTML =
+        '<div style="margin:0 auto 18px;width:168px;height:136px;display:flex;align-items:center;justify-content:center;">' +
+          '<svg width="168" height="136" viewBox="0 0 168 136" fill="none" xmlns="http://w3.org">' +
+            '<path d="M84 18V28M79 23H89" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"/>' +
+            '<path d="M36 74V84M31 79H41" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"/>' +
+            '<path d="M126 66V74M122 70H130" stroke="#67D2D6" stroke-width="2.4" stroke-linecap="round"/>' +
+            '<path d="M98 110V118M94 114H102" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"/>' +
+            '<g transform="rotate(-10 66 68)">' +
+              '<rect x="44" y="34" width="44" height="62" rx="8" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.8"/>' +
+              '<path d="M66 56C63.5 53 58.5 53.5 57.5 57.5C56.5 61.5 66 69 66 69C66 69 75.5 61.5 74.5 57.5C73.5 53.5 68.5 53 66 56Z" fill="#67D2D6"/>' +
+            '</g>' +
+            '<g transform="rotate(8 98 70)">' +
+              '<rect x="76" y="36" width="44" height="62" rx="8" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.8"/>' +
+              '<path d="M98 58C95.5 55 90.5 55.5 89.5 59.5C88.5 63.5 98 71 98 71C98 71 107.5 63.5 106.5 59.5C105.5 55.5 100.5 55 98 58Z" fill="#67D2D6"/>' +
+            '</g>' +
+          '</svg>' +
+        '</div>' +
+        '<div style="font-size:27px;font-weight:800;color:#0F172A;letter-spacing:-0.02em;margin-bottom:10px;">В избранном пока пусто</div>' +
+        '<div style="font-size:15.5px;color:#64748B;max-width:450px;margin:0 auto 28px;line-height:1.5;">Добавьте технику из каталога — она появится здесь.</div>' +
+        '<button type="button" onclick="toggleFavFilter()" style="display:inline-flex !important;align-items:center !important;justify-content:center !important;height:44px !important;min-width:220px !important;padding:0 38px !important;border-radius:999px !important;border:none !important;background:#67D2D6 !important;color:#0F172A !important;font-size:14.5px !important;font-weight:700 !important;cursor:pointer !important;box-shadow:0 8px 20px rgba(103,210,214,0.38) !important;">Перейти в каталог</button>';
+      gridEl.appendChild(emptyFavEl);
+    }
+  } else if (emptyFavEl) {
+    emptyFavEl.remove();
+  }
+
+  if (favBtn) {
+    favBtn.style.background = '#E6F6F6';
+    favBtn.style.borderRadius = '12px';
+  }
 }
 
 function attachCardFavs() {
@@ -5108,6 +5296,12 @@ function attachCardFavs() {
       }
       localStorage.setItem('stap_favs', JSON.stringify(window.stapFavs));
       updateFavBadge();
+
+  if (typeof favFilterOn !== 'undefined' && favFilterOn) {
+    favFilterOn = false;
+    toggleFavFilter();
+  }
+
     };
     card.appendChild(btn);
   });
@@ -6255,8 +6449,8 @@ window.renderStapCartPage = function() {
     '</div>' +
 
     (() => {
-        const vkHref = document.querySelector('footer a[href*="vk.com"], a[href*="vk.com"]')?.href || 'https://vk.com';
-        const tgHref = document.querySelector('footer a[href*="t.me"], a[href*="t.me"]')?.href || 'https://t.me';
+        const vkHref = 'https://vk.link/stapmobile';
+        const tgHref = 'https://t.me/stapmobile';
         return '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:18px;padding:18px 24px;margin-bottom:24px;text-align:left;">' +
           '<div style="font-size:15.5px;font-weight:800;color:#111827;margin-bottom:4px;">Нужна помощь?</div>' +
           '<div style="font-size:13.5px;color:#64748B;">Напишите нам: ' +
@@ -6485,8 +6679,8 @@ window.renderStapCartPage = function() {
     '</div>' +
 
     (() => {
-        const vkHref = document.querySelector('footer a[href*="vk.com"], a[href*="vk.com"]')?.href || 'https://vk.com';
-        const tgHref = document.querySelector('footer a[href*="t.me"], a[href*="t.me"]')?.href || 'https://t.me';
+        const vkHref = 'https://vk.link/stapmobile';
+        const tgHref = 'https://t.me/stapmobile';
         return '<div style="background:#FFFFFF;border:1px solid #E2E8F0;border-radius:18px;padding:18px 24px;margin-bottom:24px;text-align:left;">' +
           '<div style="font-size:15.5px;font-weight:800;color:#111827;margin-bottom:4px;">Нужна помощь?</div>' +
           '<div style="font-size:13.5px;color:#64748B;">Напишите нам: ' +
@@ -6842,6 +7036,22 @@ document.addEventListener('click', function(e) {
 <script id="stapExtraFormsToBot">
 (function() {
   function sendLeadToSupabase(leadObj) {
+  try {
+    if (leadObj && typeof pushAdminLead === 'function') {
+      const tStr = String(leadObj.type || 'Заявка')
+        .replace(' с сайта stapmobile', '')
+        .replace('Заявка «Не нашли что искали?»', 'Подбор модели');
+      if (!tStr.includes('Заказ с сайта')) {
+        pushAdminLead(
+          tStr,
+          leadObj.product || leadObj.comment || leadObj.model || 'Запрос с сайта',
+          leadObj.name || 'Не указано',
+          leadObj.phone || 'Не указан',
+          leadObj.place || 'С сайта'
+        );
+      }
+    }
+  } catch (e) {}
     const sbUrl = ['https://bmakrdzevdbuztwmzfbt', 'supabase', 'co'].join('.');
     const sbKey = 'sb_publishable_pRiDZfVfyfBf2qjHoPHkqQ_ISOucaWs';
     leadObj.time = new Date().toLocaleTimeString('ru-RU');
@@ -7965,26 +8175,7 @@ setInterval(function() {
 </script>
 
 
-<style id="stapSubtleCardNoteCSS">
-  #grid > div:has(button.stap-cart-circle),
-  #grid > article:has(button.stap-cart-circle) {
-    display: flex !important;
-    flex-direction: column !important;
-  }
-  #grid > div:has(button.stap-cart-circle) .stap-price-note-fixed,
-  #grid > div:has(button.stap-cart-circle) [class*="note"],
-  #grid > div:has(button.stap-cart-circle) div:last-child:not(:has(button)) {
-    color: #94A3B8 !important;
-    font-weight: 400 !important;
-    font-size: 11px !important;
-    line-height: 1.3 !important;
-    letter-spacing: -0.01em !important;
-    text-align: center !important;
-    margin-top: auto !important;
-    padding-top: 8px !important;
-    width: 100% !important;
-  }
-</style>
+
 <style id="stapZeroFlickerCatalogCSS">
   #grid img {
     opacity: 1 !important;
@@ -8033,6 +8224,2844 @@ setInterval(function() {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
   window.addEventListener('load', init);
+})();
+</script>
+<style id="stapSubtleCardNoteCSS">
+  #grid > div:has(button.stap-cart-circle),
+  #grid > article:has(button.stap-cart-circle) {
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  #grid > div:has(button.stap-cart-circle) > div:has(button.stap-cart-circle),
+  #grid > article:has(button.stap-cart-circle) > div:has(button.stap-cart-circle) {
+    margin-top: auto !important;
+    padding-top: 12px !important;
+  }
+  #grid > div:has(button.stap-cart-circle) .stap-price-note-fixed,
+  #grid > div:has(button.stap-cart-circle) [class*="note"],
+  #grid > div:has(button.stap-cart-circle) div:last-child:not(:has(button)) {
+    color: #94A3B8 !important;
+    font-weight: 400 !important;
+    font-size: 11px !important;
+    line-height: 1.3 !important;
+    letter-spacing: -0.01em !important;
+    text-align: center !important;
+    margin-top: 8px !important;
+    padding-top: 0 !important;
+    width: 100% !important;
+  }
+</style>
+
+
+
+
+
+
+<style id="stapTradeInPillCSS">
+  .stap-tradein-pill-styled {
+    display: inline-block !important;
+    width: fit-content !important;
+    background: #E6F6F6 !important;
+    color: #334155 !important;
+    border: none !important;
+    border-radius: 6px !important;
+    padding: 3px 8px !important;
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    line-height: 1.25 !important;
+    letter-spacing: -0.01em !important;
+    margin-bottom: 6px !important;
+  }
+</style>
+<script id="stapTradeInPillJS">
+(function() {
+  let running = false;
+
+  function styleTradeInBadges() {
+    if (running) return;
+    const g = document.getElementById('grid');
+    if (!g) return;
+    running = true;
+    try {
+      g.querySelectorAll('div, span, p').forEach(el => {
+        if (el.classList.contains('stap-tradein-pill-styled')) return;
+        if (el.children.length === 0 && (el.textContent || '').trim() === 'Можно в Trade-in') {
+          el.classList.add('stap-tradein-pill-styled');
+        }
+      });
+    } finally {
+      running = false;
+    }
+  }
+
+  const init = () => {
+    styleTradeInBadges();
+    const g = document.getElementById('grid');
+    if (g && window.MutationObserver && !g.dataset.stapTradeInObs) {
+      g.dataset.stapTradeInObs = '1';
+      new MutationObserver(styleTradeInBadges).observe(g, { childList: true });
+    }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+  window.addEventListener('load', init);
+})();
+</script>
+
+
+
+
+
+
+
+
+<script id="stapPhoneMaskCleanJS">
+(function() {
+  function formatRuPhone(raw) {
+    let digits = String(raw || '').replace(/\D/g, '');
+    if (!digits) return '';
+    if (digits[0] === '8' || digits[0] === '7') {
+      digits = digits.slice(1);
+    }
+    digits = digits.slice(0, 10);
+    if (!digits) return '+7 (';
+    let res = '+7 (' + digits.slice(0, 3);
+    if (digits.length > 3) res += ') ' + digits.slice(3, 6);
+    if (digits.length > 6) res += '-' + digits.slice(6, 8);
+    if (digits.length > 8) res += '-' + digits.slice(8, 10);
+    return res;
+  }
+
+  function isPhoneInput(el) {
+    if (!el || el.tagName !== 'INPUT') return false;
+    const type = (el.type || '').toLowerCase();
+    const ph = (el.placeholder || '').toLowerCase();
+    const name = (el.name || '').toLowerCase();
+    const id = (el.id || '').toLowerCase();
+    return type === 'tel' || ph.includes('+7') || ph.includes('телефон') || name.includes('phone') || name.includes('tel') || id.includes('phone') || id.includes('tel');
+  }
+
+  document.addEventListener('keydown', function(e) {
+    const el = e.target;
+    if (!isPhoneInput(el)) return;
+    if (e.key === 'Backspace' && el.selectionStart === el.selectionEnd) {
+      const pos = el.selectionStart;
+      if (pos > 4 && /[\s)\-]/.test(el.value[pos - 1])) {
+        e.preventDefault();
+        const digits = el.value.replace(/\D/g, '').slice(0, -1);
+        el.value = formatRuPhone(digits);
+      }
+    }
+  }, true);
+
+  document.addEventListener('input', function(e) {
+    const el = e.target;
+    if (!isPhoneInput(el)) return;
+    el.setAttribute('maxlength', '18');
+    el.setAttribute('inputmode', 'tel');
+    el.value = formatRuPhone(el.value);
+  }, true);
+
+  document.addEventListener('focus', function(e) {
+    const el = e.target;
+    if (!isPhoneInput(el)) return;
+    el.setAttribute('maxlength', '18');
+    if (!el.value.trim()) {
+      el.value = '+7 (';
+    } else {
+      el.value = formatRuPhone(el.value);
+    }
+  }, true);
+
+  document.addEventListener('blur', function(e) {
+    const el = e.target;
+    if (!isPhoneInput(el)) return;
+    if (el.value.replace(/\D/g, '').length <= 1) {
+      el.value = '';
+    }
+  }, true);
+})();
+</script>
+<style id="stapModernAdminThemeCSS">
+  /* 1. Светлая премиальная верхняя панель админа */
+  #lidarAdminStrip,
+  .admin-bar,
+  div:has(> #addProdBtn) {
+    background: #F8FAFC !important;
+    border-bottom: 1px solid #E2E8F0 !important;
+    padding: 10px 18px !important;
+    gap: 8px !important;
+    align-items: center !important;
+  }
+
+  #cloudBtn,
+  #catsBtn,
+  #admDealBtn,
+  #leadsBtn,
+  #addProdBtn,
+  #adminBtn,
+  button[onclick*="openTradeInAdmin"],
+  button[onclick*="TradeIn"] {
+    height: 36px !important;
+    padding: 0 14px !important;
+    border-radius: 999px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.01em !important;
+    box-shadow: none !important;
+    transition: all 0.16s ease !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+  }
+
+  #cloudBtn,
+  #catsBtn,
+  #admDealBtn,
+  #leadsBtn,
+  button[onclick*="openTradeInAdmin"] {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    border: 1px solid #E2E8F0 !important;
+  }
+
+  #cloudBtn:hover,
+  #catsBtn:hover,
+  #admDealBtn:hover,
+  #leadsBtn:hover,
+  button[onclick*="openTradeInAdmin"]:hover {
+    background: #F1F5F9 !important;
+    border-color: #CBD5E1 !important;
+  }
+
+  /* Главная кнопка "+ Товар" в фирменном бирюзовом цвете stapmobile */
+  #addProdBtn {
+    background: #67D2D6 !important;
+    color: #0F172A !important;
+    border: none !important;
+    font-weight: 700 !important;
+    padding: 0 18px !important;
+    box-shadow: 0 4px 12px rgba(103, 210, 214, 0.35) !important;
+  }
+  #addProdBtn:hover {
+    background: #56C5C9 !important;
+    transform: translateY(-1px) !important;
+  }
+
+  /* Кнопка "Выйти" аккуратная нейтрально-красная при наведении */
+  #adminBtn {
+    background: #FFFFFF !important;
+    color: #DC2626 !important;
+    border: 1px solid #FECACA !important;
+    margin-left: auto !important;
+  }
+  #adminBtn:hover {
+    background: #FEF2F2 !important;
+  }
+
+  /* 2. Аккуратная минималистичная панель управления прямо на карточке товара в режиме админа */
+  #grid .card-adm,
+  #grid [class*="adm-btns"],
+  #grid div:has(> button[onclick*="moveProd"]),
+  #grid div:has(> button[onclick*="editProd"]),
+  #grid div:has(> button[onclick*="delProd"]) {
+    background: rgba(255, 255, 255, 0.94) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 999px !important;
+    padding: 3px 5px !important;
+    gap: 3px !important;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08) !important;
+    z-index: 15 !important;
+  }
+
+  #grid button[onclick*="moveProd"],
+  #grid button[onclick*="editProd"],
+  #grid button[onclick*="delProd"],
+  #grid button[onclick*="dupProd"],
+  #grid button[onclick*="copyProd"] {
+    width: 26px !important;
+    height: 26px !important;
+    min-width: 26px !important;
+    padding: 0 !important;
+    border-radius: 999px !important;
+    background: #F8FAFC !important;
+    color: #0F172A !important;
+    border: 1px solid #E2E8F0 !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: none !important;
+    transition: all 0.14s ease !important;
+  }
+
+  #grid button[onclick*="editProd"]:hover,
+  #grid button[onclick*="moveProd"]:hover {
+    background: #E6F6F6 !important;
+    border-color: #67D2D6 !important;
+    color: #0F172A !important;
+  }
+
+  #grid button[onclick*="delProd"] {
+    color: #DC2626 !important;
+    background: #FEF2F2 !important;
+    border-color: #FECACA !important;
+  }
+  #grid button[onclick*="delProd"]:hover {
+    background: #FEE2E2 !important;
+  }
+
+  /* 3. Все модальные окна админки (+ Товар, Категории, Заявки, Акция дня, Облако) в едином светлом стиле */
+  .modal,
+  [id$="Modal"],
+  #cloudM {
+    backdrop-filter: blur(6px) !important;
+    -webkit-backdrop-filter: blur(6px) !important;
+    background: rgba(15, 23, 42, 0.36) !important;
+  }
+
+  .modal .box,
+  .modal > div,
+  [id$="Modal"] .box,
+  [id$="Modal"] > div,
+  #cloudM .box,
+  #cloudM > div {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 24px !important;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.16) !important;
+    font-family: -apple-system, BlinkMacSystemFont, Inter, sans-serif !important;
+  }
+
+  .modal h2, .modal h3,
+  [id$="Modal"] h2, [id$="Modal"] h3,
+  #cloudM h2, #cloudM h3 {
+    color: #0F172A !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.02em !important;
+  }
+
+  .modal label,
+  [id$="Modal"] label,
+  #cloudM label {
+    color: #475569 !important;
+    font-size: 12.5px !important;
+    font-weight: 600 !important;
+    margin-bottom: 5px !important;
+    display: block !important;
+  }
+
+  .modal input:not([type="checkbox"]):not([type="radio"]),
+  .modal select,
+  .modal textarea,
+  [id$="Modal"] input:not([type="checkbox"]):not([type="radio"]),
+  [id$="Modal"] select,
+  [id$="Modal"] textarea,
+  #cloudM input:not([type="checkbox"]):not([type="radio"]),
+  #cloudM select,
+  #cloudM textarea {
+    background: #F8FAFC !important;
+    color: #0F172A !important;
+    border: 1.5px solid #E2E8F0 !important;
+    border-radius: 12px !important;
+    padding: 10px 13px !important;
+    font-size: 14px !important;
+    transition: border-color 0.15s ease, background 0.15s ease !important;
+    box-shadow: none !important;
+  }
+
+  .modal input:focus,
+  .modal select:focus,
+  .modal textarea:focus,
+  [id$="Modal"] input:focus,
+  [id$="Modal"] select:focus,
+  [id$="Modal"] textarea:focus,
+  #cloudM input:focus,
+  #cloudM select:focus,
+  #cloudM textarea:focus {
+    background: #FFFFFF !important;
+    border-color: #67D2D6 !important;
+    outline: none !important;
+  }
+
+  /* Кнопки сохранения внутри модальных окон админки */
+  .modal button.green,
+  .modal button.blue,
+  .modal button.cyan,
+  [id$="Modal"] button.green,
+  [id$="Modal"] button.blue,
+  [id$="Modal"] button.cyan,
+  #cloudM button.green,
+  #cloudM button.blue,
+  #cloudM button.cyan {
+    background: #67D2D6 !important;
+    color: #0F172A !important;
+    border: none !important;
+    border-radius: 999px !important;
+    font-weight: 700 !important;
+    padding: 10px 22px !important;
+    box-shadow: 0 6px 16px rgba(103, 210, 214, 0.35) !important;
+  }
+
+  .modal button.dark,
+  [id$="Modal"] button.dark,
+  #cloudM button.dark {
+    background: #F1F5F9 !important;
+    color: #0F172A !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 999px !important;
+    font-weight: 600 !important;
+  }
+</style>
+<script id="stapModernAdminThemeJS">
+(function() {
+  // Добавляем удобные подсказки на мини-кнопки карточек в админке
+  function enhanceAdminCardControls() {
+    const grid = document.getElementById('grid');
+    if (!grid) return;
+    grid.querySelectorAll('button').forEach(btn => {
+      const oc = btn.getAttribute('onclick') || '';
+      if (oc.includes('moveProd') && btn.textContent.includes('↑')) btn.title = 'Переместить выше';
+      if (oc.includes('moveProd') && btn.textContent.includes('↓')) btn.title = 'Переместить ниже';
+      if (oc.includes('editProd')) btn.title = 'Редактировать товар';
+      if (oc.includes('delProd')) btn.title = 'Удалить товар';
+      if (oc.includes('dupProd') || oc.includes('copyProd')) btn.title = 'Дублировать товар';
+    });
+  }
+
+  const init = () => {
+    enhanceAdminCardControls();
+    const g = document.getElementById('grid');
+    if (g && window.MutationObserver && !g.dataset.stapAdmObs) {
+      g.dataset.stapAdmObs = '1';
+      new MutationObserver(enhanceAdminCardControls).observe(g, { childList: true });
+    }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+  window.addEventListener('load', init);
+})();
+</script>
+
+<script>
+window.renderMemInputRow = function(lbl, pr, oldPr) {
+  return '<div class="stap-mem-edit-row" style="display:flex;align-items:center;gap:6px;">' +
+    '<input type="text" class="stap-me-lbl" value="' + (lbl || '') + '" placeholder="Объём (256GB)" style="width:105px;border:1px solid #CBD5E1;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:600;background:#FFFFFF;outline:none;">' +
+    '<input type="number" class="stap-me-pr" value="' + (pr || '') + '" placeholder="Цена со скидкой ₽" style="flex:1;min-width:110px;border:1.5px solid #67D2D6;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;background:#FFFFFF;outline:none;">' +
+    '<input type="number" class="stap-me-old" value="' + (oldPr || '') + '" placeholder="Без скидки ₽" style="flex:1;min-width:110px;border:1px solid #CBD5E1;border-radius:10px;padding:8px 10px;font-size:13px;color:#64748B;background:#FFFFFF;outline:none;">' +
+    '<button type="button" onclick="this.parentElement.remove()" style="width:30px;height:32px;border-radius:8px;border:1px solid #FECACA;background:#FEF2F2;color:#DC2626;font-weight:700;cursor:pointer;">✕</button>' +
+  '</div>';
+};
+
+window.openTiffanyProductModal = function(prodId) {
+  let modal = document.getElementById('stapTiffanyProdModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'stapTiffanyProdModal';
+    modal.style.cssText = 'position:fixed;inset:0;z-index:10060;background:rgba(15,23,42,0.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;';
+    modal.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
+    document.body.appendChild(modal);
+  }
+
+  const isEdit = prodId !== null && prodId !== undefined && String(prodId) !== '';
+  const prod = isEdit && Array.isArray(products)
+    ? products.find(p => String(p.id) === String(prodId))
+    : null;
+
+  const rawAllCats = typeof getActualStapCats === 'function'
+    ? getActualStapCats()
+    : ['iPhone', 'iPhone б/у', 'iPad', 'Mac', 'Watch', 'AirPods', 'Samsung', 'Sony', 'Xiaomi', 'Google', 'Huawei', 'Honor', 'Яндекс', 'DJI', 'Ray-Ban', 'Dyson', 'Аксессуары'];
+
+  const allCats = rawAllCats.includes('Аксессуары') ? rawAllCats : [...rawAllCats, 'Аксессуары'];
+  const activeCats = prod
+    ? (Array.isArray(prod.cats) ? prod.cats : [prod.cat || 'iPhone'])
+    : ['iPhone'];
+
+  let memList = [];
+  if (prod) {
+    if (Array.isArray(prod.mems) && prod.mems.length) {
+      memList = prod.mems.map(m => ({ label: m.label || m.name || '', price: Number(m.price || prod.price) || '', oldPrice: Number(m.oldPrice || prod.oldPrice) || '' }));
+    } else if (prod.mem && String(prod.mem).includes(':')) {
+      memList = String(prod.mem).split(',').map(part => {
+        const [l, pr] = part.split(':').map(x => x.trim());
+        return { label: l, price: Number(pr) || '' };
+      });
+    }
+  }
+  if (!memList.length) {
+    memList = [
+      { label: '256GB', price: prod ? (Number(prod.price) || '') : '', oldPrice: prod ? (Number(prod.oldPrice) || '') : '' },
+      { label: '512GB', price: '' },
+      { label: '1TB', price: '' }
+    ];
+  }
+
+  const catsHtml = allCats.map(c => {
+    const rawCat = String((prod && (prod.cat || prod.category)) || '').trim().toLowerCase();
+    const pName = String((prod && (prod.name || prod.title)) || '').trim().toLowerCase();
+    const cLow = String(c).trim().toLowerCase();
+    const realCats = Array.isArray(activeCats)
+      ? activeCats.filter(x => x && !['all', 'все'].includes(String(x).trim().toLowerCase()))
+      : [];
+    let isMatch = realCats.some(x => String(x).trim().toLowerCase() === cLow);
+    if (!isMatch) {
+      if (rawCat && rawCat !== 'all' && rawCat !== 'все') {
+        isMatch = (rawCat === cLow) ||
+                  (cLow === 'iphone б/у' && (rawCat.includes('used') || rawCat.includes('б/у'))) ||
+                  (cLow === 'аксессуары' && rawCat.includes('acc'));
+      } else if (pName) {
+        if (cLow === 'iphone' && pName.includes('iphone') && !pName.includes('б/у')) isMatch = true;
+        else if (cLow === 'iphone б/у' && pName.includes('iphone') && pName.includes('б/у')) isMatch = true;
+        else if (cLow !== 'iphone' && cLow !== 'iphone б/у' && pName.includes(cLow)) isMatch = true;
+      }
+    }
+    const checked = isMatch ? 'checked' : '';
+    return '<label style="display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;border:1.5px solid ' + (isMatch ? '#67D2D6' : '#E2E8F0') + ';background:' + (isMatch ? '#E6F6F6' : '#FFFFFF') + ';font-size:13.5px;font-weight:600;color:#0F172A;cursor:pointer;">' +
+      '<input class="stap-prod-cat-cb" type="checkbox" value="' + c + '" ' + checked + ' style="width:16px;height:16px;accent-color:#67D2D6;margin:0;cursor:pointer;"> ' + c +
+    '</label>';
+  }).join('');
+
+  const memRowsHtml = memList.map(m => renderMemInputRow(m.label, m.price, m.oldPrice)).join('');
+
+  modal.style.display = 'flex';
+
+  modal.innerHTML =
+    '<div style="background:#FFFFFF;border-radius:24px;width:100%;max-width:600px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,0.25);">' +
+      '<div style="padding:18px 24px;border-bottom:1px solid #E2E8F0;display:flex;align-items:center;justify-content:space-between;">' +
+        '<div style="font-size:20px;font-weight:800;color:#111827;">' + (prod ? 'Редактировать товар' : 'Новый товар в каталог') + '</div>' +
+        '<button type="button" onclick="document.getElementById(\'stapTiffanyProdModal\').style.display=\'none\'" style="width:34px;height:34px;border-radius:50%;border:1px solid #E2E8F0;background:#F8FAFC;color:#111827;font-size:18px;cursor:pointer;">×</button>' +
+      '</div>' +
+
+      '<div style="padding:20px 24px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:16px;">' +
+        '<div style="display:grid;grid-template-columns:1fr 160px;gap:12px;">' +
+          '<div>' +
+            '<label style="display:block;font-size:12.5px;font-weight:700;color:#111827;margin-bottom:5px;">Название модели</label>' +
+            '<input id="stapPeName" type="text" value="' + (prod ? (prod.name || '').replace(/"/g, '&quot;') : '') + '" placeholder="Например: iPhone 17 Pro Синий" style="width:100%;box-sizing:border-box;border:1.5px solid #CBD5E1;border-radius:12px;padding:10px 14px;font-size:14px;outline:none;">' +
+          '</div>' +
+          '<div>' +
+            '<label style="display:block;font-size:12.5px;font-weight:700;color:#111827;margin-bottom:5px;">Бейдж</label>' +
+            '<select id="stapPeTag" style="width:100%;box-sizing:border-box;border:1.5px solid #CBD5E1;border-radius:12px;padding:10px 12px;font-size:14px;background:#FFFFFF;outline:none;">' +
+              ['В наличии', 'Флагман', 'Хит', 'Новинка', 'Под заказ'].map(t => '<option value="' + t + '" ' + ((prod && prod.tag === t) ? 'selected' : '') + '>' + t + '</option>').join('') +
+            '</select>' +
+          '</div>' +
+        '</div>' +
+
+        '<div style="background:#F4FDFE;border:1.5px solid #BCEFF1;border-radius:16px;padding:14px 16px;">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">' +
+            '<span style="font-size:13.5px;font-weight:800;color:#0E4D52;">Варианты памяти и точные цены (₽)</span>' +
+            '<button type="button" onclick="addStapMemRow()" style="background:#67D2D6;color:#000000;border:none;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700;cursor:pointer;">+ Объём</button>' +
+          '</div>' +
+          '<div id="stapPeMemList" style="display:flex;flex-direction:column;gap:8px;">' + memRowsHtml + '</div>' +
+        '</div>' +
+
+        '<div>' +
+          '<label style="display:block;font-size:12.5px;font-weight:700;color:#111827;margin-bottom:5px;">Описание</label>' +
+          '<input id="stapPeDesc" type="text" value="' + (prod ? (prod.desc || '').replace(/"/g, '&quot;') : '') + '" placeholder="Deep Blue • Тройная камера Pro • Гарантия 1 год" style="width:100%;box-sizing:border-box;border:1.5px solid #CBD5E1;border-radius:12px;padding:10px 14px;font-size:14px;outline:none;">' +
+        '</div>' +
+
+        '<div>' +
+          '<label style="display:block;font-size:12.5px;font-weight:700;color:#111827;margin-bottom:5px;">Фотография товара</label>' +
+          '<div style="display:flex;align-items:center;gap:12px;">' +
+            '<img id="stapPePreview" src="' + (prod && prod.img ? prod.img : 'stap_photos/prod_1.png') + '" style="width:58px;height:58px;object-fit:contain;border:1px solid #E2E8F0;border-radius:12px;padding:4px;background:#FFFFFF;">' +
+            '<input id="stapPeImgUrl" type="text" value="' + (prod && prod.img ? prod.img : '') + '" placeholder="Путь к фото или выберите файл →" style="flex:1;border:1.5px solid #CBD5E1;border-radius:12px;padding:10px 12px;font-size:13px;outline:none;">' +
+            '<label style="background:#F1F5F9;border:1px solid #CBD5E1;color:#111827;border-radius:12px;padding:10px 14px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;">' +
+              'Загрузить фото<input type="file" accept="image/*" onchange="uploadStapPePhoto(this)" style="display:none;">' +
+            '</label>' +
+          '</div>' +
+        '</div>' +
+
+        '<div>' +
+          '<label style="display:block;font-size:12.5px;font-weight:700;color:#111827;margin-bottom:6px;">Категории отображения</label>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:6px;">' + catsHtml + '</div>' +
+        '</div>' +
+      '</div>' +
+
+      '<div style="padding:16px 24px;border-top:1px solid #E2E8F0;display:flex;justify-content:flex-end;gap:10px;background:#F8FAFC;">' +
+        '<button type="button" onclick="document.getElementById(\'stapTiffanyProdModal\').style.display=\'none\'" style="background:#FFFFFF;border:1px solid #CBD5E1;color:#111827;border-radius:999px;padding:11px 22px;font-size:14px;font-weight:600;cursor:pointer;">Отмена</button>' +
+        '<button type="button" id="stapPeSaveBtn" onclick="saveTiffanyProduct(' + (prod ? '\'' + String(prod.id).replace(/'/g, '') + '\'' : 'null') + ')" style="background:#67D2D6;color:#000000;border:none;border-radius:999px;padding:11px 26px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(103,210,214,0.35);">Сохранить изменения</button>' +
+      '</div>' +
+    '</div>';
+  modal.style.display = 'flex';
+  const cbsNow = Array.from(modal.querySelectorAll('input.stap-prod-cat-cb'));
+  if (!cbsNow.some(cb => cb.checked)) {
+    const title = ((prod && (prod.name || prod.title)) || '').toLowerCase();
+    const rawCat = ((prod && (prod.cat || prod.category)) || '').toLowerCase();
+    let pick = rawCat;
+    if (!pick || pick === 'all' || pick === 'все') {
+      if (title.includes('iphone')) pick = title.includes('б/у') ? 'iphone б/у' : 'iphone';
+      else if (title.includes('mac')) pick = 'mac';
+      else if (title.includes('ipad')) pick = 'ipad';
+      else if (title.includes('watch')) pick = 'watch';
+      else if (title.includes('airpods')) pick = 'airpods';
+      else if (title.includes('samsung')) pick = 'samsung';
+      else if (title.includes('sony') || title.includes('playstation')) pick = 'sony';
+      else if (title.includes('xiaomi')) pick = 'xiaomi';
+      else if (title.includes('google') || title.includes('pixel')) pick = 'google';
+      else if (title.includes('huawei')) pick = 'huawei';
+      else if (title.includes('honor')) pick = 'honor';
+      else if (title.includes('яндекс') || title.includes('станц')) pick = 'яндекс';
+      else if (title.includes('dji')) pick = 'dji';
+      else if (title.includes('ray-ban')) pick = 'ray-ban';
+      else if (title.includes('dyson')) pick = 'dyson';
+      else pick = 'аксессуары';
+    }
+    const matchCb = cbsNow.find(cb => String(cb.value || '').trim().toLowerCase() === pick || (cb.parentElement && cb.parentElement.textContent.trim().toLowerCase() === pick));
+    if (matchCb) matchCb.checked = true;
+  }
+  requestAnimationFrame(() => {
+    const m = document.getElementById('stapTiffanyProdModal');
+    if (!m) return;
+    const cbs = Array.from(m.querySelectorAll('input[type="checkbox"]'));
+    if (cbs.some(cb => cb.checked)) return;
+    const inputs = Array.from(m.querySelectorAll('input[type="text"], input:not([type])'));
+    const titleVal = inputs.map(i => i.value || '').join(' ').toLowerCase();
+    const mapRules = [
+      ['iphone б/у', t => t.includes('iphone') && t.includes('б/у')],
+      ['iphone', t => t.includes('iphone') && !t.includes('б/у')],
+      ['mac', t => t.includes('mac')],
+      ['ipad', t => t.includes('ipad')],
+      ['watch', t => t.includes('watch')],
+      ['airpods', t => t.includes('airpods')],
+      ['samsung', t => t.includes('samsung') || t.includes('galaxy')],
+      ['sony', t => t.includes('sony') || t.includes('playstation')],
+      ['xiaomi', t => t.includes('xiaomi') || t.includes('poco') || t.includes('redmi')],
+      ['google', t => t.includes('google') || t.includes('pixel')],
+      ['huawei', t => t.includes('huawei')],
+      ['honor', t => t.includes('honor')],
+      ['яндекс', t => t.includes('яндекс') || t.includes('станц')],
+      ['dji', t => t.includes('dji')],
+      ['ray-ban', t => t.includes('ray-ban')],
+      ['dyson', t => t.includes('dyson')]
+    ];
+    let targetCat = 'аксессуары';
+    for (const [catName, testFn] of mapRules) {
+      if (testFn(titleVal)) { targetCat = catName; break; }
+    }
+    const hit = cbs.find(cb => (cb.value || '').trim().toLowerCase() === targetCat || (cb.parentElement && cb.parentElement.textContent.trim().toLowerCase() === targetCat));
+    if (hit) {
+      hit.checked = true;
+      hit.setAttribute('checked', 'checked');
+      const lbl = hit.closest('label');
+      if (lbl) {
+        lbl.style.borderColor = '#67D2D6';
+        lbl.style.background = '#E6F6F6';
+      }
+    }
+  });
+};
+</script>
+<script>
+window.addStapMemRow = function() {
+  const box = document.getElementById('stapPeMemList');
+  if (box && typeof renderMemInputRow === 'function') {
+    box.insertAdjacentHTML('beforeend', renderMemInputRow('', ''));
+  }
+};
+
+window.uploadStapPePhoto = function(inp) {
+  const file = inp.files && inp.files.item(0);
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async function(ev) {
+    const dataUrl = ev.target.result;
+    const prev = document.getElementById('stapPePreview');
+    if (prev) prev.src = dataUrl;
+    try {
+      const r = await fetch('sync.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'upload_photo', data_url: dataUrl })
+      });
+      const j = await r.json();
+      if (j && j.ok && j.url) {
+        const urlInp = document.getElementById('stapPeImgUrl');
+        if (urlInp) urlInp.value = j.url;
+      }
+    } catch (e) {}
+  };
+  reader.readAsDataURL(file);
+};
+
+window.saveTiffanyProduct = async function(prodId) {
+  try {
+    const name = (document.getElementById('stapPeName')?.value || '').trim();
+    if (!name) { alert('Введите название товара!'); return; }
+    const tag = document.getElementById('stapPeTag')?.value || 'В наличии';
+    const desc = (document.getElementById('stapPeDesc')?.value || '').trim();
+    const img = (document.getElementById('stapPeImgUrl')?.value || '').trim() || 'stap_photos/prod_1.png';
+
+    const selectedCats = Array.from(document.querySelectorAll('.stap-prod-cat-cb:checked')).map(cb => cb.value);
+    if (!selectedCats.length) selectedCats.push('iPhone');
+
+    const rows = Array.from(document.querySelectorAll('.stap-mem-edit-row'));
+    const mems = [];
+    let basePrice = 0;
+    let baseOldPrice = 0;
+    rows.forEach(r => {
+      const l = (r.querySelector('.stap-me-lbl')?.value || '').trim();
+      const pr = Number(r.querySelector('.stap-me-pr')?.value || 0);
+      const oldPr = Number(r.querySelector('.stap-me-old')?.value || 0);
+      if (pr > 0) {
+        if (!basePrice) { basePrice = pr; baseOldPrice = oldPr; }
+        if (l) mems.push({ name: l, label: l, price: pr, oldPrice: oldPr > pr ? oldPr : 0 });
+      }
+    });
+
+    const memStr = mems.length ? mems.map(m => m.label + ':' + m.price).join(', ') : '';
+
+    let list = (typeof products !== 'undefined' && Array.isArray(products)) ? products : null;
+    if (!list) {
+      try { list = JSON.parse(localStorage.getItem('stap_products') || '[]'); } catch (err) { list = []; }
+    }
+
+    if (prodId) {
+      const idxP = list.findIndex(p => String(p.id) === String(prodId));
+      if (idxP !== -1) {
+        list[idxP] = Object.assign({}, list[idxP], {
+          name: name, tag: tag, desc: desc, img: img,
+          price: basePrice || list[idxP].price,
+          oldPrice: baseOldPrice > (basePrice || list[idxP].price) ? baseOldPrice : 0,
+          mem: memStr, mems: mems, tiers: mems.map(m => ({ label: m.label, pr: m.price, oldPrice: m.oldPrice })), variants: mems,
+          cat: selectedCats.at(0) || 'iPhone', cats: selectedCats
+        });
+      }
+    } else {
+      list.unshift({
+        id: 'p_' + Date.now(),
+        name: name, tag: tag, desc: desc, img: img,
+        price: basePrice || 0,
+        oldPrice: baseOldPrice > basePrice ? baseOldPrice : 0,
+        mem: memStr, mems: mems, tiers: mems.map(m => ({ label: m.label, pr: m.price, oldPrice: m.oldPrice })), variants: mems,
+        cat: selectedCats.at(0) || 'iPhone', cats: selectedCats
+      });
+    }
+
+    if (typeof products !== 'undefined') products = list;
+    window.products = list;
+    try { localStorage.setItem('stap_products', JSON.stringify(list)); } catch (err) {}
+    if (typeof renderCatalog === 'function') renderCatalog();
+
+    const btn = document.getElementById('stapPeSaveBtn');
+    if (btn) btn.textContent = 'Сохраняем...';
+
+    await fetch('sync.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'save_products', products: list })
+    }).catch(() => {});
+  } catch (err) {
+    console.error('Save error:', err);
+  } finally {
+    const modal = document.getElementById('stapTiffanyProdModal');
+    if (modal) modal.style.display = 'none';
+  }
+};
+
+
+</script>
+<script>
+(function initTelegramStyleStoriesBar() {
+  const defaultStories = [
+    { id: 'st1', label: 'Приведи друга', title: 'Приведи друга — получи 1 000 ₽', text: 'Порекомендуйте магазин stapmobile другу: после его покупки смартфона вы получите 1 000 ₽ на карту или любой аксессуар в подарок!', mediaUrl: '', mediaType: 'image', coverUrl: '' },
+    { id: 'st2', label: 'Trade-In', title: 'Выгодный Trade-In за 15 минут', text: 'Оценим ваш старый iPhone на месте и сразу вычтем до 85 000 ₽ из стоимости нового устройства. Перенос данных бесплатно.', mediaUrl: '', mediaType: 'image', coverUrl: '' },
+    { id: 'st3', label: 'Подарки', title: 'Защита и настройка в подарок', text: 'При покупке нового iPhone в магазинах Вязьмы и Сафоново — защитное стекло и полная настройка устройства бесплатно.', mediaUrl: '', mediaType: 'image', coverUrl: '' },
+    { id: 'st4', label: 'Рассрочка', title: 'Рассрочка 0-0-36 без переплат', text: 'Оформление за 3 минуты без первого взноса в магазине или онлайн через менеджера stapmobile.', mediaUrl: '', mediaType: 'image', coverUrl: '' }
+  ];
+
+  window.getStapTgStories = function() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('stap_tg_stories_v1') || 'null');
+      if (Array.isArray(saved) && saved.length) return saved;
+    } catch (e) {}
+    return defaultStories.slice();
+  };
+
+  window.saveStapTgStories = function(list) {
+    localStorage.setItem('stap_tg_stories_v1', JSON.stringify(list));
+    renderStapTgStoriesBar();
+  };
+
+  window.renderStapTgStoriesBar = function() {
+    const grid = document.getElementById('grid');
+    if (!grid) return;
+    let bar = document.getElementById('stapTgStoriesBar');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'stapTgStoriesBar';
+      bar.className = 'stap-stories-bar';
+      const catTitle = Array.from(document.querySelectorAll('h1, h2')).find(h => h.textContent.includes('Каталог техники'));
+      if (catTitle && catTitle.parentElement) catTitle.parentElement.insertBefore(bar, catTitle);
+      else grid.parentElement.insertBefore(bar, grid);
+    }
+
+    const list = getStapTgStories();
+    if (!list.length) { bar.style.display = 'none'; return; }
+    bar.style.display = 'flex';
+
+    bar.innerHTML = list.map((st, idx) => {
+      const thumb = st.coverUrl || (st.mediaType === 'image' ? st.mediaUrl : '');
+      const inner = thumb ? '<img src="' + thumb + '" alt="">' : '<span>' + (st.label || 'S').slice(0, 2).toUpperCase() + '</span>';
+      return '<div class="stap-story-item" onclick="openStapStoryViewer(' + idx + ')">' +
+        '<div class="stap-story-ring"><div class="stap-story-avatar">' + inner + '</div></div>' +
+        (st.label && st.label.trim() ? '<div class="stap-story-label">' + st.label.trim() + '</div>' : '') +
+      '</div>';
+    }).join('');
+  };
+
+  window.addEventListener('load', renderStapTgStoriesBar);
+  setTimeout(renderStapTgStoriesBar, 150);
+})();
+</script>
+<script>
+(function initStapStoryViewer() {
+  let storyTimer = null;
+  let storyRaf = null;
+
+  window.openStapStoryViewer = function(startIdx) {
+    const list = typeof getStapTgStories === 'function' ? getStapTgStories() : [];
+    if (!list.length) return;
+    let cur = Math.max(0, Math.min(startIdx, list.length - 1));
+
+    let overlay = document.getElementById('stapStoryViewerOverlay');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'stapStoryViewerOverlay';
+      overlay.style.cssText = 'position:fixed;inset:0;z-index:10100;background:rgba(15,23,42,0.92);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:12px;';
+      document.body.appendChild(overlay);
+    }
+
+    function stopTimers() {
+      if (storyTimer) { clearTimeout(storyTimer); storyTimer = null; }
+      if (storyRaf) { cancelAnimationFrame(storyRaf); storyRaf = null; }
+    }
+
+    function closeViewer() {
+      stopTimers();
+      overlay.style.display = 'none';
+      overlay.innerHTML = '';
+    }
+
+    function showSlide(idx) {
+      stopTimers();
+      if (idx < 0) idx = 0;
+      if (idx >= list.length) { closeViewer(); return; }
+      cur = idx;
+      const item = list.at(cur);
+
+      const barsHtml = list.map((_, i) =>
+        '<div style="flex:1;height:3px;border-radius:99px;background:rgba(255,255,255,0.28);overflow:hidden;">' +
+          '<div id="stapBarFill_' + i + '" style="height:100%;width:' + (i < cur ? '100%' : '0%') + ';background:#67D2D6;"></div>' +
+        '</div>'
+      ).join('');
+
+      let mediaHtml = '';
+      if (item.mediaUrl && item.mediaType === 'video') {
+        mediaHtml = '<video id="stapStoryVid" src="' + item.mediaUrl + '" autoplay playsinline preload="auto" style="width:100%;height:100%;object-fit:contain;background:#071318;transform:translateZ(0);"></video>';
+      } else if (item.mediaUrl) {
+        mediaHtml = '<img src="' + item.mediaUrl + '" style="width:100%;height:100%;object-fit:contain;background:#071318;">';
+      } else if (item.coverUrl) {
+        mediaHtml = '<img src="' + item.coverUrl + '" style="width:100%;height:100%;object-fit:cover;">';
+      } else {
+        mediaHtml = '<div style="width:100%;height:100%;background:linear-gradient(160deg,#0E4D52 0%,#0F172A 100%);"></div>';
+      }
+
+      overlay.style.display = 'flex';
+      overlay.innerHTML =
+        '<div style="position:relative;aspect-ratio:9/16;height:min(86vh,760px);width:auto;max-width:92vw;border-radius:26px;overflow:hidden;background:#071318;box-shadow:0 24px 60px rgba(0,0,0,0.55);display:flex;flex-direction:column;justify-content:space-between;">' +
+          '<div style="position:absolute;inset:0;z-index:1;">' + mediaHtml + '</div>' +
+          '<div style="position:absolute;inset:0;z-index:2;background:linear-gradient(180deg, rgba(0,0,0,0.45) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 100%);"></div>' +
+
+          '<div style="position:relative;z-index:4;padding:14px 16px;">' +
+            '<div style="display:flex;gap:5px;margin-bottom:12px;">' + barsHtml + '</div>' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;">' +
+              '<div style="display:flex;align-items:center;gap:8px;">' +
+                '<span style="width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#7CE0E4 0%,#5BC7CC 100%);display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,0.25);"><svg width="30" height="30" viewBox="0 0 120 120" xmlns="http://w3.org"><text x="60" y="64" text-anchor="middle" fill="#0B1315" font-family="-apple-system,BlinkMacSystemFont,sans-serif" font-size="18.5" font-weight="800" letter-spacing="-0.4">stapmobile</text></svg></span>' +
+                '<span style="color:#FFFFFF;font-size:13.5px;font-weight:700;">stapmobile • ' + (item.label || '') + '</span>' +
+              '</div>' +
+              '<button type="button" id="stapCloseStoryBtn" style="width:32px;height:32px;border-radius:50%;border:none;background:rgba(255,255,255,0.2);color:#FFFFFF;font-size:18px;cursor:pointer;">×</button>' +
+            '</div>' +
+          '</div>' +
+
+          '<div id="stapStoryTapLeft" style="position:absolute;top:60px;bottom:170px;left:0;width:38%;z-index:3;cursor:pointer;"></div>' +
+          '<div id="stapStoryTapRight" style="position:absolute;top:60px;bottom:170px;right:0;width:62%;z-index:3;cursor:pointer;"></div>' +
+
+          '<div style="position:relative;z-index:4;padding:20px 22px 24px;">' +
+            '<div style="font-size:22px;font-weight:800;color:#FFFFFF;line-height:1.25;margin-bottom:8px;">' + (item.title || '') + '</div>' +
+            '<div style="font-size:14px;color:#E2E8F0;line-height:1.45;margin-bottom:18px;">' + (item.text || '') + '</div>' +
+            '' +
+          '</div>' +
+        '</div>';
+
+      document.getElementById('stapCloseStoryBtn').onclick = closeViewer;
+      document.getElementById('stapStoryTapLeft').onclick = () => showSlide(cur - 1);
+      document.getElementById('stapStoryTapRight').onclick = () => showSlide(cur + 1);
+      const _actBtn = document.getElementById('stapStoryActionBtn');
+      if (_actBtn) _actBtn.onclick = () => {
+        closeViewer();
+        if (typeof openNotify === 'function') openNotify(item.title || item.label || 'Акция');
+      };
+
+      const activeBar = document.getElementById('stapBarFill_' + cur);
+      const vid = document.getElementById('stapStoryVid');
+
+      if (vid) {
+        // Видео: до 60 секунд, прогресс-бар синхронизирован с текущим временем ролика
+        const maxSec = 60;
+        vid.ontimeupdate = () => {
+          const dur = Math.min(vid.duration || maxSec, maxSec);
+          const pct = Math.min(100, (vid.currentTime / dur) * 100);
+          if (activeBar) activeBar.style.width = pct + '%';
+          if (vid.currentTime >= maxSec) {
+            vid.pause();
+            showSlide(cur + 1);
+          }
+        };
+        vid.onended = () => showSlide(cur + 1);
+      } else {
+        // Фото: ровно 5 секунд с плавной полоской прогресса
+        const photoMs = 5000;
+        const startTs = performance.now();
+        function tickPhoto(now) {
+          const pct = Math.min(100, ((now - startTs) / photoMs) * 100);
+          if (activeBar) activeBar.style.width = pct + '%';
+          if (pct < 100) {
+            storyRaf = requestAnimationFrame(tickPhoto);
+          } else {
+            showSlide(cur + 1);
+          }
+        }
+        storyRaf = requestAnimationFrame(tickPhoto);
+      }
+    }
+
+    overlay.onclick = (e) => { if (e.target === overlay) closeViewer(); };
+    showSlide(cur);
+  };
+})();
+</script>
+<script>
+window.openTiffanyStoriesAdmin = function() {
+  let modal = document.getElementById('stapTiffanyStoriesModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'stapTiffanyStoriesModal';
+    modal.style.cssText = 'position:fixed;inset:0;z-index:10090;background:rgba(15,23,42,0.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;';
+    modal.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
+    document.body.appendChild(modal);
+  }
+  window._stapStoriesDraft = (typeof getStapTgStories === 'function' ? getStapTgStories() : []).map(x => Object.assign({}, x));
+  modal.style.display = 'flex';
+  renderTiffanyStoriesAdminList();
+};
+
+window.renderTiffanyStoriesAdminList = function() {
+  const modal = document.getElementById('stapTiffanyStoriesModal');
+  if (!modal) return;
+  const list = window._stapStoriesDraft || [];
+
+  const rowsHtml = list.map((st, idx) =>
+    '<div style="background:#F8FAFC;border:1.5px solid #E2E8F0;border-radius:16px;padding:14px 16px;margin-bottom:12px;">' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">' +
+        '<span style="font-size:13px;font-weight:800;color:#0E7490;">История #' + (idx + 1) + (st.mediaType === 'video' ? ' • Видео (до 60 сек)' : ' • Фото (5 сек)') + '</span>' +
+        '<div style="display:flex;gap:6px;">' +
+          '<button type="button" onclick="moveStapStory(' + idx + ',-1)" style="width:28px;height:28px;border-radius:8px;border:1px solid #CBD5E1;background:#FFFFFF;font-weight:700;cursor:pointer;">↑</button>' +
+          '<button type="button" onclick="moveStapStory(' + idx + ',1)" style="width:28px;height:28px;border-radius:8px;border:1px solid #CBD5E1;background:#FFFFFF;font-weight:700;cursor:pointer;">↓</button>' +
+          '<button type="button" onclick="delStapStory(' + idx + ')" style="padding:0 10px;height:28px;border-radius:8px;border:1px solid #FECACA;background:#FEF2F2;color:#DC2626;font-size:12px;font-weight:600;cursor:pointer;">Удалить</button>' +
+        '</div>' +
+      '</div>' +
+
+      '<div style="display:grid;grid-template-columns:150px 1fr;gap:8px;margin-bottom:8px;">' +
+        '<input type="text" value="' + (st.label || '').replace(/"/g, '&quot;') + '" oninput="window._stapStoriesDraft[' + idx + '].label=this.value" placeholder="Подпись кружка" style="border:1px solid #CBD5E1;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:700;background:#FFFFFF;outline:none;">' +
+        '<input type="text" value="' + (st.title || '').replace(/"/g, '&quot;') + '" oninput="window._stapStoriesDraft[' + idx + '].title=this.value" placeholder="Заголовок внутри истории" style="border:1px solid #CBD5E1;border-radius:10px;padding:8px 12px;font-size:13.5px;font-weight:700;background:#FFFFFF;outline:none;">' +
+      '</div>' +
+
+      '<textarea rows="2" oninput="window._stapStoriesDraft[' + idx + '].text=this.value" placeholder="Текст предложения или акции..." style="width:100%;box-sizing:border-box;border:1px solid #CBD5E1;border-radius:10px;padding:8px 12px;font-size:13px;background:#FFFFFF;outline:none;margin-bottom:10px;resize:vertical;">' + (st.text || '') + '</textarea>' +
+
+      '<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">' +
+        (st.coverUrl ? '<img src="' + st.coverUrl + '" style="width:34px;height:34px;border-radius:50%;object-fit:cover;border:1.5px solid #67D2D6;">' : '<div style="width:34px;height:34px;border-radius:50%;background:#0F172A;color:#67D2D6;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;">КРУГ</div>') +
+        '<input type="text" value="' + (st.coverUrl || '') + '" oninput="window._stapStoriesDraft[' + idx + '].coverUrl=this.value" placeholder="Отдельная обложка кружка (фото) →" style="flex:1;border:1px solid #CBD5E1;border-radius:10px;padding:7px 10px;font-size:12.5px;background:#FFFFFF;outline:none;">' +
+        '<label style="background:#FFFFFF;border:1.5px solid #67D2D6;color:#111827;border-radius:10px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;">' +
+          'Обложка кружка<input type="file" accept="image/*" onchange="uploadStapStoryFile(this,' + idx + ',\'cover\')" style="display:none;">' +
+        '</label>' +
+      '</div>' +
+
+      '<div style="display:flex;align-items:center;gap:8px;">' +
+        '<input type="text" value="' + (st.mediaUrl || '') + '" oninput="window._stapStoriesDraft[' + idx + '].mediaUrl=this.value" placeholder="Фото (5 сек) или Видео (до 60 сек) самой истории →" style="flex:1;border:1px solid #CBD5E1;border-radius:10px;padding:7px 10px;font-size:12.5px;background:#FFFFFF;outline:none;">' +
+        '<label style="background:#67D2D6;border:none;color:#000000;border-radius:10px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap;">' +
+          'Фото / Видео истории<input type="file" accept="image/*,video/mp4,video/quicktime,video/x-m4v" onchange="uploadStapStoryFile(this,' + idx + ',\'media\')" style="display:none;">' +
+        '</label>' +
+      '</div>' +
+    '</div>'
+  ).join('');
+
+  window._stapStoryRawMap = {};
+  let _rawSeq = 0;
+  const _rawHtml = 
+    '<div style="background:#FFFFFF;border-radius:24px;width:100%;max-width:640px;max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,0.25);">' +
+      '<div style="padding:18px 24px;border-bottom:1px solid #E2E8F0;display:flex;align-items:center;justify-content:space-between;">' +
+        '<div>' +
+          '<div style="font-size:20px;font-weight:800;color:#111827;">Управление историями (Сторис)</div>' +
+          '<div style="font-size:12.5px;color:#64748B;margin-top:2px;">Отдельная обложка в кружочке + фото (5 сек) или видео (до 1 минуты)</div>' +
+        '</div>' +
+        '<button type="button" onclick="document.getElementById(\'stapTiffanyStoriesModal\').style.display=\'none\'" style="width:34px;height:34px;border-radius:50%;border:1px solid #E2E8F0;background:#F8FAFC;color:#111827;font-size:18px;cursor:pointer;">×</button>' +
+      '</div>' +
+      '<div style="padding:16px 24px;overflow-y:auto;flex:1;">' +
+        rowsHtml +
+        '<button type="button" onclick="addNewStapStory()" style="width:100%;background:#F4FDFE;border:1.5px dashed #67D2D6;color:#0E4D52;border-radius:14px;padding:11px;font-size:13.5px;font-weight:700;cursor:pointer;">+ Добавить кружочек истории</button>' +
+      '</div>' +
+      '<div style="padding:16px 24px;border-top:1px solid #E2E8F0;display:flex;justify-content:flex-end;gap:10px;background:#F8FAFC;">' +
+        '<button type="button" onclick="document.getElementById(\'stapTiffanyStoriesModal\').style.display=\'none\'" style="background:#FFFFFF;border:1px solid #CBD5E1;color:#111827;border-radius:999px;padding:11px 22px;font-size:14px;font-weight:600;cursor:pointer;">Отмена</button>' +
+        '<button type="button" onclick="saveTiffanyStoriesAdmin()" style="background:#67D2D6;color:#000000;border:none;border-radius:999px;padding:11px 26px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(103,210,214,0.35);">✓ Сохранить истории</button>' +
+      '</div>' +
+    '</div>';
+  modal.innerHTML = _rawHtml.replace(/value="(data:image\/[^"]{400,})"/g, function(_, b64) {
+    const key = 'raw_' + (++_rawSeq);
+    window._stapStoryRawMap[key] = b64;
+    return 'data-raw-key="' + key + '" readonly style="color:#0D9488;font-weight:600;" value="✓ Картинка загружена (' + Math.round(b64.length / 1024) + ' КБ)"';
+  });;
+};
+
+window.uploadStapStoryFile = async function(inp, idx, kind) {
+  const file = inp.files && inp.files.item(0);
+  if (!file) return;
+
+  if (kind === 'media') {
+    const isVid = file.type.startsWith('video/') || /\.(mp4|mov|m4v)$/i.test(file.name);
+    window._stapStoriesDraft[idx].mediaType = isVid ? 'video' : 'image';
+  }
+
+  const lblBtn = inp.parentElement;
+  if (lblBtn && lblBtn.firstChild) lblBtn.firstChild.textContent = 'Загружаем... ';
+
+  const fd = new FormData();
+  fd.append('media_file', file);
+
+  try {
+    const r = await fetch('sync.php', { method: 'POST', body: fd });
+    const j = await r.json();
+    if (j && j.ok && j.url) {
+      if (kind === 'cover') window._stapStoriesDraft[idx].coverUrl = j.url;
+      else window._stapStoriesDraft[idx].mediaUrl = j.url;
+      renderTiffanyStoriesAdminList();
+      return;
+    }
+  } catch (err) {}
+
+  if (file.size > 8 * 1024 * 1024) {
+    alert('Файл весит ' + (file.size / 1024 / 1024).toFixed(1) + ' МБ — сервер хостинга принимает файлы до 8 МБ. Перешлите видео через Telegram в качестве 1080p (оно сожмётся до 3-5 МБ) и загрузите снова.');
+    renderTiffanyStoriesAdminList();
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    if (kind === 'cover') window._stapStoriesDraft[idx].coverUrl = ev.target.result;
+    else window._stapStoriesDraft[idx].mediaUrl = ev.target.result;
+    renderTiffanyStoriesAdminList();
+  };
+  reader.readAsDataURL(file);
+};
+
+window.addNewStapStory = function() {
+  window._stapStoriesDraft.push({ id: 'st_' + Date.now(), label: '', title: '', text: '', mediaUrl: '', mediaType: 'image', coverUrl: '' });
+  renderTiffanyStoriesAdminList();
+};
+
+window.moveStapStory = function(idx, dir) {
+  const arr = window._stapStoriesDraft;
+  const t = idx + dir;
+  if (t < 0 || t >= arr.length) return;
+  const tmp = arr[idx];
+  arr[idx] = arr[t];
+  arr[t] = tmp;
+  renderTiffanyStoriesAdminList();
+};
+
+window.delStapStory = function(idx) {
+  window._stapStoriesDraft.splice(idx, 1);
+  renderTiffanyStoriesAdminList();
+};
+
+window.saveTiffanyStoriesAdmin = function() {
+  if (typeof saveStapTgStories === 'function') saveStapTgStories(window._stapStoriesDraft);
+  document.getElementById('stapTiffanyStoriesModal').style.display = 'none';
+};
+
+window.openDealAdmin = window.openTiffanyStoriesAdmin;
+</script>
+<script>
+window.optimizeStapImageFile = function(file) {
+  return new Promise((resolve) => {
+    if (!file || !file.type.startsWith('image/')) { resolve(file); return; }
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const maxSide = 1280;
+      let w = img.width, h = img.height;
+      if (w <= maxSide && h <= maxSide && file.size < 450 * 1024) { resolve(file); return; }
+      if (w > h && w > maxSide) { h = Math.round(h * maxSide / w); w = maxSide; }
+      else if (h >= w && h > maxSide) { w = Math.round(w * maxSide / h); h = maxSide; }
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+      canvas.toBlob((blob) => {
+        if (!blob) { resolve(file); return; }
+        resolve(new File([blob], file.name.replace(/\.[^.]+$/, '.jpg'), { type: 'image/jpeg' }));
+      }, 'image/jpeg', 0.88);
+    };
+    img.onerror = () => resolve(file);
+    img.src = url;
+  });
+};
+
+const _origUploadStoryFile = window.uploadStapStoryFile;
+window.uploadStapStoryFile = async function(inp, idx, kind) {
+  const rawFile = inp.files && inp.files.item(0);
+  if (!rawFile) return;
+  if (rawFile.type.startsWith('image/')) {
+    const optFile = await window.optimizeStapImageFile(rawFile);
+    const dt = new DataTransfer();
+    dt.items.add(optFile);
+    inp.files = dt.files;
+  }
+  if (typeof _origUploadStoryFile === 'function') {
+    return _origUploadStoryFile.call(this, inp, idx, kind);
+  }
+};
+</script>
+<script>
+window._serverStoriesCache = null;
+
+window.saveStapTgStories = async function(list) {
+  const lightList = (list || []).map(x => Object.assign({}, x, {
+    mediaUrl: (x.mediaUrl && x.mediaUrl.startsWith('data:') && x.mediaUrl.length > 8000000) ? '' : (x.mediaUrl || ''),
+    coverUrl: (x.coverUrl && x.coverUrl.startsWith('data:') && x.coverUrl.length > 8000000) ? '' : (x.coverUrl || '')
+  }));
+  window._serverStoriesCache = lightList;
+  try { localStorage.setItem('stap_tg_stories_v2', JSON.stringify(lightList)); } catch (e) {}
+  if (typeof renderStapTgStoriesBar === 'function') renderStapTgStoriesBar();
+  try {
+    await fetch('sync.php', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'save_stories', stories: lightList })
+    });
+  } catch (e) {}
+};
+
+window.getStapTgStories = function() {
+  if (Array.isArray(window._serverStoriesCache)) return window._serverStoriesCache;
+  try {
+    const s = JSON.parse(localStorage.getItem('stap_tg_stories_v2') || 'null');
+    if (Array.isArray(s) && s.length) return s;
+  } catch (e) {}
+  return [{ id: 'st1', label: 'Приведи друга', title: 'Приведи друга — получи 1 000 ₽', text: 'Порекомендуйте магазин stapmobile другу: после его покупки смартфона вы получите 1 000 ₽ на карту или аксессуар в подарок!', mediaUrl: '', mediaType: 'image', coverUrl: '' }, { id: 'st2', label: 'Trade-In', title: 'Выгодный Trade-In за 15 минут', text: 'Оценим ваш старый iPhone на месте и сразу вычтем до 85 000 ₽ из стоимости нового устройства.', mediaUrl: '', mediaType: 'image', coverUrl: '' }];
+};
+
+// Подгружаем актуальные истории с сервера при открытии сайта
+fetch('sync.php', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ action: 'get_stories' })
+}).then(r => r.json()).then(arr => {
+  if (Array.isArray(arr) && arr.length) {
+    window._serverStoriesCache = arr;
+    try { localStorage.setItem('stap_tg_stories_v2', JSON.stringify(arr)); } catch (e) {}
+    if (typeof renderStapTgStoriesBar === 'function') renderStapTgStoriesBar();
+  }
+}).catch(() => {});
+
+// Снимаем нагрузку с Safari: очищаем старый тяжёлый ключ v1
+try { localStorage.removeItem('stap_tg_stories_v1'); } catch (e) {}
+</script>
+<script>
+(function unifyAllLeadsAndTelegram() {
+  window.recordStapLead = function(type, productDesc, clientName, clientPhone, sourceLabel) {
+    if (window._globalLeadLock && Date.now() < window._globalLeadLock) return;
+    window._globalLeadLock = Date.now() + 4000;
+    const _cleanPh = String(clientPhone || '').replace(/\D/g, '');
+    if (_cleanPh && window._lastRecPh === _cleanPh && (Date.now() - (window._lastRecTs || 0)) < 3000) return;
+    window._lastRecPh = _cleanPh;
+    window._lastRecTs = Date.now();
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const timeStr = pad(now.getDate()) + '.' + pad(now.getMonth() + 1) + ', ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+
+    let arr = [];
+    try { arr = JSON.parse(localStorage.getItem('stap_leads_v2') || '[]'); } catch (e) {}
+    if (!Array.isArray(arr)) arr = [];
+
+    const item = {
+      id: 'lead_' + Date.now(),
+      type: type || 'Заявка',
+      product: productDesc || '',
+      name: clientName || 'Клиент',
+      phone: clientPhone || '',
+      source: sourceLabel || 'Сайт',
+      time: timeStr,
+      status: 'new'
+    };
+
+    arr.unshift(item);
+    if (typeof leads !== 'undefined' && Array.isArray(leads)) {
+      leads.unshift(item);
+    }
+    try { localStorage.setItem('stap_leads_v2', JSON.stringify(arr)); } catch (e) {}
+    if (typeof updateAdminUI === 'function') updateAdminUI();
+
+    // Отправка в Telegram-бота через штатную функцию или напрямую по сохранённым настройкам бота
+    try {
+      localStorage.setItem('stap_leads_backup', JSON.stringify(arr));
+      localStorage.setItem('stap_leads_v2', JSON.stringify(arr));
+    } catch (e) {}
+    if (typeof window.pushAdminLead === 'function') {
+      window.pushAdminLead(type, productDesc, clientName, clientPhone, sourceLabel);
+      return;
+    } else {
+      try {
+        const tg = JSON.parse(localStorage.getItem('stap_tg_cfg') || localStorage.getItem('stap_bot_cfg') || '{}');
+        const token = tg.token || tg.botToken || '';
+        const chatId = tg.chatId || tg.chat_id || '';
+        if (token && chatId) {
+          const msg = '🆕 ' + item.type + '\n📦 ' + item.product + '\n👤 ' + item.name + '\n📞 ' + item.phone + '\n📍 Источник: ' + item.source;
+          const _tgPh = String((item && item.phone) || '').replace(/\D/g, '');
+  if (_tgPh && window._lastTgPh === _tgPh && (Date.now() - (window._lastTgTs || 0)) < 3000) return;
+  window._lastTgPh = _tgPh;
+  window._lastTgTs = Date.now();
+  fetch('https://telegram.org' + token + '/sendMessage', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chat_id: chatId, text: msg })
+          }).catch(() => {});
+        }
+      } catch (e) {}
+    }
+  };
+
+  // Перехватываем отправку из новой страницы Корзины (#stapCartPageView)
+  document.addEventListener('click', function(e) {
+    const view = document.getElementById('stapCartPageView');
+    if (!view || !view.contains(e.target)) return;
+    const btn = e.target.closest('button');
+    if (!btn || (!btn.textContent.includes('Оформить заказ') && !btn.textContent.includes('Отправить'))) return;
+
+    const textInputs = Array.from(view.querySelectorAll('input')).filter(i =>
+      i.type !== 'hidden' && i.type !== 'checkbox' && i.type !== 'radio'
+    );
+    let clientName = '';
+    let clientPhone = '';
+    let extra = [];
+
+    textInputs.forEach(inp => {
+      const val = (inp.value || '').trim();
+      if (!val) return;
+      const ph = (inp.placeholder || inp.name || inp.id || '').toLowerCase();
+      if (ph.includes('имя') || ph.includes('name') || ph.includes('обращ')) clientName = val;
+      else if (ph.includes('тел') || ph.includes('phone') || inp.type === 'tel' || /^[+\d\s()-]{7,}$/.test(val)) clientPhone = val;
+      else extra.push(val);
+    });
+    if (!clientName && textInputs.at(0)) clientName = (textInputs.at(0).value || '').trim();
+    if (!clientPhone && textInputs.at(1)) clientPhone = (textInputs.at(1).value || '').trim();
+
+    if (!clientName || !clientPhone) return;
+
+    let cartList = [];
+    try {
+      const raw = (typeof cart !== 'undefined' && Array.isArray(cart) && cart.length)
+        ? cart
+        : JSON.parse(localStorage.getItem('stap_cart_v1') || localStorage.getItem('stap_cart') || '[]');
+      cartList = (raw && raw.length) ? raw : (window._lastCartSnapshot || []);
+    } catch (err) {
+      cartList = window._lastCartSnapshot || [];
+    }
+    if (!cartList.length) return;
+
+    const itemsText = cartList.map((it, i) =>
+      (i + 1) + '. ' + it.name + ' × ' + (it.qty || 1) + ' шт. — ' + String((Number(it.price) || 0) * (Number(it.qty) || 1)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽'
+    ).join('; ');
+    const totalSum = cartList.reduce((s, it) => s + (Number(it.price) || 0) * (Number(it.qty) || 1), 0);
+    const fullDesc = itemsText + ' | Итого: ' + String(totalSum).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽' + (extra.length ? (' (' + extra.join(', ') + ')') : '');
+
+    window.recordStapLead('🛒 Заказ из корзины', fullDesc, clientName, clientPhone, 'Корзина сайта');
+  }, true);
+})();
+</script>
+<script>
+window.closeModal = function(id) {
+  if (id) {
+    const el = document.getElementById(id);
+    if (el) {
+      el.classList.remove('open', 'show', 'active');
+      el.style.setProperty('display', 'none', 'important');
+    }
+  } else {
+    document.querySelectorAll('.modal').forEach(el => {
+      el.classList.remove('open', 'show', 'active');
+      el.style.setProperty('display', 'none', 'important');
+    });
+  }
+};
+
+window.openModal = function(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.style.removeProperty('display');
+  el.classList.add('open');
+  if (id === 'leadsM' && typeof window.openLeads === 'function') window.openLeads();
+};
+
+window._leadsFilter = window._leadsFilter || 'all';
+
+window._setLeadsFilter = function(f) {
+  window._leadsFilter = f;
+  window._customOpenLeads();
+};
+
+window._copyLeadPhone = function(ph, btn) {
+  if (navigator.clipboard) navigator.clipboard.writeText(ph).catch(() => {});
+  if (btn) {
+    const orig = btn.innerText;
+    btn.innerText = '✓';
+    btn.style.background = '#CCFBF1';
+    btn.style.color = '#0F766E';
+    setTimeout(() => { btn.innerText = orig; btn.style.background = '#F1F5F9'; btn.style.color = '#334155'; }, 1200);
+  }
+};
+
+window._customOpenLeads = window.openLeads = function() {
+  const m = document.getElementById('leadsM');
+  if (m) {
+    m.style.removeProperty('display');
+    m.classList.add('open');
+    const clearBtn = Array.from(m.querySelectorAll('button')).find(b => b.textContent.trim() === 'Очистить');
+    if (clearBtn) {
+      clearBtn.style.background = '#FEE2E2';
+      clearBtn.style.color = '#DC2626';
+      clearBtn.style.border = '1px solid #FECACA';
+      clearBtn.style.borderRadius = '10px';
+      clearBtn.style.fontWeight = '700';
+      clearBtn.style.padding = '6px 12px';
+    }
+  }
+  const box = document.getElementById('leadsList');
+  if (!box) return;
+
+  let arr = [];
+  try {
+    const s2 = JSON.parse(localStorage.getItem('stap_leads_backup') || '[]');
+    const s1 = JSON.parse(localStorage.getItem('stap_leads_v2') || '[]');
+    arr = (Array.isArray(s2) && s2.length) ? s2 : (Array.isArray(s1) ? s1 : []);
+  } catch (e) {}
+
+  const uniq = [];
+  const seen = new Set();
+  arr.forEach((x, rawIdx) => {
+    const k = String(x.phone || '').replace(/\D/g, '') + '|' + String(x.time || '').trim();
+    if (!seen.has(k)) { seen.add(k); uniq.push({ item: x, rawIdx: rawIdx }); }
+  });
+
+  const curF = window._leadsFilter || 'all';
+  const tabs = [
+    { id: 'all', lbl: 'Все (' + uniq.length + ')' },
+    { id: 'new', lbl: 'Новые' },
+    { id: 'work', lbl: 'В работе' },
+    { id: 'done', lbl: 'Выполнено' }
+  ];
+
+  const tabsHtml = '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #F1F5F9;">' +
+    tabs.map(t => {
+      const act = curF === t.id;
+      return '<button type="button" onclick="window._setLeadsFilter(\'' + t.id + '\')" style="border:1px solid ' + (act ? '#67D2D6' : '#E2E8F0') + ';background:' + (act ? '#67D2D6' : '#F8FAFC') + ';color:#111827;border-radius:10px;padding:5px 11px;font-size:12px;font-weight:' + (act ? '700' : '600') + ';cursor:pointer;transition:all .15s;">' + t.lbl + '</button>';
+    }).join('') +
+  '</div>';
+
+  const filtered = uniq.filter(u => curF === 'all' || (u.item.status || 'new') === curF);
+
+  if (!filtered.length) {
+    box.innerHTML = tabsHtml +
+      '<div style="text-align:center;padding:30px 12px;background:#F8FAFC;border-radius:16px;border:1px dashed #CBD5E1;">' +
+        '<div style="font-size:24px;margin-bottom:6px;">📭</div>' +
+        '<div style="font-size:14px;font-weight:700;color:#111827;">Заявок в этом разделе пока нет</div>' +
+        '<div style="font-size:12.5px;color:#64748B;margin-top:2px;">Новые заказы из корзины и формы «Купить» появятся здесь автоматически</div>' +
+      '</div>';
+    return;
+  }
+
+  const cardsHtml = filtered.map(u => {
+    const x = u.item;
+    const i = u.rawIdx;
+    const st = x.status || 'new';
+    const stLabel = st === 'done' ? '✓ Выполнено' : (st === 'work' ? '⏳ В работе' : '● Новая');
+    const stBg = st === 'done' ? '#DCFCE7' : (st === 'work' ? '#FEF3C7' : '#E0F7F8');
+    const stColor = st === 'done' ? '#15803D' : (st === 'work' ? '#B45309' : '#0F766E');
+    const stBorder = st === 'done' ? '#BBF7D0' : (st === 'work' ? '#FDE68A' : '#99F6E4');
+    const safePhone = String(x.phone || '');
+
+    return '<div style="border:1px solid #E2E8F0;border-left:4px solid ' + (st === 'done' ? '#22C55E' : '#67D2D6') + ';border-radius:14px;padding:13px 15px;margin-bottom:10px;background:#FFFFFF;box-shadow:0 4px 14px rgba(15,23,42,0.04);">' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">' +
+        '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' +
+          '<span style="font-size:11.5px;font-weight:700;color:#0F766E;background:#F0FDFA;border:1px solid #CCFBF1;padding:3px 8px;border-radius:7px;">' + String(x.type || 'Заявка') + '</span>' +
+          (x.time ? '<span style="font-size:11.5px;color:#64748B;font-weight:500;">' + x.time + '</span>' : '') +
+        '</div>' +
+        '<div style="display:flex;align-items:center;gap:6px;">' +
+          '<button type="button" data-lstat="' + i + '" title="Нажмите, чтобы сменить статус" style="border:1px solid ' + stBorder + ';border-radius:8px;padding:4px 9px;font-size:11.5px;font-weight:700;cursor:pointer;background:' + stBg + ';color:' + stColor + ';">' + stLabel + '</button>' +
+          '<button type="button" data-ldel="' + i + '" title="Удалить заявку" style="border:1px solid #E2E8F0;border-radius:8px;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;background:#F8FAFC;color:#64748B;">✕</button>' +
+        '</div>' +
+      '</div>' +
+      '<div style="font-size:14px;font-weight:700;color:#111827;line-height:1.4;margin-bottom:9px;">' + String(x.product || '') + '</div>' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:8px;border-top:1px solid #F1F5F9;font-size:12.5px;">' +
+        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+          '<span style="color:#1E293B;font-weight:600;">👤 ' + String(x.name || 'Клиент') + '</span>' +
+          '<a href="tel:' + safePhone + '" style="color:#0F766E !important;-webkit-text-fill-color:#0F766E !important;background:#E0F7F8 !important;padding:4px 9px !important;border-radius:8px;text-decoration:none !important;font-weight:700 !important;">📞 ' + safePhone + '</a>' +
+          '<button type="button" onclick="window._copyLeadPhone(\'' + safePhone.replace(/'/g, '') + '\', this)" title="Скопировать номер" style="border:1px solid #E2E8F0;background:#F8FAFC;color:#334155;border-radius:7px;padding:3px 7px;font-size:11px;font-weight:700;cursor:pointer;">📋</button>' +
+        '</div>' +
+        (x.place ? '<span style="font-size:11.5px;color:#64748B;background:#F8FAFC;padding:2px 7px;border-radius:6px;">📍 ' + String(x.place) + '</span>' : '') +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  box.innerHTML = tabsHtml + cardsHtml;
+};
+
+window.clearLeads = function() {
+  localStorage.setItem('stap_leads_v2', '[]');
+  localStorage.setItem('stap_leads_backup', '[]');
+  if (typeof leads !== 'undefined' && Array.isArray(leads)) leads.length = 0;
+  window.openLeads();
+};
+</script>
+<script>
+window.uploadStapStoryFile = async function(inp, idx, kind) {
+  const rawFile = inp.files && inp.files.item(0);
+  if (!rawFile) return;
+
+  const labelBtn = inp.closest('label');
+  const origLabelHtml = labelBtn ? labelBtn.innerHTML : '';
+  if (labelBtn) {
+    labelBtn.style.opacity = '0.7';
+    labelBtn.firstChild.textContent = '⏳ Загрузка...';
+  }
+
+  let fileToSend = rawFile;
+  if (rawFile.type.startsWith('image/') && typeof window.optimizeStapImageFile === 'function') {
+    try { fileToSend = await window.optimizeStapImageFile(rawFile); } catch (e) {}
+  }
+
+  try {
+    const fd = new FormData();
+    fd.append('story_file', fileToSend, fileToSend.name || ('story.' + (rawFile.type.startsWith('video/') ? 'mp4' : 'jpg')));
+    const res = await fetch('sync.php', { method: 'POST', body: fd });
+    const data = await res.json();
+    if (data && data.ok && data.url) {
+      if (Array.isArray(window._stapStoriesDraft) && window._stapStoriesDraft.at(idx)) {
+        if (kind === 'cover') window._stapStoriesDraft.at(idx).coverUrl = data.url;
+        else window._stapStoriesDraft.at(idx).mediaUrl = data.url;
+      }
+      const row = inp.closest('div');
+      const textInp = row ? row.querySelector('input[type="text"]') : null;
+      if (textInp) {
+        textInp.value = data.url;
+        textInp.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      if (labelBtn) {
+        labelBtn.style.opacity = '1';
+        labelBtn.firstChild.textContent = '✓ Загружено';
+        setTimeout(() => { if (labelBtn) labelBtn.innerHTML = origLabelHtml; }, 1600);
+      }
+      return;
+    }
+  } catch (e) {}
+
+  // Резерв: если сервер недоступен — читаем в DataURL
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const val = ev.target.result;
+    if (Array.isArray(window._stapStoriesDraft) && window._stapStoriesDraft.at(idx)) {
+      if (kind === 'cover') window._stapStoriesDraft.at(idx).coverUrl = val;
+      else window._stapStoriesDraft.at(idx).mediaUrl = val;
+    }
+    const row = inp.closest('div');
+    const textInp = row ? row.querySelector('input[type="text"]') : null;
+    if (textInp) {
+      textInp.value = val;
+      textInp.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    if (labelBtn) labelBtn.innerHTML = origLabelHtml;
+  };
+  reader.readAsDataURL(fileToSend);
+};
+</script>
+<script id="stapCleanAdminGlueJS">
+(function() {
+  function extractProdIdFromButton(btn) {
+    const oc = btn.getAttribute('onclick') || '';
+    const m = oc.match(/(?:openModal|editProd|openProductModal)\(([^)]*)\)/);
+    if (m && m[1].trim()) return m[1].trim().replace(/^['"]|['"]$/g, '');
+    if (btn.dataset && btn.dataset.id) return btn.dataset.id;
+    const card = btn.closest('#grid > div, #grid > article, .card');
+    if (card) {
+      if (card.dataset && card.dataset.id) return card.dataset.id;
+      const anyId = card.querySelector('[data-id]');
+      if (anyId) return anyId.dataset.id;
+      if (typeof products !== 'undefined' && Array.isArray(products)) {
+        const cardText = (card.innerText || card.textContent || '');
+        const found = products.find(p => p && p.name && cardText.includes(p.name));
+        if (found) return String(found.id);
+      }
+    }
+    return null;
+  }
+
+  function bindProductModal() {
+    if (typeof window.openTiffanyProductModal !== 'function') return;
+    if (false) {
+      const wrapped = function(id) {
+        return window.openTiffanyProductModal(id !== undefined ? id : null);
+      };
+      wrapped._isTiffanyWrapped = true;
+      window.openModal = wrapped;
+    }
+    const addBtn = document.getElementById('addProdBtn');
+    if (addBtn && !addBtn.dataset.tiffanyBound) {
+      addBtn.dataset.tiffanyBound = '1';
+      addBtn.onclick = function(e) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        window.openTiffanyProductModal(null);
+      };
+    }
+  }
+
+  document.addEventListener('click', function(e) {
+    const btn = e.target && e.target.closest('button');
+    if (!btn || typeof window.openTiffanyProductModal !== 'function') return;
+    // Перехватываем ТОЛЬКО кнопки редактирования внутри карточек каталога #grid (не трогая "Категории" и другие кнопки админ-бара)
+    if (!btn.closest('#grid')) return;
+    const oc = btn.getAttribute('onclick') || '';
+    const txt = (btn.textContent || '').trim();
+    if (oc.includes('openModal(') || oc.includes('editProd(') || txt === '✎') {
+      const pid = extractProdIdFromButton(btn);
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      window.openTiffanyProductModal(pid);
+    }
+  }, true);
+
+  bindProductModal();
+  document.addEventListener('DOMContentLoaded', bindProductModal);
+  window.addEventListener('load', bindProductModal);
+})();
+</script>
+
+
+
+
+
+
+<script id="stapBindTiffanyCatsBtnJS">
+(function() {
+  function hookCats() {
+    if (typeof window.openTiffanyCatsManager !== 'function') return;
+    window.openCatsModal = function() { window.openTiffanyCatsManager(); };
+    window.openCategoriesModal = function() { window.openTiffanyCatsManager(); };
+
+    document.querySelectorAll('button, a, div').forEach(el => {
+      if (el.closest('#grid') || el.closest('.modal') || el.closest('#stapTiffanyCatsModal')) return;
+      const t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      const oc = el.getAttribute('onclick') || '';
+      if ((t === 'Категории' || t.endsWith('Категории')) && (el.tagName === 'BUTTON' || oc)) {
+        el.setAttribute('onclick', 'window.openTiffanyCatsManager();return false;');
+        el.onclick = function(e) {
+          if (e) { e.preventDefault(); e.stopImmediatePropagation(); }
+          window.openTiffanyCatsManager();
+        };
+      }
+    });
+  }
+  hookCats();
+  document.addEventListener('DOMContentLoaded', hookCats);
+  window.addEventListener('load', hookCats);
+  setTimeout(hookCats, 300);
+})();
+</script>
+<script id="stapDirectCatsSwapJS">
+(function() {
+  const obs = new MutationObserver(() => {
+    const oldTitle = Array.from(document.querySelectorAll('h2, h3, div')).find(
+      el => el.children.length === 0 && (el.textContent || '').trim() === 'Категории каталога'
+    );
+    if (oldTitle && oldTitle.offsetParent !== null && typeof window.openTiffanyCatsManager === 'function') {
+      const modal = oldTitle.closest('.modal, [style*="position: fixed"], [style*="position:fixed"]');
+      if (modal) modal.style.display = 'none';
+      window.openTiffanyCatsManager();
+    }
+  });
+  obs.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ['style', 'class'] });
+})();
+</script>
+
+<script>
+(function initTiffanyCategoriesModal() {
+  const defaultNewCats = [
+    'iPhone', 'iPhone б/у', 'iPad', 'Mac', 'Watch', 'AirPods',
+    'Samsung', 'Sony', 'Xiaomi', 'Google', 'Huawei', 'Honor',
+    'Яндекс', 'DJI', 'Ray-Ban', 'Dyson', 'Аксессуары'
+  ];
+
+  window.getActualStapCats = function() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('stap_cats_v3') || 'null');
+      if (Array.isArray(saved) && saved.length > 0) return saved;
+    } catch (e) {}
+    return defaultNewCats.slice();
+  };
+
+  window.saveActualStapCats = function(list) {
+    localStorage.setItem('stap_cats_v3', JSON.stringify(list));
+    if (typeof cats !== 'undefined') cats = list.slice();
+    syncHeaderCategoryBar(list);
+  };
+
+  function syncHeaderCategoryBar() { return; /* locked header bar */
+    const bar = document.querySelector('#lidarCatRow, .cat-row, nav');
+    const items = Array.from(document.querySelectorAll('header a, header button, header span, .cat-pill')).filter(el =>
+      defaultNewCats.includes(el.textContent.trim()) || el.textContent.trim() === 'Все'
+    );
+    if (!items.length) return;
+    const container = items.at(0).parentElement;
+    if (!container) return;
+
+    const curActive = (typeof curCat !== 'undefined' ? curCat : 'all');
+    container.classList.add('stap-cats-nowrap'); container.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:nowrap;overflow-x:auto;width:100%;max-width:1320px;margin:12px auto 0;padding:0 24px;box-sizing:border-box;scrollbar-width:none;-ms-overflow-style:none;';
+    const makeBtn = (label, val) => {
+      const active = (curActive === val || curActive === label);
+      return '<button type="button" onclick="setStapCatFilter(\'' + (active ? 'all' : val) + '\')" style="background:transparent;border:none;border-bottom:' + (active ? '2.5px solid #67D2D6' : '2.5px solid transparent') + ';color:#111827;font-size:13px;font-weight:' + (active ? '700' : '500') + ';padding:4px 4px 6px;border-radius:0;cursor:pointer;white-space:nowrap;">' + label + '</button>';
+    };
+
+    container.innerHTML = list.map(c => makeBtn(c, c)).join('');
+  }
+
+  window.setStapCatFilter = function(val) {
+    if (typeof setCat === 'function') setCat(val);
+    else {
+      window.curCat = val;
+      if (typeof renderCatalog === 'function') renderCatalog();
+    }
+    syncHeaderCategoryBar(getActualStapCats());
+  };
+
+  window.openTiffanyCatsManager = function() {
+    let modal = document.getElementById('stapTiffanyCatsModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'stapTiffanyCatsModal';
+      modal.style.cssText = 'position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,0.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;';
+      modal.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
+      document.body.appendChild(modal);
+    }
+    modal.style.display = 'flex';
+    renderTiffanyCatsList();
+  };
+
+  window.renderTiffanyCatsList = function() {
+    const modal = document.getElementById('stapTiffanyCatsModal');
+    if (!modal) return;
+    const list = getActualStapCats();
+
+    const rowsHtml = list.map((cat, idx) =>
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;padding:10px 14px;margin-bottom:8px;">' +
+        '<div style="display:flex;align-items:center;gap:10px;">' +
+          '<span style="width:24px;height:24px;border-radius:8px;background:#E0F7F8;color:#0E7490;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;">' + (idx + 1) + '</span>' +
+          '<span style="font-size:15px;font-weight:700;color:#111827;">' + cat + '</span>' +
+        '</div>' +
+        '<div style="display:flex;align-items:center;gap:6px;">' +
+          '<button type="button" onclick="moveStapCat(' + idx + ',-1)" title="Выше" style="width:32px;height:32px;border-radius:10px;border:1px solid #CBD5E1;background:#FFFFFF;color:#111827;font-weight:700;cursor:pointer;">↑</button>' +
+          '<button type="button" onclick="moveStapCat(' + idx + ',1)" title="Ниже" style="width:32px;height:32px;border-radius:10px;border:1px solid #CBD5E1;background:#FFFFFF;color:#111827;font-weight:700;cursor:pointer;">↓</button>' +
+          '<button type="button" onclick="delStapCat(' + idx + ')" style="height:32px;padding:0 12px;border-radius:10px;border:1px solid #FECACA;background:#FEF2F2;color:#DC2626;font-size:12.5px;font-weight:600;cursor:pointer;">Удалить</button>' +
+        '</div>' +
+      '</div>'
+    ).join('');
+
+    modal.innerHTML =
+      '<div style="background:#FFFFFF;border-radius:24px;width:100%;max-width:520px;max-height:85vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,0.22);">' +
+        '<div style="padding:20px 24px;border-bottom:1px solid #E2E8F0;display:flex;align-items:center;justify-content:space-between;">' +
+          '<div>' +
+            '<div style="font-size:20px;font-weight:800;color:#111827;">Управление категориями</div>' +
+            '<div style="font-size:12.5px;color:#64748B;margin-top:2px;">Порядок разделов в верхней панели сайта</div>' +
+          '</div>' +
+          '<button type="button" onclick="document.getElementById(\'stapTiffanyCatsModal\').style.display=\'none\'" style="width:34px;height:34px;border-radius:50%;border:1px solid #E2E8F0;background:#F8FAFC;color:#111827;font-size:18px;cursor:pointer;">×</button>' +
+        '</div>' +
+        '<div style="padding:16px 24px;background:#F4FDFE;border-bottom:1px solid #E0F7F8;display:flex;gap:10px;">' +
+          '<input id="newStapCatInput" type="text" placeholder="Новая категория (например, PlayStation)" style="flex:1;border:1.5px solid #CBD5E1;border-radius:12px;padding:10px 14px;font-size:14px;outline:none;background:#FFFFFF;">' +
+          '<button type="button" onclick="addNewStapCat()" style="background:#67D2D6;color:#000000;border:none;border-radius:12px;padding:10px 18px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;">+ Добавить</button>' +
+        '</div>' +
+        '<div style="padding:16px 24px;overflow-y:auto;flex:1;">' + rowsHtml + '</div>' +
+        '<div style="padding:14px 24px;border-top:1px solid #E2E8F0;display:flex;justify-content:space-between;align-items:center;background:#F8FAFC;">' +
+          '<button type="button" onclick="resetStapCatsDefault()" style="background:transparent;border:none;color:#64748B;font-size:12.5px;text-decoration:underline;cursor:pointer;">Сбросить по умолчанию</button>' +
+          '<button type="button" onclick="document.getElementById(\'stapTiffanyCatsModal\').style.display=\'none\'" style="background:#67D2D6;color:#000000;border:none;border-radius:999px;padding:10px 24px;font-size:14px;font-weight:700;cursor:pointer;">Готово</button>' +
+        '</div>' +
+      '</div>';
+  };
+
+  window.addNewStapCat = function() {
+    const inp = document.getElementById('newStapCatInput');
+    const val = (inp ? inp.value : '').trim();
+    if (!val) return;
+    const list = getActualStapCats();
+    if (!list.includes(val)) list.push(val);
+    saveActualStapCats(list);
+    renderTiffanyCatsList();
+  };
+
+  window.moveStapCat = function(idx, dir) {
+    const list = getActualStapCats();
+    const target = idx + dir;
+    if (target < 0 || target >= list.length) return;
+    const tmp = list[idx];
+    list[idx] = list[target];
+    list[target] = tmp;
+    saveActualStapCats(list);
+    renderTiffanyCatsList();
+  };
+
+  window.delStapCat = function(idx) {
+    const list = getActualStapCats();
+    list.splice(idx, 1);
+    saveActualStapCats(list);
+    renderTiffanyCatsList();
+  };
+
+  window.resetStapCatsDefault = function() {
+    saveActualStapCats(defaultNewCats.slice());
+    renderTiffanyCatsList();
+  };
+
+  // Перехватываем клик по кнопке «Категории» в верхней админ-панели
+  document.addEventListener('click', function(e) {
+    const btn = e.target.closest('button');
+    if (btn && btn.textContent.includes('Категории')) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openTiffanyCatsManager();
+    }
+  }, true);
+
+  window.addEventListener('load', () => {
+    const saved = localStorage.getItem('stap_cats_v3');
+    if (saved) syncHeaderCategoryBar(getActualStapCats());
+  });
+})();
+</script>
+<style id="stapStrictHeaderCatsLockCSS">
+  /* Жёсткая фиксация положения и геометрии плашки категорий в шапке */
+  header div:has(> a.lnav-item) {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    align-items: center !important;
+    width: 100% !important;
+    max-width: 1280px !important;
+    margin-left: 0 !important;
+    margin-right: auto !important;
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+    gap: 20px !important;
+    overflow-x: auto !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    box-sizing: border-box !important;
+  }
+  header div:has(> a.lnav-item)::-webkit-scrollbar {
+    display: none !important;
+  }
+  header a.lnav-item {
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+</style>
+<script id="stapSafeHeaderCatsUpdaterJS">
+(function() {
+  // Безопасное обновление только названий и порядка внутри зафиксированной плашки категорий
+  window.applySafeHeaderCatsOrder = function() {
+    const navItems = Array.from(document.querySelectorAll('header a.lnav-item'));
+    if (!navItems.length) return;
+    const bar = navItems[0].parentElement;
+    if (!bar) return;
+
+    let list = [];
+    try {
+      const raw = localStorage.getItem('stap_custom_cats') || localStorage.getItem('customCats');
+      if (raw) list = JSON.parse(raw);
+    } catch (e) {}
+    if (!Array.isArray(list) || !list.length) return;
+
+    // Убираем дубликаты и "Все" из пользовательского списка, чтобы "Все" всегда оставалось первым слева
+    const cleanCats = ['Все'];
+    list.forEach(c => {
+      const name = String(c || '').trim();
+      if (name && name !== 'Все' && !cleanCats.includes(name)) cleanCats.push(name);
+    });
+
+    const template = navItems[0].cloneNode(true);
+    const activeText = (navItems.find(el => el.classList.contains('active'))?.textContent || 'Все').trim();
+
+    bar.innerHTML = '';
+    cleanCats.forEach(catName => {
+      const a = template.cloneNode(true);
+      a.textContent = catName;
+      a.classList.toggle('active', catName === activeText);
+      a.setAttribute('onclick', `selectLidarNav(this, '${catName.replace(/'/g, "\\'")}');return false;`);
+      bar.appendChild(a);
+    });
+  };
+
+  // Подвязываем безопасное обновление к кнопкам внутри #stapTiffanyCatsModal ("+ Добавить", "↑", "↓", "Удалить", "Готово", "Сбросить")
+  document.addEventListener('click', function(e) {
+    if (e.target && e.target.closest('#stapTiffanyCatsModal button')) {
+      setTimeout(window.applySafeHeaderCatsOrder, 40);
+    }
+  });
+})();
+</script>
+
+
+
+<style id="stapNiceProdCategoryPillsCSS">
+  /* Аккуратные пилюли категорий в окне товара с отступом между чекбоксом и текстом */
+  #stapTiffanyProdModal label:has(input[type="checkbox"]) {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 8px 14px !important;
+    border-radius: 12px !important;
+    border: 1.5px solid #E2E8F0 !important;
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    user-select: none !important;
+    transition: all 0.15s ease !important;
+    margin: 0 !important;
+  }
+  #stapTiffanyProdModal label:has(input[type="checkbox"]):hover {
+    border-color: #CBD5E1 !important;
+    background: #F8FAFC !important;
+  }
+  #stapTiffanyProdModal label:has(input[type="checkbox"]:checked) {
+    border-color: #67D2D6 !important;
+    background: #E6F6F6 !important;
+  }
+  #stapTiffanyProdModal label:has(input[type="checkbox"]) input[type="checkbox"] {
+    width: 16px !important;
+    height: 16px !important;
+    margin: 0 !important;
+    accent-color: #67D2D6 !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+  }
+</style>
+
+<script id="stapAutoSelectProdCatsJS">
+(function() {
+  function detectCategoryByTitle(title) {
+    const n = String(title || '').toLowerCase();
+    if (!n) return '';
+    if (n.includes('iphone')) return n.includes('б/у') ? 'iPhone б/у' : 'iPhone';
+    if (n.includes('mac')) return 'Mac';
+    if (n.includes('ipad')) return 'iPad';
+    if (n.includes('watch')) return 'Watch';
+    if (n.includes('airpods')) return 'AirPods';
+    if (n.includes('samsung')) return 'Samsung';
+    if (n.includes('sony') || n.includes('playstation')) return 'Sony';
+    if (n.includes('xiaomi')) return 'Xiaomi';
+    if (n.includes('google') || n.includes('pixel')) return 'Google';
+    if (n.includes('huawei')) return 'Huawei';
+    if (n.includes('honor')) return 'Honor';
+    if (n.includes('яндекс') || n.includes('станц')) return 'Яндекс';
+    if (n.includes('dji')) return 'DJI';
+    if (n.includes('ray-ban')) return 'Ray-Ban';
+    if (n.includes('dyson')) return 'Dyson';
+    return 'Аксессуары';
+  }
+
+  function findOpenProductDialog() {
+    const heading = Array.from(document.querySelectorAll('h2, h3, div')).find(
+      el => el.children.length === 0 &&
+            ((el.textContent || '').trim() === 'Редактировать товар' || (el.textContent || '').trim() === 'Новый товар в каталог') &&
+            el.offsetParent !== null
+    );
+    if (!heading) return null;
+    return heading.closest('[style*="position: fixed"], [style*="position:fixed"], .modal') || heading.parentElement.parentElement;
+  }
+
+  function applyCategoriesToModal(cardTitleHint) {
+    const modal = findOpenProductDialog();
+    if (!modal) return;
+
+    const labels = Array.from(modal.querySelectorAll('label')).filter(l => l.querySelector('input[type="checkbox"]'));
+    if (!labels.length) return;
+
+    // 1. Добавляем пилюлю "Аксессуары", если её ещё нет
+    const hasAcc = labels.some(l => (l.textContent || '').trim() === 'Аксессуары');
+    if (!hasAcc) {
+      const lastLbl = labels[labels.length - 1];
+      const accLbl = lastLbl.cloneNode(true);
+      const cb = accLbl.querySelector('input[type="checkbox"]');
+      if (cb) { cb.checked = false; cb.value = 'Аксессуары'; }
+      Array.from(accLbl.childNodes).forEach(n => {
+        if (n.nodeType === 3) n.remove();
+      });
+      accLbl.appendChild(document.createTextNode('Аксессуары'));
+      lastLbl.parentElement.appendChild(accLbl);
+    }
+
+    // 2. Если ни одна категория ещё не отмечена — определяем её по названию модели и ставим галочку
+    const allLabels = Array.from(modal.querySelectorAll('label')).filter(l => l.querySelector('input[type="checkbox"]'));
+    const anyChecked = allLabels.some(l => l.querySelector('input[type="checkbox"]')?.checked);
+    if (!anyChecked) {
+      const nameInput = modal.querySelector('input[type="text"], input:not([type])');
+      const titleStr = (nameInput && nameInput.value ? nameInput.value : '') + ' ' + (cardTitleHint || '');
+      const detectedCat = detectCategoryByTitle(titleStr);
+      if (detectedCat) {
+        const targetLbl = allLabels.find(l => (l.textContent || '').trim() === detectedCat);
+        const cb = targetLbl ? targetLbl.querySelector('input[type="checkbox"]') : null;
+        if (cb) {
+          cb.checked = true;
+          cb.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }
+    }
+
+    // 3. Стилизуем все пилюли с отступом между чекбоксом и текстом
+    allLabels.forEach(lbl => {
+      const cb = lbl.querySelector('input[type="checkbox"]');
+      if (!cb) return;
+      lbl.style.setProperty('display', 'inline-flex', 'important');
+      lbl.style.setProperty('align-items', 'center', 'important');
+      lbl.style.setProperty('gap', '8px', 'important');
+      lbl.style.setProperty('padding', '8px 14px', 'important');
+      lbl.style.setProperty('border-radius', '12px', 'important');
+      lbl.style.setProperty('border', cb.checked ? '1.5px solid #67D2D6' : '1.5px solid #E2E8F0', 'important');
+      lbl.style.setProperty('background', cb.checked ? '#E6F6F6' : '#FFFFFF', 'important');
+      cb.style.setProperty('margin', '0', 'important');
+      cb.style.setProperty('accent-color', '#67D2D6', 'important');
+    });
+  }
+
+  document.addEventListener('click', function(e) {
+    const btn = e.target && e.target.closest('#grid button, #addProdBtn');
+    if (!btn) return;
+    const card = btn.closest('#grid > div, #grid > article, .card');
+    const hint = card ? (card.innerText || card.textContent || '') : '';
+    setTimeout(() => applyCategoriesToModal(hint), 20);
+    setTimeout(() => applyCategoriesToModal(hint), 100);
+  }, true);
+
+  document.addEventListener('change', function(e) {
+    const cb = e.target;
+    if (!cb || cb.type !== 'checkbox') return;
+    const modal = findOpenProductDialog();
+    if (modal && modal.contains(cb)) {
+      const lbl = cb.closest('label');
+      if (lbl) {
+        lbl.style.setProperty('border', cb.checked ? '1.5px solid #67D2D6' : '1.5px solid #E2E8F0', 'important');
+        lbl.style.setProperty('background', cb.checked ? '#E6F6F6' : '#FFFFFF', 'important');
+      }
+    }
+  });
+})();
+</script>
+
+<style id="stapCheckmarkVisibleCSS">
+  #stapTiffanyProdModal input[type="checkbox"] {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    width: 18px !important;
+    height: 18px !important;
+    min-width: 18px !important;
+    border-radius: 6px !important;
+    border: 1.5px solid #CBD5E1 !important;
+    background: #FFFFFF !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+  }
+  #stapTiffanyProdModal input[type="checkbox"]:checked {
+    background: #67D2D6 !important;
+    border-color: #67D2D6 !important;
+  }
+  #stapTiffanyProdModal input[type="checkbox"]:checked::after {
+    content: "✓" !important;
+    color: #0F172A !important;
+    font-size: 13px !important;
+    font-weight: 900 !important;
+    line-height: 1 !important;
+  }
+  #stapTiffanyProdModal label:has(input[type="checkbox"]:checked) {
+    border-color: #67D2D6 !important;
+    background: #E6F6F6 !important;
+  }
+</style>
+<script id="stapInstantCheckboxFinalJS">
+(function() {
+  function markRightCheckbox() {
+    const m = document.getElementById('stapTiffanyProdModal');
+    if (!m || m.style.display === 'none') return;
+    const cbs = Array.from(m.querySelectorAll('input[type="checkbox"]'));
+    if (!cbs.length || cbs.some(cb => cb.checked)) return;
+
+    const firstInput = m.querySelector('input:not([type="checkbox"]):not([type="file"]):not([type="hidden"])');
+    const title = (firstInput ? firstInput.value : '').toLowerCase();
+    let pick = 'аксессуары';
+    if (title.includes('iphone')) pick = title.includes('б/у') ? 'iphone б/у' : 'iphone';
+    else if (title.includes('mac')) pick = 'mac';
+    else if (title.includes('ipad')) pick = 'ipad';
+    else if (title.includes('watch')) pick = 'watch';
+    else if (title.includes('airpods')) pick = 'airpods';
+    else if (title.includes('samsung')) pick = 'samsung';
+    else if (title.includes('sony') || title.includes('playstation')) pick = 'sony';
+    else if (title.includes('xiaomi')) pick = 'xiaomi';
+    else if (title.includes('google') || title.includes('pixel')) pick = 'google';
+    else if (title.includes('huawei')) pick = 'huawei';
+    else if (title.includes('honor')) pick = 'honor';
+    else if (title.includes('яндекс') || title.includes('станц')) pick = 'яндекс';
+    else if (title.includes('dji')) pick = 'dji';
+    else if (title.includes('ray-ban')) pick = 'ray-ban';
+    else if (title.includes('dyson')) pick = 'dyson';
+
+    const hit = cbs.find(cb => (cb.parentElement && cb.parentElement.textContent.trim().toLowerCase() === pick));
+    if (hit) hit.checked = true;
+  }
+
+  document.addEventListener('click', function(e) {
+    if (e.target && (e.target.closest('#grid button') || e.target.closest('#addProdBtn'))) {
+      setTimeout(markRightCheckbox, 10);
+      setTimeout(markRightCheckbox, 60);
+    }
+  }, true);
+})();
+</script>
+<script id="stapStoriesOnlyHomeJS">
+(function() {
+  function updateStoriesVisibility() {
+    const storiesBar = document.getElementById('stapTgStoriesBar') || document.querySelector('[id*="StoriesBar"], [class*="tg-stories"]');
+    if (!storiesBar) return;
+
+    const activeNav = document.querySelector('header a.lnav-item.active');
+    const activeName = activeNav ? (activeNav.textContent || '').trim() : 'Все';
+    const isHome = !activeName || activeName === 'Все';
+
+    // Скрываем истории также при открытии Корзины или Избранного
+    const cartOpen = document.getElementById('stapCartPageView')?.style.display === 'block';
+    const favOpen = !!document.getElementById('stapFavHeaderExactBox');
+
+    if (isHome && !cartOpen && !favOpen) {
+      storiesBar.style.removeProperty('display');
+    } else {
+      storiesBar.style.setProperty('display', 'none', 'important');
+    }
+  }
+
+  document.addEventListener('click', function(e) {
+    if (e.target && (e.target.closest('header a.lnav-item') || e.target.closest('#lidarHdrActions') || e.target.closest('header'))) {
+      setTimeout(updateStoriesVisibility, 15);
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', updateStoriesVisibility);
+  window.addEventListener('load', updateStoriesVisibility);
+})();
+</script>
+<style id="stapTodayPolishCSS">
+  /* Полоска снизу при наведении на категорию */
+  header a.lnav-item,
+  #lidarCatBar a,
+  header nav a {
+    position: relative !important;
+    display: inline-block !important;
+    padding-bottom: 6px !important;
+    text-decoration: none !important;
+  }
+  header a.lnav-item::after,
+  #lidarCatBar a::after,
+  header nav a::after {
+    content: "" !important;
+    position: absolute !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0px !important;
+    height: 2.5px !important;
+    border-radius: 999px !important;
+    background: #67D2D6 !important;
+    transform: scaleX(0) !important;
+    transform-origin: center !important;
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    pointer-events: none !important;
+  }
+  header a.lnav-item:hover::after,
+  header a.lnav-item.active::after,
+  #lidarCatBar a:hover::after,
+  #lidarCatBar a.active::after,
+  header nav a:hover::after,
+  header nav a.active::after {
+    transform: scaleX(1) !important;
+  }
+
+  /* Плашки статусов заявок строго в одну строку */
+  #leadsM button,
+  #stapTiffanyLeadsModal button,
+  #leadsList button {
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+  }
+
+  /* Светлый стиль окна Trade-In */
+  #stapTiAdminModal {
+    background: rgba(15, 23, 42, 0.36) !important;
+    backdrop-filter: blur(6px) !important;
+  }
+  #stapTiAdminModal > div {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 24px !important;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.16) !important;
+  }
+  #stapTiAdminModal .ti-adm-row {
+    background: #F8FAFC !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 14px !important;
+    padding: 8px 10px !important;
+  }
+  #stapTiAdminModal input {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    border: 1.5px solid #E2E8F0 !important;
+    border-radius: 10px !important;
+  }
+  #stapTiAdminModal button[onclick*="saveTradeIn"] {
+    background: #67D2D6 !important;
+    color: #0F172A !important;
+    border: none !important;
+    border-radius: 999px !important;
+    font-weight: 700 !important;
+  }
+  .stap-ti-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+    align-items: center;
+  }
+  .stap-ti-search {
+    flex: 1 1 180px;
+    padding: 8px 12px !important;
+    font-size: 13px !important;
+  }
+  .stap-ti-chip {
+    padding: 7px 11px;
+    border-radius: 999px;
+    border: 1px solid #E2E8F0;
+    background: #F8FAFC;
+    color: #0F172A;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .stap-ti-chip:hover {
+    background: #E6F6F6;
+    border-color: #67D2D6;
+  }
+</style>
+<script id="stapTodayPolishJS">
+(function() {
+  // 1. Переключение статусов заявок: Новая -> В работе -> Выполнено
+  const ORDER = ['new', 'work', 'done'];
+  window.stapCycleLeadStatusByIndex = function(idx) {
+    if (typeof leads === 'undefined' || !Array.isArray(leads) || !leads[idx]) return;
+    const cur = leads[idx].status || 'new';
+    leads[idx].status = ORDER[(ORDER.indexOf(cur) + 1) % ORDER.length];
+    try { localStorage.setItem('stap_leads_v2', JSON.stringify(leads)); } catch (e) {}
+    if (typeof updateAdminUI === 'function') updateAdminUI();
+    if (typeof window.renderTiffanyLeadsModal === 'function') window.renderTiffanyLeadsModal();
+    else if (typeof openLeads === 'function') openLeads();
+  };
+
+  document.addEventListener('click', function(e) {
+    const el = e.target && e.target.closest('button, span, div');
+    if (!el) return;
+    const modal = el.closest('#leadsM, #stapTiffanyLeadsModal, [id*="leads" i]');
+    if (!modal) return;
+    const cleanTxt = (el.textContent || '').replace(/\s+/g, ' ').trim();
+    const isStatus = el.classList.contains('st-badge') ||
+      (el.getAttribute('onclick') || '').includes('cycleLeadStatus') ||
+      (/(Новая|В работе|Выполнено)$/.test(cleanTxt) && cleanTxt.length <= 16);
+    if (!isStatus) return;
+
+    const card = el.closest('.lead-card, [data-lead-idx], div[style*="border-radius"]');
+    if (!card || typeof leads === 'undefined' || !Array.isArray(leads)) return;
+    let idx = -1;
+    if (card.dataset && card.dataset.leadIdx !== undefined) idx = Number(card.dataset.leadIdx);
+    else {
+      const m = (el.getAttribute('onclick') || '').match(/cycleLeadStatus\((\d+)\)/);
+      if (m) idx = Number(m[1]);
+      else {
+        const cardText = card.innerText || card.textContent || '';
+        idx = leads.findIndex(it => it && it.phone && cardText.includes(it.phone) && it.product && cardText.includes(it.product));
+      }
+    }
+    if (idx >= 0 && leads[idx]) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      window.stapCycleLeadStatusByIndex(idx);
+    }
+  }, true);
+
+  // 2. Поиск и массовое изменение цен в окне Trade-In
+  function enhanceTradeInModal() {
+    const modal = document.getElementById('stapTiAdminModal');
+    if (!modal || modal.style.display === 'none') return;
+    const box = modal.firstElementChild;
+    if (!box || box.querySelector('.stap-ti-toolbar')) return;
+    const firstRow = box.querySelector('.ti-adm-row');
+    if (!firstRow) return;
+
+    const toolbar = document.createElement('div');
+    toolbar.className = 'stap-ti-toolbar';
+    toolbar.innerHTML = `
+      <input type="text" class="stap-ti-search" placeholder="🔍 Поиск модели...">
+      <button type="button" class="stap-ti-chip" data-delta="-1000">−1 000 ₽</button>
+      <button type="button" class="stap-ti-chip" data-delta="1000">+1 000 ₽</button>
+      <button type="button" class="stap-ti-chip" data-pct="-5">−5%</button>
+      <button type="button" class="stap-ti-chip" data-pct="5">+5%</button>
+    `;
+    firstRow.parentElement.parentElement.insertBefore(toolbar, firstRow.parentElement);
+
+    toolbar.querySelector('.stap-ti-search').addEventListener('input', function() {
+      const q = this.value.trim().toLowerCase();
+      box.querySelectorAll('.ti-adm-row').forEach(r => {
+        const inp = r.querySelector('.ti-name');
+        r.style.display = (!q || (inp && inp.value.toLowerCase().includes(q))) ? 'flex' : 'none';
+      });
+    });
+
+    toolbar.querySelectorAll('.stap-ti-chip').forEach(chip => {
+      chip.addEventListener('click', function() {
+        const delta = Number(this.dataset.delta || 0);
+        const pct = Number(this.dataset.pct || 0);
+        box.querySelectorAll('.ti-adm-row').forEach(r => {
+          if (r.style.display === 'none') return;
+          const pInp = r.querySelector('.ti-price');
+          if (!pInp) return;
+          let v = Number(pInp.value) || 0;
+          if (delta) v = Math.max(0, v + delta);
+          if (pct) v = Math.max(0, Math.round((v * (1 + pct / 100)) / 500) * 500);
+          pInp.value = v;
+        });
+      });
+    });
+  }
+
+  if (typeof window.openTradeInAdmin === 'function' && !window.openTradeInAdmin._stapEnhanced) {
+    const orig = window.openTradeInAdmin;
+    window.openTradeInAdmin = function() {
+      const res = orig.apply(this, arguments);
+      setTimeout(enhanceTradeInModal, 10);
+      return res;
+    };
+    window.openTradeInAdmin._stapEnhanced = true;
+  }
+})();
+</script>
+<script id="stapDeleteSingleLeadJS">
+(function() {
+  document.addEventListener('click', function(e) {
+    const btn = e.target && e.target.closest('button, span');
+    if (!btn) return;
+    const modal = btn.closest('#leadsM, #stapTiffanyLeadsModal, [id*="leads" i]');
+    if (!modal) return;
+
+    const label = (btn.textContent || '').trim();
+    if (label !== '×' && label !== '✕' && label !== 'x' && label !== 'X') return;
+
+    // Не перехватываем главный крестик закрытия самого модального окна (рядом с кнопкой "Очистить")
+    if (btn.parentElement && btn.parentElement.textContent.includes('Очистить')) return;
+
+    const card = btn.closest('.lead-card, [data-lead-idx], div[style*="border-radius"]');
+    if (!card || !modal.contains(card) || card === modal || card === modal.firstElementChild) return;
+
+    if (typeof leads === 'undefined' || !Array.isArray(leads)) return;
+
+    let idx = -1;
+    if (card.dataset && card.dataset.leadIdx !== undefined) {
+      idx = Number(card.dataset.leadIdx);
+    } else {
+      const m = (btn.getAttribute('onclick') || '').match(/\b(?:delLead|removeLead|deleteLead)\((\d+)\)/);
+      if (m) {
+        idx = Number(m[1]);
+      } else {
+        const cardText = card.innerText || card.textContent || '';
+        idx = leads.findIndex(it =>
+          it &&
+          (!it.phone || cardText.includes(it.phone)) &&
+          (!it.product || cardText.includes(it.product))
+        );
+      }
+    }
+
+    if (idx >= 0 && leads[idx]) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      leads.splice(idx, 1);
+      try { localStorage.setItem('stap_leads_v2', JSON.stringify(leads)); } catch (err) {}
+      if (typeof updateAdminUI === 'function') updateAdminUI();
+      if (typeof window.renderTiffanyLeadsModal === 'function') window.renderTiffanyLeadsModal();
+      else if (typeof openLeads === 'function') openLeads();
+    }
+  }, true);
+})();
+</script>
+<style id="stapAdminBarPillsCSS">
+  #admTiBtn,
+  #catsBtn,
+  #addProdBtn,
+  #leadsBtn,
+  #cloudBtn,
+  #logoutBtn,
+  header button[onclick*="openTradeInAdmin"],
+  header button[onclick*="openTiffanyStoriesAdmin"],
+  header button[onclick*="openLeads"] {
+    border-radius: 999px !important;
+    height: 36px !important;
+    padding: 0 15px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    white-space: nowrap !important;
+    transition: all 0.16s ease !important;
+    box-sizing: border-box !important;
+  }
+
+  #admTiBtn,
+  #catsBtn,
+  #leadsBtn,
+  #cloudBtn,
+  header button[onclick*="openTradeInAdmin"],
+  header button[onclick*="openTiffanyStoriesAdmin"],
+  header button[onclick*="openLeads"] {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    border: 1px solid #E2E8F0 !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04) !important;
+  }
+
+  #admTiBtn:hover,
+  #catsBtn:hover,
+  #leadsBtn:hover,
+  #cloudBtn:hover,
+  header button[onclick*="openTradeInAdmin"]:hover,
+  header button[onclick*="openTiffanyStoriesAdmin"]:hover,
+  header button[onclick*="openLeads"]:hover {
+    background: #F8FAFC !important;
+    border-color: #67D2D6 !important;
+    transform: translateY(-1px) !important;
+  }
+
+  #addProdBtn {
+    background: #67D2D6 !important;
+    color: #FFFFFF !important;
+    border: none !important;
+    font-weight: 700 !important;
+    box-shadow: 0 4px 12px rgba(103, 210, 214, 0.35) !important;
+  }
+
+  #addProdBtn:hover {
+    filter: brightness(0.96) !important;
+    transform: translateY(-1px) !important;
+  }
+
+  #logoutBtn {
+    background: #FEF2F2 !important;
+    color: #DC2626 !important;
+    border: 1px solid #FECACA !important;
+  }
+
+  #logoutBtn:hover {
+    background: #FEE2E2 !important;
+  }
+</style>
+<style id="stapLightTradeInAdminCSS">
+  #stapTiAdminModal {
+    background: rgba(15, 23, 42, 0.36) !important;
+    backdrop-filter: blur(6px) !important;
+    -webkit-backdrop-filter: blur(6px) !important;
+  }
+  #stapTiAdminModal > div {
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 26px !important;
+    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.16) !important;
+    padding: 24px !important;
+    max-width: 580px !important;
+    width: calc(100% - 24px) !important;
+  }
+  /* Шапка окна */
+  #stapTiAdminModal > div > div:first-child {
+    margin-bottom: 14px !important;
+    padding-bottom: 12px !important;
+    border-bottom: 1px solid #F1F5F9 !important;
+  }
+  /* Строка каждой модели как в "Управление категориями" */
+  #stapTiAdminModal .ti-adm-row {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    background: #F8FAFC !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 16px !important;
+    padding: 8px 12px !important;
+    margin-bottom: 8px !important;
+    transition: border-color 0.15s ease, background 0.15s ease !important;
+  }
+  #stapTiAdminModal .ti-adm-row:hover {
+    border-color: #CBD5E1 !important;
+    background: #F1F5F9 !important;
+  }
+  .stap-ti-idx {
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    color: #64748B;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #stapTiAdminModal input.ti-name {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    border: 1.5px solid #E2E8F0 !important;
+    border-radius: 12px !important;
+    padding: 9px 12px !important;
+    font-size: 13.5px !important;
+    font-weight: 600 !important;
+  }
+  .stap-ti-price-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  #stapTiAdminModal input.ti-price {
+    width: 120px !important;
+    background: #FFFFFF !important;
+    color: #0F172A !important;
+    border: 1.5px solid #E2E8F0 !important;
+    border-radius: 12px !important;
+    padding: 9px 26px 9px 12px !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    text-align: right !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  .stap-ti-rub {
+    position: absolute;
+    right: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #94A3B8;
+    pointer-events: none;
+  }
+  #stapTiAdminModal input.ti-name:focus,
+  #stapTiAdminModal input.ti-price:focus,
+  .stap-ti-search:focus {
+    border-color: #67D2D6 !important;
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgba(103, 210, 214, 0.16) !important;
+  }
+  /* Кнопка удаления строки как в "Управление категориями" */
+  #stapTiAdminModal .ti-adm-row button {
+    height: 34px !important;
+    padding: 0 11px !important;
+    width: auto !important;
+    min-width: 34px !important;
+    border-radius: 11px !important;
+    background: #FEF2F2 !important;
+    color: #DC2626 !important;
+    border: 1px solid #FECACA !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+    flex-shrink: 0 !important;
+    cursor: pointer !important;
+  }
+  #stapTiAdminModal .ti-adm-row button:hover {
+    background: #FEE2E2 !important;
+  }
+  /* Нижние кнопки действий */
+  #stapTiAdminModal > div > div:last-child {
+    margin-top: 14px !important;
+    padding-top: 14px !important;
+    border-top: 1px solid #F1F5F9 !important;
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 10px !important;
+  }
+  #stapTiAdminModal > div > div:last-child button:first-child {
+    background: #F1F5F9 !important;
+    color: #0F172A !important;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 999px !important;
+    height: 40px !important;
+    padding: 0 18px !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    box-shadow: none !important;
+  }
+  #stapTiAdminModal > div > div:last-child button:last-child {
+    background: #67D2D6 !important;
+    color: #0F172A !important;
+    border: none !important;
+    border-radius: 999px !important;
+    height: 40px !important;
+    padding: 0 22px !important;
+    font-size: 13.5px !important;
+    font-weight: 700 !important;
+    box-shadow: 0 6px 16px rgba(103, 210, 214, 0.35) !important;
+  }
+  /* Панель поиска и быстрой корректировки цен */
+  .stap-ti-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    align-items: center;
+  }
+  .stap-ti-search {
+    flex: 1 1 200px;
+    background: #F8FAFC !important;
+    border: 1.5px solid #E2E8F0 !important;
+    border-radius: 12px !important;
+    padding: 8px 12px !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: #0F172A !important;
+  }
+  .stap-ti-chip {
+    height: 34px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid #E2E8F0;
+    background: #FFFFFF;
+    color: #0F172A;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .stap-ti-chip:hover {
+    background: #E6F6F6;
+    border-color: #67D2D6;
+  }
+</style>
+<script id="stapSmartTradeInAdminJS">
+(function() {
+  function beautifyTradeInRows(box) {
+    const rows = Array.from(box.querySelectorAll('.ti-adm-row'));
+    rows.forEach((row, i) => {
+      let badge = row.querySelector('.stap-ti-idx');
+      if (!badge) {
+        badge = document.createElement('span');
+        badge.className = 'stap-ti-idx';
+        row.insertBefore(badge, row.firstChild);
+      }
+      badge.textContent = String(i + 1);
+
+      const priceInp = row.querySelector('input.ti-price');
+      if (priceInp && !priceInp.parentElement.classList.contains('stap-ti-price-wrap')) {
+        const wrap = document.createElement('div');
+        wrap.className = 'stap-ti-price-wrap';
+        priceInp.parentNode.insertBefore(wrap, priceInp);
+        wrap.appendChild(priceInp);
+        const rub = document.createElement('span');
+        rub.className = 'stap-ti-rub';
+        rub.textContent = '₽';
+        wrap.appendChild(rub);
+      }
+
+      const delBtn = row.querySelector('button');
+      if (delBtn && delBtn.textContent.trim().toLowerCase() === 'x') {
+        delBtn.textContent = 'Удалить';
+      }
+    });
+  }
+
+  function enhanceTradeInModal() {
+    const modal = document.getElementById('stapTiAdminModal');
+    if (!modal || modal.style.display === 'none') return;
+    const box = modal.firstElementChild;
+    if (!box) return;
+
+    beautifyTradeInRows(box);
+
+    if (box.querySelector('.stap-ti-toolbar')) return;
+    const firstRow = box.querySelector('.ti-adm-row');
+    if (!firstRow) return;
+
+    const toolbar = document.createElement('div');
+    toolbar.className = 'stap-ti-toolbar';
+    toolbar.innerHTML = `
+      <input type="text" class="stap-ti-search" placeholder="🔍 Найти модель iPhone...">
+      <button type="button" class="stap-ti-chip" data-delta="-1000">−1 000 ₽</button>
+      <button type="button" class="stap-ti-chip" data-delta="1000">+1 000 ₽</button>
+      <button type="button" class="stap-ti-chip" data-pct="-5">−5%</button>
+      <button type="button" class="stap-ti-chip" data-pct="5">+5%</button>
+    `;
+    firstRow.parentElement.parentElement.insertBefore(toolbar, firstRow.parentElement);
+
+    toolbar.querySelector('.stap-ti-search').addEventListener('input', function() {
+      const q = this.value.trim().toLowerCase();
+      box.querySelectorAll('.ti-adm-row').forEach(r => {
+        const inp = r.querySelector('.ti-name');
+        r.style.display = (!q || (inp && inp.value.toLowerCase().includes(q))) ? 'flex' : 'none';
+      });
+    });
+
+    toolbar.querySelectorAll('.stap-ti-chip').forEach(chip => {
+      chip.addEventListener('click', function() {
+        const delta = Number(this.dataset.delta || 0);
+        const pct = Number(this.dataset.pct || 0);
+        box.querySelectorAll('.ti-adm-row').forEach(r => {
+          if (r.style.display === 'none') return;
+          const pInp = r.querySelector('.ti-price');
+          if (!pInp) return;
+          let v = Number(pInp.value) || 0;
+          if (delta) v = Math.max(0, val = v + delta);
+          if (pct) v = Math.max(0, Math.round((v * (1 + pct / 100)) / 500) * 500);
+          pInp.value = v;
+        });
+      });
+    });
+
+    // Обновляем нумерацию и обёртку ₽ при добавлении/удалении строк
+    box.addEventListener('click', function(e) {
+      if (e.target && e.target.closest('button')) {
+        setTimeout(() => beautifyTradeInRows(box), 15);
+      }
+    });
+  }
+
+  if (typeof window.openTradeInAdmin === 'function' && !window.openTradeInAdmin._stapEnhanced) {
+    const orig = window.openTradeInAdmin;
+    window.openTradeInAdmin = function() {
+      const res = orig.apply(this, arguments);
+      setTimeout(enhanceTradeInModal, 10);
+      return res;
+    };
+    window.openTradeInAdmin._stapEnhanced = true;
+  }
+})();
+</script>
+<script id="stapStoriesImageCompressJS">
+(function() {
+  // Сжатие загружаемых картинок в окне "Управление историями (Сторис)" до оптимального размера (~120 КБ),
+  // чтобы Safari localStorage никогда не переполнялся и фото не обрезались
+  function compressImageFile(file, maxSide, quality) {
+    return new Promise((resolve) => {
+      if (!file || !file.type || !file.type.startsWith('image/')) return resolve(null);
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          let w = img.width;
+          let h = img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w > h) {
+              h = Math.round(h * maxSide / w);
+              w = maxSide;
+            } else {
+              w = Math.round(w * maxSide / h);
+              h = maxSide;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', quality);
+          resolve(dataUrl);
+        };
+        img.onerror = () => resolve(ev.target.result);
+        img.src = ev.target.result;
+      };
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  document.addEventListener('change', async function(e) {
+    const input = e.target;
+    if (!input || input.type !== 'file' || !input.files || !input.files[0]) return;
+
+    // Проверяем, что загрузка идёт внутри окна "Управление историями (Сторис)"
+    const modal = input.closest('[id*="stories" i], [id*="Story" i], .modal, [style*="position: fixed"], [style*="position:fixed"]');
+    const isStoriesModal = modal && (modal.textContent || '').includes('Управление историями');
+    if (!isStoriesModal) return;
+
+    const file = input.files[0];
+    if (!file.type.startsWith('image/')) return;
+
+    // Останавливаем стандартный несжатый FileReader для больших картинок
+    e.stopImmediatePropagation();
+
+    const isCover = (input.parentElement && (input.parentElement.textContent || '').includes('Обложка'));
+    const compressed = await compressImageFile(file, isCover ? 360 : 1080, isCover ? 0.82 : 0.80);
+    if (!compressed) return;
+
+    // Находим соседнее текстовое поле URL/base64 и превью-картинку в этой строке
+    const row = input.closest('div');
+    const textInp = row ? row.querySelector('input[type="text"], input:not([type])') : null;
+    if (textInp) {
+      textInp.value = compressed;
+      textInp.dispatchEvent(new Event('input', { bubbles: true }));
+      textInp.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    const previewImg = row ? row.querySelector('img') : null;
+    if (previewImg) {
+      previewImg.src = compressed;
+    }
+  }, true);
+})();
+</script>
+<style id="stapSafePolishAllCSS">
+  #stapTgStoriesBar,
+  #stapTgStoriesBar > div,
+  [id*="StoriesBar"],
+  [id*="StoriesBar"] > div {
+    padding-left: 0 !important;
+    margin-left: 0 !important;
+  }
+  #grid > div.stap-card-wide,
+  #grid > div[data-wide="1"] {
+    grid-column: span 2 !important;
+  }
+</style>
+<script id="stapSafePolishAllJS">
+(function() {
+  // 1. Точные ссылки ВКонтакте и Telegram в блоке "Нужна помощь?" и в подвале
+  document.addEventListener('click', function(e) {
+    const el = e.target && e.target.closest('a, button, span');
+    if (!el) return;
+    const t = (el.textContent || '').trim();
+    const h = (el.getAttribute('href') || '').trim();
+    if (t === 'Telegram' || h.includes('t.me/stapmobile') || h === 'https://telegram.org') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      window.open('https://t.me/stapmobile', '_blank', 'noopener');
+    } else if (t === 'ВКонтакте' || h.includes('vk.link/stapmobile') || h === 'https://vk.link/stapmobile' || h === 'https://vk.ru') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      window.open('https://vk.link/stapmobile', '_blank', 'noopener');
+    }
+  }, true);
+
+  // 2. Восстановление base64 перед сохранением Сторис
+  document.addEventListener('click', function(e) {
+    const btn = e.target && e.target.closest('button');
+    if (!btn) return;
+    const modal = btn.closest('[id*="stories" i], [id*="Story" i], .modal, [style*="position: fixed"], [style*="position:fixed"]');
+    if (!modal || !(modal.textContent || '').includes('Управление историями')) return;
+    if ((btn.textContent || '').includes('Сохранить')) {
+      modal.querySelectorAll('input[data-raw-key]').forEach(inp => {
+        if (window._stapStoryRawMap && window._stapStoryRawMap[inp.dataset.rawKey]) {
+          inp.readOnly = false;
+          inp.value = window._stapStoryRawMap[inp.dataset.rawKey];
+        }
+      });
+    }
+  }, true);
+
+  // 3. Кнопка ↔ расширить карточку товара в админке
+  const WIDE_KEY = 'stap_wide_pids_v1';
+  function getWideSet() {
+    try { return new Set(JSON.parse(localStorage.getItem(WIDE_KEY) || '[]').map(String)); }
+    catch (e) { return new Set(); }
+  }
+  function applyWide() {
+    const grid = document.getElementById('grid');
+    if (!grid) return;
+    const set = getWideSet();
+    Array.from(grid.children).forEach(card => {
+      const pid = card.querySelector('[data-pid]')?.dataset.pid;
+      const wide = pid && set.has(String(pid));
+      card.classList.toggle('stap-card-wide', Boolean(wide));
+      if (wide) card.dataset.wide = '1'; else delete card.dataset.wide;
+    });
+  }
+  document.addEventListener('click', function(e) {
+    const btn = e.target && e.target.closest('#grid .adm-mini');
+    if (!btn) return;
+    const oc = btn.getAttribute('onclick') || '';
+    if (oc.includes("'span'") || oc.includes('"span"') || (btn.textContent || '').trim() === '↔') {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const pid = String(btn.dataset.pid || btn.closest('#grid > div')?.querySelector('[data-pid]')?.dataset.pid || '');
+      if (!pid) return;
+      const set = getWideSet();
+      if (set.has(pid)) set.delete(pid); else set.add(pid);
+      try { localStorage.setItem(WIDE_KEY, JSON.stringify(Array.from(set))); } catch (err) {}
+      applyWide();
+    }
+  }, true);
+  document.addEventListener('DOMContentLoaded', applyWide);
+  window.addEventListener('load', applyWide);
+
+  // 4. Заявки с калькулятора Trade-In ("Отправить на оценку")
+  document.addEventListener('click', function(e) {
+    const btn = e.target && e.target.closest('button');
+    if (!btn || (btn.textContent || '').replace(/\s+/g, ' ').trim() !== 'Отправить на оценку') return;
+    const modal = btn.closest('.modal, [style*="position: fixed"], [style*="position:fixed"]') || btn.parentElement;
+    if (!modal) return;
+    const inputs = Array.from(modal.querySelectorAll('input'));
+    const nameInp = inputs.find(i => (i.placeholder || '').toLowerCase().includes('имя')) || inputs[0];
+    const phoneInp = inputs.find(i => (i.placeholder || '').includes('+7') || i.type === 'tel') || inputs[1];
+    const phoneVal = phoneInp ? phoneInp.value.trim() : '';
+    if (!phoneVal || phoneVal.replace(/\D/g, '').length < 10) return;
+    const summaryEl = Array.from(modal.querySelectorAll('div, p, span')).find(
+      el => el.children.length === 0 && (el.textContent || '').includes('до ') && (el.textContent || '').includes('₽')
+    );
+    if (typeof pushAdminLead === 'function') {
+      pushAdminLead(
+        '♻️ Trade-In оценка',
+        summaryEl ? summaryEl.textContent.replace(/\s+/g, ' ').trim() : 'Устройство на оценку Trade-In',
+        (nameInp ? nameInp.value.trim() : '') || 'Не указано',
+        phoneVal,
+        'Калькулятор Trade-In'
+      );
+    }
+  }, true);
 })();
 </script>
 </body></html>
