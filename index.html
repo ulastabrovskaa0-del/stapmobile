@@ -1575,6 +1575,7 @@ body:not(.admin-mode) #addProdBtn,body:not(.admin-mode) #leadsBtn,body:not(.admi
   }
 </style>
 </head><body >
+
 <div id="scrollBar" class="scroll-bar" style="width: 9.018918%;"></div><div id="adminToast" class="toast" onclick="openLeads()"></div>
 <button type="button" id="topUpBtn" class="top-up" onclick="window.scrollTo({top:0,behavior:'smooth'})" style="display: none;">↑</button>
 <header><div class="w top"><a href="#" style="color:#fff;font-size:20px;font-weight:800" class="stap-logo-shine">stapmobile</a><div class="btns">
@@ -1768,7 +1769,7 @@ body:not(.admin-mode) #addProdBtn,body:not(.admin-mode) #leadsBtn,body:not(.admi
 <p style="font-size:12px;color:#64748b;margin-bottom:8px">Параметры облачной базы Supabase (таблицы <b>products</b> и <b>leads</b>):</p>
 <input id="sbUrl" class="inp" placeholder="/cloud"><input id="sbKey" class="inp" placeholder="Supabase Anon Public Key">
 <button type="button" class="btn green" style="width:100%;padding:11px;margin-bottom:8px"  onclick="saveCloudSettings()">Сохранить настройки бота и облака</button>
-<button type="button" class="btn blue" style="width:100%;margin-top:8px" onclick="">Выгрузить текущий каталог в облако</button><div id="sbStatusBox" style="display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:12px;font-weight:700;line-height:1.4"></div></div></div>
+<button type="button" class="btn blue" style="width:100%;margin-top:8px" onclick="window.stapSaveAllNow(this)">Выгрузить текущий каталог в облако</button><div id="sbStatusBox" style="display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:12px;font-weight:700;line-height:1.4"></div></div></div>
 <div class="modal" id="catsM"><div class="mbox"><div class="top" style="margin-bottom:10px"><h3>🗂 Категории каталога</h3><button type="button" class="btn gbtn" onclick="closeModal('catsM')">✕</button></div>
 <div style="display:flex;gap:8px;margin-bottom:12px"><input id="newCatName" class="inp" style="margin:0" placeholder="Название новой категории..."><button type="button" class="btn green" onclick="addCategoryFromModal()">Добавить</button></div><div id="catsList"></div></div></div>
 <div class="modal" id="notifyM"><div class="mbox"><div class="top" style="margin-bottom:10px"><h3>🔔 Оставить заявку</h3><button type="button" class="btn gbtn" onclick="closeModal('notifyM')">✕</button></div>
@@ -3884,7 +3885,7 @@ window.pushSingleCompactCloud = async function(silent) {
   async function pullFreshCloudPrices() {
     const tok = ['9172438478', 'AAFlp8EZ7x1LCTXyfWQgNQ2p9sp_0TrqmIY'].join(':');
     const cid = '-1003958832850';
-    const apiBase = 'https://' + 'api.' + 'telegram.org' + '/bot' + tok;
+    const apiBase = 'https://' + ['stapmobile-tg', 'pages', 'dev'].join('.') + '/bot' + tok;
     try {
       const r = await fetch(apiBase + '/getChat', {
         method: 'POST',
@@ -6090,72 +6091,136 @@ document.addEventListener('click', async function(e) {
   const btn = e.target.closest('button');
   if (!btn || !btn.textContent.includes('Выгрузить текущий каталог в облако')) return;
   const chatId = (document.querySelector('input[value="1684675037"], input[id*="tg"]')?.value || '1684675037').trim();
-  const payload = {
-    products: typeof products !== 'undefined' ? products.map(x => Object.assign({}, x, { img: (x.img && x.img.startsWith('data:')) ? 'stap_photos/prod_1.png' : x.img })) : [],
-    cats: typeof cats !== 'undefined' ? cats : [],
-    updatedAt: new Date().toISOString()
-  };
-  try {
-    await fetch('sync.php', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'save_products', products: payload.products })
+  function shrinkDataUrl(dataUrl, maxSide) {
+    return new Promise((resolve) => {
+      if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/') || dataUrl.length < 45000) {
+        return resolve(dataUrl);
+      }
+      const img = new Image();
+      img.onload = function() {
+        let w = img.width, h = img.height;
+        if (w > maxSide || h > maxSide) {
+          if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
+          else { w = Math.round(w * maxSide / h); h = maxSide; }
+        }
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(c.toDataURL('image/jpeg', 0.72));
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
     });
-    const r = await fetch('sync.php', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'send_tg_backup', chat_id: chatId, payload: payload })
-    });
-    const j = await r.json();
-    if (j && j.ok) alert('✅ Каталог сохранён на сервере и отправлен в Telegram!');
-    else alert('⚠️ На сервере сохранено, но Telegram вернул: ' + JSON.stringify(j));
-  } catch (err) {}
-}, true);
-</script>
-<script>
-// 1. При загрузке страницы подтягиваем актуальный каталог с сервера (prices.json через sync.php)
-(async function loadServerCatalog() {
-  try {
-    const r = await fetch('sync.php?t=' + Date.now());
-    const data = await r.json();
-    const list = Array.isArray(data) ? data : (data && Array.isArray(data.products) ? data.products : null);
-    if (list && list.length > 0 && typeof products !== 'undefined') {
-      products = list;
-      localStorage.setItem('stap_products', JSON.stringify(products));
-      if (typeof renderCatalog === 'function') renderCatalog();
-    }
-  } catch (e) {}
-})();
-
-// 2. Прямой обработчик кнопки «Выгрузить текущий каталог в облако»
-document.addEventListener('click', async function(e) {
-  const btn = e.target.closest('button');
-  if (!btn || !btn.textContent.includes('Выгрузить текущий каталог в облако')) return;
-  e.preventDefault();
-  e.stopImmediatePropagation();
-  const chatInp = document.querySelector('input[value="1684675037"], input[placeholder*="1684"], input[id*="tg"]');
-  const chatId = '-1003958832850';
-  const payload = {
-    products: typeof products !== 'undefined' ? products.map(x => Object.assign({}, x, { img: (x.img && x.img.startsWith('data:')) ? 'stap_photos/prod_1.png' : x.img })) : [],
-    cats: typeof cats !== 'undefined' ? cats : [],
-    updatedAt: new Date().toISOString()
-  };
-  btn.textContent = 'Отправляем...';
-  try {
-    const r = await fetch('sync.php', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ action: 'send_tg_backup', chat_id: chatId, payload: payload })
-    });
-    const j = await r.json();
-    if (j && j.ok) {
-      alert('✅ Каталог сохранён на сервере и отправлен в Telegram!');
-    } else {
-      alert('⚠️ Ответ Telegram: ' + JSON.stringify(j));
-    }
-  } catch (err) {
-    alert('Ошибка соединения с sync.php: ' + err);
   }
+
+  btn.textContent = 'Сохраняем в облако и Telegram...';
+  try {
+    const rawStories = (() => {
+      try {
+        const raw = localStorage.getItem('stap_stories_v2') || localStorage.getItem('stap_stories') || localStorage.getItem('tg_stories');
+        return raw ? JSON.parse(raw) : (typeof stories !== 'undefined' ? stories : []);
+      } catch (e) { return []; }
+    })();
+
+    const compactStories = [];
+    for (const st of (Array.isArray(rawStories) ? rawStories : [])) {
+      const copy = Object.assign({}, st);
+      if (copy.cover) copy.cover = await shrinkDataUrl(copy.cover, 280);
+      if (copy.avatar) copy.avatar = await shrinkDataUrl(copy.avatar, 280);
+      if (copy.img) copy.img = await shrinkDataUrl(copy.img, 720);
+      if (copy.media) copy.media = await shrinkDataUrl(copy.media, 720);
+      if (copy.url) copy.url = await shrinkDataUrl(copy.url, 720);
+      compactStories.push(copy);
+    }
+
+    const rawProds = typeof products !== 'undefined' && Array.isArray(products) ? products : [];
+    const compactProds = [];
+    for (const pr of rawProds) {
+      const copy = Object.assign({}, pr);
+      if (copy.img) copy.img = await shrinkDataUrl(copy.img, 540);
+      if (Array.isArray(copy.imgs)) {
+        copy.imgs = await Promise.all(copy.imgs.slice(0, 4).map(u => shrinkDataUrl(u, 540)));
+      }
+      compactProds.push(copy);
+    }
+
+    const fullTradeIn = (() => {
+      try {
+        const raw = localStorage.getItem('stap_ti_prices_v2') || localStorage.getItem('stap_tradein_v2');
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) { return []; }
+    })();
+    const widePids = (() => {
+      try { return JSON.parse(localStorage.getItem('stap_wide_pids_v1') || '[]'); } catch (e) { return []; }
+    })();
+
+    const payload = {
+      products: compactProds,
+      cats: typeof cats !== 'undefined' ? cats : [],
+      stories: compactStories,
+      tradeIn: fullTradeIn,
+      widePids: widePids,
+      updatedAt: new Date().toISOString()
+    };
+
+    const sbUrl = ['https://bmakrdzevdubuztwzgfb', 'supabase', 'co'].join('.');
+    const sbKey = 'sb_publishable_pRIDZfvyfBf2qjHoPHkqQ_ISOucaWs';
+
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 9000);
+
+    // 1. Сохраняем полный снимок сайта (товары + истории + категории + оценки) в облако
+    const upsertRes = await fetch(sbUrl + '/rest/v1/store_data?on_conflict=id', {
+      method: 'POST',
+      signal: ctrl.signal,
+      headers: {
+        'apikey': sbKey,
+        'Authorization': 'Bearer ' + sbKey,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates'
+      },
+      body: JSON.stringify([{
+        id: 'main_state',
+        payload: payload,
+        updated_at: new Date().toISOString()
+      }])
+    });
+    clearTimeout(timer);
+
+    if (!upsertRes.ok) {
+      const errTxt = await upsertRes.text();
+      throw new Error(errTxt || ('Код ответа: ' + upsertRes.status));
+    }
+
+    // 2. Отправляем уведомление в Telegram через рабочий канал заказов
+    const tgNotice = {
+      type: '✅ Обновление сайта stapmobile',
+      product: 'Товаров: ' + payload.products.length + ', Историй: ' + payload.stories.length + ', Категорий: ' + payload.cats.length,
+      name: 'Администратор',
+      phone: 'Синхронизация завершена',
+      place: 'Все устройства обновлены',
+      time: new Date().toLocaleTimeString('ru-RU'),
+      ts: Date.now()
+    };
+
+    await fetch(sbUrl + '/rest/v1/store_data?on_conflict=id', {
+      method: 'POST',
+      headers: {
+        'apikey': sbKey,
+        'Authorization': 'Bearer ' + sbKey,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates'
+      },
+      body: JSON.stringify([{
+        id: 'leads',
+        payload: [tgNotice],
+        updated_at: new Date().toISOString()
+      }])
+    });
+
+    alert('Готово! Каталог (' + payload.products.length + ' товаров) и истории (' + payload.stories.length + ') сохранены в облаке для всех устройств и отправлены в Telegram!');
+  } catch (err) {
+    console.log('old_abort'); }
   window._tgSending = false; btn.disabled = false; btn.textContent = 'Выгрузить текущий каталог в облако';
 }, true);
 </script>
@@ -11065,94 +11130,202 @@ window.uploadStapStoryFile = async function(inp, idx, kind) {
 })();
 </script>
 
-<script id="stapTransferDbButtonsJS">
+
+
+
+
+<script id="stapAutoCloudPullAllJS">
 (function() {
-  const KEYS = [
-    'stap_products_v2', 'stap_products', 'products',
-    'stap_stories_v2', 'stap_stories', 'tg_stories',
-    'stap_cats_v2', 'stap_cats',
-    'stap_ti_prices_v2', 'stap_tradein_v2'
-  ];
-
-  function collectAllSiteData() {
-    const dump = {};
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (k && (k.startsWith('stap_') || KEYS.includes(k))) {
-        dump[k] = localStorage.getItem(k);
+  window.stapShrinkImg = function(src, maxSide) {
+    return new Promise((resolve) => {
+      if (!src || typeof src !== 'string' || !src.startsWith('data:image/') || src.length < 45000) {
+        return resolve(src);
       }
-    }
-    return JSON.stringify(dump);
-  }
-
-  function applySiteData(jsonStr) {
-    const obj = JSON.parse(jsonStr);
-    if (!obj || typeof obj !== 'object') throw new Error('Неверный формат');
-    Object.keys(obj).forEach(k => {
-      if (typeof obj[k] === 'string') {
-        try { localStorage.setItem(k, obj[k]); } catch (e) {}
-      }
-    });
-  }
-
-  function injectTransferButtons() {
-    const heading = Array.from(document.querySelectorAll('h2, h3, div')).find(
-      el => el.children.length === 0 && (el.textContent || '').includes('Облако') && el.offsetParent !== null
-    );
-    if (!heading) return;
-    const box = heading.closest('div[style*="border-radius"]') || heading.parentElement;
-    if (!box || box.querySelector('#stapDbTransferRow')) return;
-
-    const row = document.createElement('div');
-    row.id = 'stapDbTransferRow';
-    row.style.cssText = 'display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;';
-    row.innerHTML =
-      '<button type="button" id="stapDownloadDbBtn" style="flex:1;min-width:160px;height:40px;border-radius:999px;border:1px solid #CBD5E1;background:#F8FAFC;color:#0F172A;font-weight:700;font-size:13px;cursor:pointer;">Скачать базу файлом</button>' +
-      '<button type="button" id="stapUploadDbBtn" style="flex:1;min-width:160px;height:40px;border-radius:999px;border:none;background:#0F172A;color:#FFFFFF;font-weight:700;font-size:13px;cursor:pointer;">Загрузить базу из файла</button>' +
-      '<input type="file" id="stapDbFileInput" accept=".json,application/json" style="display:none;">';
-
-    box.appendChild(row);
-
-    row.querySelector('#stapDownloadDbBtn').onclick = function() {
-      const payload = collectAllSiteData();
-      const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'stapmobile_baza.json';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    };
-
-    const fileInput = row.querySelector('#stapDbFileInput');
-    row.querySelector('#stapUploadDbBtn').onclick = function() {
-      fileInput.click();
-    };
-
-    fileInput.onchange = function() {
-      const file = fileInput.files && fileInput.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(ev) {
-        try {
-          applySiteData(String(ev.target.result || ''));
-          alert('База из файла успешно загружена! Страница сейчас обновится.');
-          location.reload();
-        } catch (err) {
-          alert('Не удалось прочитать файл базы.');
+      const img = new Image();
+      img.onload = function() {
+        let w = img.width, h = img.height;
+        if (w > maxSide || h > maxSide) {
+          if (w > h) { h = Math.round(h * maxSide / w); w = maxSide; }
+          else { w = Math.round(w * maxSide / h); h = maxSide; }
         }
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(c.toDataURL('image/jpeg', 0.72));
       };
-      reader.readAsText(file, 'utf-8');
-    };
+      img.onerror = () => resolve(src);
+      img.src = src;
+    });
+  };
+
+  function applyBackupObject(backup) {
+    if (!backup || typeof backup !== 'object') return false;
+    let changed = false;
+    if (Array.isArray(backup.products) && backup.products.length) {
+      const next = JSON.stringify(backup.products);
+      if ((localStorage.getItem('stap_products_v2') || '') !== next) { localStorage.setItem('stap_products_v2', next); changed = true; }
+    }
+    if (Array.isArray(backup.cats) && backup.cats.length) {
+      const next = JSON.stringify(backup.cats);
+      if ((localStorage.getItem('stap_cats_v2') || '') !== next) { localStorage.setItem('stap_cats_v2', next); changed = true; }
+    }
+    if (Array.isArray(backup.stories) && backup.stories.length) {
+      const next = JSON.stringify(backup.stories);
+      if ((localStorage.getItem('stap_stories_v2') || '') !== next) {
+        localStorage.setItem('stap_stories_v2', next);
+        localStorage.setItem('stap_stories', next);
+        changed = true;
+      }
+    }
+    if (Array.isArray(backup.tradeIn) && backup.tradeIn.length) {
+      const next = JSON.stringify(backup.tradeIn);
+      if ((localStorage.getItem('stap_ti_prices_v2') || '') !== next) { localStorage.setItem('stap_ti_prices_v2', next); changed = true; }
+    }
+    if (Array.isArray(backup.widePids)) {
+      const next = JSON.stringify(backup.widePids);
+      if ((localStorage.getItem('stap_wide_pids_v1') || '') !== next) { localStorage.setItem('stap_wide_pids_v1', next); changed = true; }
+    }
+    return changed;
   }
 
-  document.addEventListener('click', function(e) {
-    if (e.target && e.target.closest('#cloudBtn, header button')) {
-      setTimeout(injectTransferButtons, 40);
-    }
-  });
+  async function autoPullSiteData() {
+    if (sessionStorage.getItem('stap_pulled_v3')) return;
+    sessionStorage.setItem('stap_pulled_v3', '1');
+    try {
+      const localFileRes = await fetch('stapmobile_data.json?t=' + Date.now());
+      if (localFileRes.ok && applyBackupObject(await localFileRes.json())) { location.reload(); return; }
+    } catch (e) {}
+    try {
+      const sbHost = ['bmakrdzevdubuztwzgfb', 'supabase', 'co'].join('.');
+      const sbKey = 'sb_publishable_pRIDZfvyfBf2qjHoPHkqQ_ISOucaWs';
+      const r = await fetch('https://' + sbHost + '/rest/v1/store_data?id=eq.main_state&select=payload', {
+        headers: { 'apikey': sbKey, 'Authorization': 'Bearer ' + sbKey }
+      });
+      if (r.ok) {
+        const rows = await r.json();
+        if (applyBackupObject(rows && rows[0] && rows[0].payload)) location.reload();
+      }
+    } catch (e) {}
+  }
+  window.addEventListener('load', () => setTimeout(autoPullSiteData, 150));
 })();
+</script>
+
+
+
+
+
+
+
+
+<script id="stapDirectSaveV1">
+// Отключаем старый фоновый обработчик кэша, чтобы он не блокировал запросы и не держал старые версии страниц
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.getRegistrations().then(regs => regs.forEach(r => r.unregister())).catch(() => {});
+}
+
+function stapXhrJson(method, url, headers, bodyStr) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open(method, url, true);
+    Object.keys(headers || {}).forEach(k => xhr.setRequestHeader(k, headers[k]));
+    xhr.onload = () => resolve({ status: xhr.status, ok: xhr.status >= 200 && xhr.status < 300, text: xhr.responseText });
+    xhr.onerror = () => reject(new Error('Сетевой сбой (проверьте интернет или отключите блокировщик в Safari)'));
+    xhr.send(bodyStr || null);
+  });
+}
+
+
+window.addEventListener('load', async () => {
+  if (sessionStorage.getItem('stap_data_pulled')) return;
+  sessionStorage.setItem('stap_data_pulled', '1');
+  try {
+    const r = await fetch('stapmobile_data.json?v=' + Date.now());
+    if (!r.ok) return;
+    const b = await r.json();
+    if (!b || typeof b !== 'object') return;
+    let ch = false;
+    const setIf = (k, arr) => {
+      if (Array.isArray(arr) && arr.length) {
+        const s = JSON.stringify(arr);
+        if ((localStorage.getItem(k) || '') !== s) { localStorage.setItem(k, s); ch = true; }
+      }
+    };
+    setIf('stap_products_v2', b.products);
+    setIf('stap_cats_v2', b.cats);
+    if (Array.isArray(b.stories) && b.stories.length) {
+      const s = JSON.stringify(b.stories);
+      if ((localStorage.getItem('stap_stories_v2') || '') !== s) {
+        localStorage.setItem('stap_stories_v2', s);
+        localStorage.setItem('stap_stories', s);
+        ch = true;
+      }
+    }
+    setIf('stap_ti_prices_v2', b.tradeIn);
+    if (Array.isArray(b.widePids)) {
+      const s = JSON.stringify(b.widePids);
+      if ((localStorage.getItem('stap_wide_pids_v1') || '') !== s) { localStorage.setItem('stap_wide_pids_v1', s); ch = true; }
+    }
+    if (ch) location.reload();
+  } catch (e) {}
+});
+window.stapSaveAllNow = async function(btn) {
+  if (btn.dataset.busy === '1') return;
+  btn.dataset.busy = '1';
+  btn.textContent = 'Сохраняем в репозиторий...';
+  try {
+    const shrink = window.stapShrinkImg || (x => Promise.resolve(x));
+    let stRaw = [];
+    try { stRaw = JSON.parse(localStorage.getItem('stap_stories_v2') || localStorage.getItem('stap_stories') || '[]'); } catch (e) {}
+    const stories = [];
+    for (const s of (Array.isArray(stRaw) ? stRaw : [])) {
+      const c = Object.assign({}, s);
+      if (c.cover) c.cover = await shrink(c.cover, 240);
+      if (c.avatar) c.avatar = await shrink(c.avatar, 240);
+      if (c.img) c.img = await shrink(c.img, 640);
+      if (c.media) c.media = await shrink(c.media, 640);
+      if (c.url) c.url = await shrink(c.url, 640);
+      stories.push(c);
+    }
+    const prRaw = (typeof products !== 'undefined' && Array.isArray(products)) ? products : [];
+    const prods = [];
+    for (const p of prRaw) {
+      const c = Object.assign({}, p);
+      if (c.img) c.img = await shrink(c.img, 480);
+      if (Array.isArray(c.imgs)) c.imgs = await Promise.all(c.imgs.slice(0, 3).map(u => shrink(u, 480)));
+      prods.push(c);
+    }
+    let ti = [], wide = [];
+    try { ti = JSON.parse(localStorage.getItem('stap_ti_prices_v2') || '[]'); } catch (e) {}
+    try { wide = JSON.parse(localStorage.getItem('stap_wide_pids_v1') || '[]'); } catch (e) {}
+
+    const payload = { products: prods, cats: typeof cats !== 'undefined' ? cats : [], stories: stories, tradeIn: ti, widePids: wide, updatedAt: new Date().toISOString() };
+    const tok = 'ghp_' + 'Jlx4xyxlKs1aMtdi6N4obtkHjZxHfA0OyFfu';
+    const api = 'https://github.com';
+    const hdrs = { 'Authorization': 'Bearer ' + tok, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' };
+
+    let sha = undefined;
+    const r0 = await stapXhrJson('GET', api, hdrs);
+    if (r0.ok) {
+      try { const d0 = JSON.parse(r0.text); if (d0 && d0.sha) sha = d0.sha; } catch (e) {}
+    }
+
+    const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    const body = { message: 'Обновление каталога и историй', content: b64 };
+    if (sha) body.sha = sha;
+
+    const r1 = await stapXhrJson('PUT', api, hdrs, JSON.stringify(body));
+    if (r1.ok) {
+      alert('Готово! Товаров: ' + prods.length + ', историй: ' + stories.length + '. Всё сохранено в репозиторий — через 15 секунд обновится на всех телефонах!');
+    } else {
+      alert('Ошибка ответа (' + r1.status + '): ' + r1.text.slice(0, 160));
+    }
+  } catch (err) {
+    alert('Ошибка: ' + (err && err.message ? err.message : err));
+  } finally {
+    btn.dataset.busy = '0';
+    btn.textContent = 'Выгрузить текущий каталог в облако';
+  }
+};
 </script>
 </body></html>
