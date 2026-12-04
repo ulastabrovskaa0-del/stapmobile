@@ -11064,4 +11064,83 @@ window.uploadStapStoryFile = async function(inp, idx, kind) {
   }, true);
 })();
 </script>
+<script id="stapTransferDbButtonsJS">
+(function() {
+  const KEYS = [
+    'stap_products_v2', 'stap_products', 'products',
+    'stap_stories_v2', 'stap_stories', 'tg_stories',
+    'stap_cats_v2', 'stap_cats',
+    'stap_ti_prices_v2', 'stap_tradein_v2'
+  ];
+
+  function collectAllSiteData() {
+    const dump = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && (k.startsWith('stap_') || KEYS.includes(k))) {
+        dump[k] = localStorage.getItem(k);
+      }
+    }
+    return JSON.stringify(dump);
+  }
+
+  function applySiteData(jsonStr) {
+    const obj = JSON.parse(jsonStr);
+    if (!obj || typeof obj !== 'object') throw new Error('Неверный формат');
+    Object.keys(obj).forEach(k => {
+      if (typeof obj[k] === 'string') localStorage.setItem(k, obj[k]);
+    });
+  }
+
+  function injectTransferButtons() {
+    const heading = Array.from(document.querySelectorAll('h2, h3, div')).find(
+      el => el.children.length === 0 && (el.textContent || '').includes('Облако Supabase') && el.offsetParent !== null
+    );
+    if (!heading) return;
+    const box = heading.closest('div[style*="border-radius"]') || heading.parentElement;
+    if (!box || box.querySelector('#stapDbTransferRow')) return;
+
+    const row = document.createElement('div');
+    row.id = 'stapDbTransferRow';
+    row.style.cssText = 'display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;';
+    row.innerHTML =
+      '<button type="button" id="stapCopyDbBtn" style="flex:1;min-width:160px;height:40px;border-radius:999px;border:1px solid #CBD5E1;background:#F8FAFC;color:#0F172A;font-weight:700;font-size:13px;cursor:pointer;">Скопировать базу сайта</button>' +
+      '<button type="button" id="stapPasteDbBtn" style="flex:1;min-width:160px;height:40px;border-radius:999px;border:none;background:#0F172A;color:#FFFFFF;font-weight:700;font-size:13px;cursor:pointer;">Вставить базу на сайт</button>';
+
+    box.appendChild(row);
+
+    row.querySelector('#stapCopyDbBtn').onclick = async function() {
+      const payload = collectAllSiteData();
+      try {
+        await navigator.clipboard.writeText(payload);
+        alert('Вся база (товары, истории, категории и цены) скопирована в буфер обмена!');
+      } catch (e) {
+        prompt('Скопируйте этот код базы вручную:', payload);
+      }
+    };
+
+    row.querySelector('#stapPasteDbBtn').onclick = async function() {
+      let raw = '';
+      try { raw = await navigator.clipboard.readText(); } catch (e) {}
+      if (!raw || !raw.trim().startsWith('{')) {
+        raw = prompt('Вставьте сюда скопированный код базы:') || '';
+      }
+      if (!raw.trim()) return;
+      try {
+        applySiteData(raw.trim());
+        alert('База успешно загружена! Страница сейчас обновится.');
+        location.reload();
+      } catch (err) {
+        alert('Не удалось прочитать базу: проверьте, что скопировали весь текст.');
+      }
+    };
+  }
+
+  document.addEventListener('click', function(e) {
+    if (e.target && e.target.closest('#cloudBtn, header button')) {
+      setTimeout(injectTransferButtons, 40);
+    }
+  });
+})();
+</script>
 </body></html>
