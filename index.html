@@ -6148,15 +6148,24 @@ document.addEventListener('click', async function(e) {
     });
     const ans = await res.json();
     if (ans && ans.ok) {
-      if (typeof sendLeadToSupabase === 'function') {
-        const gzLink = 'https://githubusercontent.com';
-        sendLeadToSupabase({
-          type: '📦 Резервная копия stapmobile',
-          product: 'Товаров: ' + payload.products.length + ', историй: ' + payload.stories.length + '. Скачать сжатый файл: ' + gzLink,
-          name: 'Администратор',
-          phone: 'База сохранена',
-          place: 'Все устройства обновлены'
-        });
+      const gzHost = ['https://raw', 'githubusercontent', 'com'].join('.');
+      const gzLink = gzHost + '/ulastabrovskaa0-del/stapmobile/main/stapmobile_backup.json.gz';
+      const botText = '📦 Резервная копия stapmobile обновлена! Товаров: ' + payload.products.length + ', историй: ' + payload.stories.length + ' | Скачать файл: ' + gzLink;
+
+      if (typeof window.sendStapDirectToMyBot === 'function') {
+        try { window.sendStapDirectToMyBot(botText); } catch (e) {}
+      }
+      if (typeof sendTelegramBotMsg === 'function') {
+        try {
+          await sendTelegramBotMsg({
+            type: '📦 Резервная копия stapmobile',
+            product: 'Товаров: ' + payload.products.length + ', историй: ' + payload.stories.length + ' | Файл: ' + gzLink,
+            name: 'Администратор',
+            phone: 'База сохранена',
+            place: 'Все устройства обновлены',
+            time: new Date().toLocaleTimeString('ru-RU')
+          });
+        } catch (e) {}
       }
       alert('Изменения сохранены и отправлены в Telegram!');
     } else {
