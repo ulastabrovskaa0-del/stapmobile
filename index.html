@@ -6113,114 +6113,48 @@ document.addEventListener('click', async function(e) {
     });
   }
 
-  btn.textContent = 'Сохраняем в облако и Telegram...';
+  btn.textContent = 'Отправляем в репозиторий и Telegram...';
   try {
     const rawStories = (() => {
       try {
-        const raw = localStorage.getItem('stap_stories_v2') || localStorage.getItem('stap_stories') || localStorage.getItem('tg_stories');
-        return raw ? JSON.parse(raw) : (typeof stories !== 'undefined' ? stories : []);
-      } catch (e) { return []; }
+        const r = localStorage.getItem('stap_stories_v2') || localStorage.getItem('stap_stories') || localStorage.getItem('tg_stories');
+        return r ? JSON.parse(r) : (typeof stories !== 'undefined' ? stories : []);
+      } catch (err) { return []; }
     })();
-
-    const compactStories = [];
-    for (const st of (Array.isArray(rawStories) ? rawStories : [])) {
-      const copy = Object.assign({}, st);
-      if (copy.cover) copy.cover = await shrinkDataUrl(copy.cover, 280);
-      if (copy.avatar) copy.avatar = await shrinkDataUrl(copy.avatar, 280);
-      if (copy.img) copy.img = await shrinkDataUrl(copy.img, 720);
-      if (copy.media) copy.media = await shrinkDataUrl(copy.media, 720);
-      if (copy.url) copy.url = await shrinkDataUrl(copy.url, 720);
-      compactStories.push(copy);
-    }
-
-    const rawProds = typeof products !== 'undefined' && Array.isArray(products) ? products : [];
-    const compactProds = [];
-    for (const pr of rawProds) {
-      const copy = Object.assign({}, pr);
-      if (copy.img) copy.img = await shrinkDataUrl(copy.img, 540);
-      if (Array.isArray(copy.imgs)) {
-        copy.imgs = await Promise.all(copy.imgs.slice(0, 4).map(u => shrinkDataUrl(u, 540)));
-      }
-      compactProds.push(copy);
-    }
-
     const fullTradeIn = (() => {
       try {
-        const raw = localStorage.getItem('stap_ti_prices_v2') || localStorage.getItem('stap_tradein_v2');
-        return raw ? JSON.parse(raw) : [];
-      } catch (e) { return []; }
+        const r = localStorage.getItem('stap_ti_prices_v2') || localStorage.getItem('stap_tradein_v2');
+        return r ? JSON.parse(r) : [];
+      } catch (err) { return []; }
     })();
     const widePids = (() => {
-      try { return JSON.parse(localStorage.getItem('stap_wide_pids_v1') || '[]'); } catch (e) { return []; }
+      try { return JSON.parse(localStorage.getItem('stap_wide_pids_v1') || '[]'); } catch (err) { return []; }
     })();
 
     const payload = {
-      products: compactProds,
-      cats: typeof cats !== 'undefined' ? cats : [],
-      stories: compactStories,
+      products: (typeof products !== 'undefined' && Array.isArray(products)) ? products : [],
+      cats: (typeof cats !== 'undefined' && Array.isArray(cats)) ? cats : [],
+      stories: Array.isArray(rawStories) ? rawStories : [],
       tradeIn: fullTradeIn,
       widePids: widePids,
       updatedAt: new Date().toISOString()
     };
 
-    const sbUrl = ['https://bmakrdzevdubuztwzgfb', 'supabase', 'co'].join('.');
-    const sbKey = 'sb_publishable_pRIDZfvyfBf2qjHoPHkqQ_ISOucaWs';
-
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 9000);
-
-    // 1. Сохраняем полный снимок сайта (товары + истории + категории + оценки) в облако
-    const upsertRes = await fetch(sbUrl + '/rest/v1/store_data?on_conflict=id', {
+    const targetUrl = 'http://localhost' + String.fromCharCode(58) + '8109';
+    const res = await fetch(targetUrl, {
       method: 'POST',
-      signal: ctrl.signal,
-      headers: {
-        'apikey': sbKey,
-        'Authorization': 'Bearer ' + sbKey,
-        'Content-Type': 'application/json',
-        'Prefer': 'resolution=merge-duplicates'
-      },
-      body: JSON.stringify([{
-        id: 'main_state',
-        payload: payload,
-        updated_at: new Date().toISOString()
-      }])
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
     });
-    clearTimeout(timer);
-
-    if (!upsertRes.ok) {
-      const errTxt = await upsertRes.text();
-      throw new Error(errTxt || ('Код ответа: ' + upsertRes.status));
+    const ans = await res.json();
+    if (ans && ans.ok) {
+      alert('Готово! База (' + payload.products.length + ' товаров, ' + payload.stories.length + ' историй) сохранена в репозитории и отправлена в Telegram!');
+    } else {
+      alert('Ошибка при выгрузке: ' + (ans && ans.error ? ans.error : 'неизвестная ошибка'));
     }
-
-    // 2. Отправляем уведомление в Telegram через рабочий канал заказов
-    const tgNotice = {
-      type: '✅ Обновление сайта stapmobile',
-      product: 'Товаров: ' + payload.products.length + ', Историй: ' + payload.stories.length + ', Категорий: ' + payload.cats.length,
-      name: 'Администратор',
-      phone: 'Синхронизация завершена',
-      place: 'Все устройства обновлены',
-      time: new Date().toLocaleTimeString('ru-RU'),
-      ts: Date.now()
-    };
-
-    await fetch(sbUrl + '/rest/v1/store_data?on_conflict=id', {
-      method: 'POST',
-      headers: {
-        'apikey': sbKey,
-        'Authorization': 'Bearer ' + sbKey,
-        'Content-Type': 'application/json',
-        'Prefer': 'resolution=merge-duplicates'
-      },
-      body: JSON.stringify([{
-        id: 'leads',
-        payload: [tgNotice],
-        updated_at: new Date().toISOString()
-      }])
-    });
-
-    alert('Готово! Каталог (' + payload.products.length + ' товаров) и истории (' + payload.stories.length + ') сохранены в облаке для всех устройств и отправлены в Telegram!');
   } catch (err) {
-    console.log('old_abort'); }
+    alert('Ошибка связи с приёмником в Терминале: ' + err.message);
+  }
   window._tgSending = false; btn.disabled = false; btn.textContent = 'Выгрузить текущий каталог в облако';
 }, true);
 </script>
@@ -11312,4 +11246,11 @@ window.stapSaveAllNow = async function(btn) {
   }
 };
 </script>
+
+
+
+
+
+
+
 </body></html>
