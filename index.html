@@ -6117,7 +6117,7 @@ document.addEventListener('click', async function(e) {
   try {
     const rawStories = (() => {
       try {
-        const r = localStorage.getItem('stap_stories_v2') || localStorage.getItem('stap_stories') || localStorage.getItem('tg_stories');
+        const r = localStorage.getItem('stap_stories_v1') || localStorage.getItem('stap_stories_v2') || localStorage.getItem('stap_stories') || localStorage.getItem('tg_stories');
         return r ? JSON.parse(r) : (typeof stories !== 'undefined' ? stories : []);
       } catch (err) { return []; }
     })();
@@ -6132,7 +6132,7 @@ document.addEventListener('click', async function(e) {
     })();
 
     const payload = {
-      products: (typeof products !== 'undefined' && Array.isArray(products)) ? products : [],
+      products: (() => { try { const p = JSON.parse(localStorage.getItem('stap_products_v3') || 'null'); return (Array.isArray(p) && p.length) ? p : ((typeof products !== 'undefined' && Array.isArray(products)) ? products : []); } catch(e) { return typeof products !== 'undefined' ? products : []; } })(),
       cats: (typeof cats !== 'undefined' && Array.isArray(cats)) ? cats : [],
       stories: Array.isArray(rawStories) ? rawStories : [],
       tradeIn: fullTradeIn,
@@ -11105,7 +11105,7 @@ window.uploadStapStoryFile = async function(inp, idx, kind) {
     }
     if (Array.isArray(backup.stories) && backup.stories.length) {
       const next = JSON.stringify(backup.stories);
-      if ((localStorage.getItem('stap_stories_v2') || '') !== next) {
+      if ((localStorage.getItem('stap_stories_v1') || localStorage.getItem('stap_stories_v2') || '') !== next) {
         localStorage.setItem('stap_stories_v2', next);
         localStorage.setItem('stap_stories', next);
         changed = true;
@@ -11189,7 +11189,7 @@ window.addEventListener('load', async () => {
     setIf('stap_cats_v2', b.cats);
     if (Array.isArray(b.stories) && b.stories.length) {
       const s = JSON.stringify(b.stories);
-      if ((localStorage.getItem('stap_stories_v2') || '') !== s) {
+      if ((localStorage.getItem('stap_stories_v1') || localStorage.getItem('stap_stories_v2') || '') !== s) {
         localStorage.setItem('stap_stories_v2', s);
         localStorage.setItem('stap_stories', s);
         ch = true;
@@ -11253,6 +11253,8 @@ window.stapSaveAllNow = async function(btn) {
 
 
 
+
+
 <script id="stapLoadRepoJsonJS">
 (function() {
   async function loadPublishedData() {
@@ -11262,18 +11264,20 @@ window.stapSaveAllNow = async function(btn) {
       const data = await res.json();
       if (!data || typeof data !== 'object') return;
 
-      const prevStamp = localStorage.getItem('stap_repo_updated_at') || '';
+      const prevStamp = localStorage.getItem('stap_repo_v3_stamp') || '';
       if (data.updatedAt && data.updatedAt === prevStamp) return;
 
       if (Array.isArray(data.products) && data.products.length) {
+        localStorage.setItem('stap_products_v3', JSON.stringify(data.products));
         localStorage.setItem('stap_products_v2', JSON.stringify(data.products));
       }
       if (Array.isArray(data.cats) && data.cats.length) {
         localStorage.setItem('stap_cats_v2', JSON.stringify(data.cats));
+        localStorage.setItem('stap_cats_v1', JSON.stringify(data.cats));
       }
       if (Array.isArray(data.stories) && data.stories.length) {
+        localStorage.setItem('stap_stories_v1', JSON.stringify(data.stories));
         localStorage.setItem('stap_stories_v2', JSON.stringify(data.stories));
-        localStorage.setItem('stap_stories', JSON.stringify(data.stories));
       }
       if (Array.isArray(data.tradeIn) && data.tradeIn.length) {
         localStorage.setItem('stap_ti_prices_v2', JSON.stringify(data.tradeIn));
@@ -11282,15 +11286,13 @@ window.stapSaveAllNow = async function(btn) {
         localStorage.setItem('stap_wide_pids_v1', JSON.stringify(data.widePids));
       }
       if (data.updatedAt) {
-        localStorage.setItem('stap_repo_updated_at', data.updatedAt);
+        localStorage.setItem('stap_repo_v3_stamp', data.updatedAt);
       }
       location.reload();
     } catch (e) {}
   }
 
-  if (location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
-    window.addEventListener('load', loadPublishedData);
-  }
+  window.addEventListener('load', loadPublishedData);
 })();
 </script>
 </body></html>
