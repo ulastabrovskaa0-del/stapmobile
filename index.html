@@ -6148,6 +6148,16 @@ document.addEventListener('click', async function(e) {
     });
     const ans = await res.json();
     if (ans && ans.ok) {
+      if (typeof sendLeadToSupabase === 'function') {
+        const gzLink = 'https://githubusercontent.com';
+        sendLeadToSupabase({
+          type: '📦 Резервная копия stapmobile',
+          product: 'Товаров: ' + payload.products.length + ', историй: ' + payload.stories.length + '. Скачать сжатый файл: ' + gzLink,
+          name: 'Администратор',
+          phone: 'База сохранена',
+          place: 'Все устройства обновлены'
+        });
+      }
       alert('Изменения сохранены и отправлены в Telegram!');
     } else {
       alert('Ошибка при выгрузке: ' + (ans && ans.error ? ans.error : 'неизвестная ошибка'));
