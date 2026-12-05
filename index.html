@@ -11273,34 +11273,18 @@ window.stapSaveAllNow = async function(btn) {
   if (btn.dataset.busy === '1') return;
   btn.dataset.busy = '1';
   btn.textContent = 'Сохраняем в репозиторий...';
-  try {
-    const shrink = window.stapShrinkImg || (x => Promise.resolve(x));
-    let stRaw = [];
-    try { stRaw = JSON.parse(localStorage.getItem('stap_stories_v2') || localStorage.getItem('stap_stories') || '[]'); } catch (e) {}
-    const stories = [];
-    for (const s of (Array.isArray(stRaw) ? stRaw : [])) {
-      const c = Object.assign({}, s);
-      if (c.cover) c.cover = await shrink(c.cover, 240);
-      if (c.avatar) c.avatar = await shrink(c.avatar, 240);
-      if (c.img) c.img = await shrink(c.img, 640);
-      if (c.media) c.media = await shrink(c.media, 640);
-      if (c.url) c.url = await shrink(c.url, 640);
-      stories.push(c);
-    }
-    const prRaw = (typeof products !== 'undefined' && Array.isArray(products)) ? products : [];
-    const prods = [];
-    for (const p of prRaw) {
-      const c = Object.assign({}, p);
-      if (c.img) c.img = await shrink(c.img, 480);
-      if (Array.isArray(c.imgs)) c.imgs = await Promise.all(c.imgs.slice(0, 3).map(u => shrink(u, 480)));
-      prods.push(c);
-    }
-    let ti = [], wide = [];
-    try { ti = JSON.parse(localStorage.getItem('stap_ti_prices_v2') || '[]'); } catch (e) {}
-    try { wide = JSON.parse(localStorage.getItem('stap_wide_pids_v1') || '[]'); } catch (e) {}
-
-    const payload = { products: prods, cats: typeof cats !== 'undefined' ? cats : [], stories: stories, tradeIn: ti, widePids: wide, updatedAt: new Date().toISOString() };
-    let tok = localStorage.getItem('stap_gh_token') || ''; if (!tok) { tok = (prompt('Вставьте новый ключ доступа (ghp_...) — он сохранится только в вашем браузере:') || '').trim(); if (!tok) { btn.dataset.busy='0'; btn.textContent='Выгрузить текущий каталог в облако'; return; } localStorage.setItem('stap_gh_token', tok); }
+  const jsonText = JSON.stringify(payload);
+  const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
+  const dlUrl = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = dlUrl;
+  a.download = 'stapmobile_data.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(dlUrl);
+  alert('Файл stapmobile_data.json сохранён в «Загрузки» (' + payload.products.length + ' товаров, ' + payload.stories.length + ' историй). Теперь запустите команду отправки в Терминале!');
+  btn.dataset.busy='0'; btn.textContent='Выгрузить текущий каталог в облако'; return; } localStorage.setItem('stap_gh_token', tok); }
     const api = 'https://github.com';
     const hdrs = { 'Authorization': 'Bearer ' + tok, 'Accept': 'application/vnd.github+json', 'Content-Type': 'application/json' };
 
