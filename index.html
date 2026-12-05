@@ -1,4 +1,120 @@
 <!DOCTYPE html><html lang="ru"><head>
+<script id="stapCleanCloudSyncJS">
+(function() {
+  async function pullRepoData() {
+    if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') return;
+    try {
+      const res = await fetch('stapmobile_data.json?v=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data || typeof data !== 'object') return;
+      const prev = localStorage.getItem('stap_repo_v4_stamp') || '';
+      if (data.updatedAt && data.updatedAt === prev) return;
+      if (Array.isArray(data.products) && data.products.length) {
+        localStorage.setItem('stap_products', JSON.stringify(data.products));
+        localStorage.setItem('stap_products_v2', JSON.stringify(data.products));
+        localStorage.setItem('stap_products_v3', JSON.stringify(data.products));
+      }
+      if (Array.isArray(data.cats) && data.cats.length) {
+        localStorage.setItem('stap_cats_v1', JSON.stringify(data.cats));
+        localStorage.setItem('stap_cats_v2', JSON.stringify(data.cats));
+      }
+      if (Array.isArray(data.stories) && data.stories.length) {
+        localStorage.setItem('stap_stories_v1', JSON.stringify(data.stories));
+        localStorage.setItem('stap_stories_v2', JSON.stringify(data.stories));
+      }
+      if (Array.isArray(data.tradeIn) && data.tradeIn.length) {
+        localStorage.setItem('stap_ti_prices_v2', JSON.stringify(data.tradeIn));
+      }
+      if (Array.isArray(data.widePids)) {
+        localStorage.setItem('stap_wide_pids_v1', JSON.stringify(data.widePids));
+      }
+      if (data.updatedAt) localStorage.setItem('stap_repo_v4_stamp', data.updatedAt);
+      location.reload();
+    } catch (e) {}
+  }
+  window.addEventListener('load', pullRepoData);
+
+  window.runStapCleanSync = async function(btn) {
+    const oldLabel = 'Выгрузить текущий каталог в облако';
+    btn.disabled = true;
+    btn.textContent = 'Сохраняем и отправляем в Telegram...';
+
+    try {
+      const freshProds = (() => {
+        try {
+          for (const k of ['stap_products', 'stap_products_v3', 'stap_products_v2']) {
+            const arr = JSON.parse(localStorage.getItem(k) || 'null');
+            if (Array.isArray(arr) && arr.length) return arr;
+          }
+          return (typeof products !== 'undefined' && Array.isArray(products)) ? products : [];
+        } catch (err) { return []; }
+      })();
+
+      const freshStories = (() => {
+        try {
+          for (const k of ['stap_stories_v1', 'stap_stories_v2', 'stap_stories', 'tg_stories']) {
+            const arr = JSON.parse(localStorage.getItem(k) || 'null');
+            if (Array.isArray(arr) && arr.length) return arr;
+          }
+          return (typeof stories !== 'undefined' && Array.isArray(stories)) ? stories : [];
+        } catch (err) { return []; }
+      })();
+
+      const freshCats = (() => {
+        try {
+          for (const k of ['stap_cats_v2', 'stap_cats_v1']) {
+            const arr = JSON.parse(localStorage.getItem(k) || 'null');
+            if (Array.isArray(arr) && arr.length) return arr;
+          }
+          return (typeof cats !== 'undefined' && Array.isArray(cats)) ? cats : [];
+        } catch (err) { return []; }
+      })();
+
+      const fullTradeIn = (() => {
+        try {
+          const r = localStorage.getItem('stap_ti_prices_v2') || localStorage.getItem('stap_tradein_v2');
+          return r ? JSON.parse(r) : [];
+        } catch (err) { return []; }
+      })();
+
+      const widePids = (() => {
+        try { return JSON.parse(localStorage.getItem('stap_wide_pids_v1') || '[]'); } catch (err) { return []; }
+      })();
+
+      const payload = {
+        products: freshProds,
+        cats: freshCats,
+        stories: freshStories,
+        tradeIn: fullTradeIn,
+        widePids: widePids,
+        updatedAt: new Date().toISOString()
+      };
+
+      const recvUrl = 'http://127.0.0.1' + String.fromCharCode(58) + '8112';
+      const res = await fetch(recvUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const ans = await res.json();
+      if (ans && ans.ok) {
+        alert('Изменения сохранены и отправлены в Telegram!');
+      } else {
+        alert('Ошибка: ' + (ans && ans.error ? ans.error : 'не удалось сохранить'));
+      }
+    } catch (err) {
+      alert('Ошибка при отправке: ' + (err && err.message ? err.message : err));
+    } finally {
+      window._tgSending = false;
+      btn.disabled = false;
+      btn.textContent = oldLabel;
+    }
+  };
+})();
+</script>
+
+
 <style id="stapInstantLightThemeHead">
   html, body {
     background: #F4F5F7 !important;
@@ -6113,67 +6229,115 @@ document.addEventListener('click', async function(e) {
     });
   }
 
-  btn.textContent = 'Отправляем в репозиторий и Telegram...';
+  if (typeof window.runStapCleanSync === 'function') { return window.runStapCleanSync(btn); }
+  btn.textContent = 'Сохраняем в облако и Telegram...';
   try {
     const rawStories = (() => {
       try {
-        const r = localStorage.getItem('stap_stories_v1') || localStorage.getItem('stap_stories_v2') || localStorage.getItem('stap_stories') || localStorage.getItem('tg_stories');
-        return r ? JSON.parse(r) : (typeof stories !== 'undefined' ? stories : []);
-      } catch (err) { return []; }
+        const raw = localStorage.getItem('stap_stories_v2') || localStorage.getItem('stap_stories') || localStorage.getItem('tg_stories');
+        return raw ? JSON.parse(raw) : (typeof stories !== 'undefined' ? stories : []);
+      } catch (e) { return []; }
     })();
+
+    const compactStories = [];
+    for (const st of (Array.isArray(rawStories) ? rawStories : [])) {
+      const copy = Object.assign({}, st);
+      if (copy.cover) copy.cover = await shrinkDataUrl(copy.cover, 280);
+      if (copy.avatar) copy.avatar = await shrinkDataUrl(copy.avatar, 280);
+      if (copy.img) copy.img = await shrinkDataUrl(copy.img, 720);
+      if (copy.media) copy.media = await shrinkDataUrl(copy.media, 720);
+      if (copy.url) copy.url = await shrinkDataUrl(copy.url, 720);
+      compactStories.push(copy);
+    }
+
+    const rawProds = typeof products !== 'undefined' && Array.isArray(products) ? products : [];
+    const compactProds = [];
+    for (const pr of rawProds) {
+      const copy = Object.assign({}, pr);
+      if (copy.img) copy.img = await shrinkDataUrl(copy.img, 540);
+      if (Array.isArray(copy.imgs)) {
+        copy.imgs = await Promise.all(copy.imgs.slice(0, 4).map(u => shrinkDataUrl(u, 540)));
+      }
+      compactProds.push(copy);
+    }
+
     const fullTradeIn = (() => {
       try {
-        const r = localStorage.getItem('stap_ti_prices_v2') || localStorage.getItem('stap_tradein_v2');
-        return r ? JSON.parse(r) : [];
-      } catch (err) { return []; }
+        const raw = localStorage.getItem('stap_ti_prices_v2') || localStorage.getItem('stap_tradein_v2');
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) { return []; }
     })();
     const widePids = (() => {
-      try { return JSON.parse(localStorage.getItem('stap_wide_pids_v1') || '[]'); } catch (err) { return []; }
+      try { return JSON.parse(localStorage.getItem('stap_wide_pids_v1') || '[]'); } catch (e) { return []; }
     })();
 
     const payload = {
-      products: (() => { try { const p1 = JSON.parse(localStorage.getItem('stap_products') || 'null'); if (Array.isArray(p1) && p1.length) return p1; const p3 = JSON.parse(localStorage.getItem('stap_products_v3') || 'null'); if (Array.isArray(p3) && p3.length) return p3; const p2 = JSON.parse(localStorage.getItem('stap_products_v2') || 'null'); return Array.isArray(p2) ? p2 : []; } catch(e) { return []; } })(),
-      cats: (typeof cats !== 'undefined' && Array.isArray(cats)) ? cats : [],
-      stories: (typeof stories !== 'undefined' && Array.isArray(stories) && stories.length) ? stories : (Array.isArray(rawStories) ? rawStories : []),
+      products: compactProds,
+      cats: typeof cats !== 'undefined' ? cats : [],
+      stories: compactStories,
       tradeIn: fullTradeIn,
       widePids: widePids,
       updatedAt: new Date().toISOString()
     };
 
-    const targetUrl = 'http://localhost' + String.fromCharCode(58) + '8109';
-    const res = await fetch(targetUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    const ans = await res.json();
-    if (ans && ans.ok) {
-      const gzHost = ['https://raw', 'githubusercontent', 'com'].join('.');
-      const gzLink = gzHost + '/ulastabrovskaa0-del/stapmobile/main/stapmobile_backup.json.gz';
-      const botText = '📦 Резервная копия stapmobile обновлена! Товаров: ' + payload.products.length + ', историй: ' + payload.stories.length + ' | Скачать файл: ' + gzLink;
+    const sbUrl = ['https://bmakrdzevdubuztwzgfb', 'supabase', 'co'].join('.');
+    const sbKey = 'sb_publishable_pRIDZfvyfBf2qjHoPHkqQ_ISOucaWs';
 
-      if (typeof window.sendStapDirectToMyBot === 'function') {
-        try { window.sendStapDirectToMyBot(botText); } catch (e) {}
-      }
-      if (typeof sendTelegramBotMsg === 'function') {
-        try {
-          await sendTelegramBotMsg({
-            type: '📦 Резервная копия stapmobile',
-            product: 'Товаров: ' + payload.products.length + ', историй: ' + payload.stories.length + ' | Файл: ' + gzLink,
-            name: 'Администратор',
-            phone: 'База сохранена',
-            place: 'Все устройства обновлены',
-            time: new Date().toLocaleTimeString('ru-RU')
-          });
-        } catch (e) {}
-      }
-      alert('Изменения сохранены и отправлены в Telegram!');
-    } else {
-      alert('Ошибка при выгрузке: ' + (ans && ans.error ? ans.error : 'неизвестная ошибка'));
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 9000);
+
+    // 1. Сохраняем полный снимок сайта (товары + истории + категории + оценки) в облако
+    const upsertRes = await fetch(sbUrl + '/rest/v1/store_data?on_conflict=id', {
+      method: 'POST',
+      signal: ctrl.signal,
+      headers: {
+        'apikey': sbKey,
+        'Authorization': 'Bearer ' + sbKey,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates'
+      },
+      body: JSON.stringify([{
+        id: 'main_state',
+        payload: payload,
+        updated_at: new Date().toISOString()
+      }])
+    });
+    clearTimeout(timer);
+
+    if (!upsertRes.ok) {
+      const errTxt = await upsertRes.text();
+      throw new Error(errTxt || ('Код ответа: ' + upsertRes.status));
     }
+
+    // 2. Отправляем уведомление в Telegram через рабочий канал заказов
+    const tgNotice = {
+      type: '✅ Обновление сайта stapmobile',
+      product: 'Товаров: ' + payload.products.length + ', Историй: ' + payload.stories.length + ', Категорий: ' + payload.cats.length,
+      name: 'Администратор',
+      phone: 'Синхронизация завершена',
+      place: 'Все устройства обновлены',
+      time: new Date().toLocaleTimeString('ru-RU'),
+      ts: Date.now()
+    };
+
+    await fetch(sbUrl + '/rest/v1/store_data?on_conflict=id', {
+      method: 'POST',
+      headers: {
+        'apikey': sbKey,
+        'Authorization': 'Bearer ' + sbKey,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates'
+      },
+      body: JSON.stringify([{
+        id: 'leads',
+        payload: [tgNotice],
+        updated_at: new Date().toISOString()
+      }])
+    });
+
+    alert('Готово! Каталог (' + payload.products.length + ' товаров) и истории (' + payload.stories.length + ') сохранены в облаке для всех устройств и отправлены в Telegram!');
   } catch (err) {
-    alert('Ошибка связи с приёмником в Терминале: ' + err.message);
-  }
+    console.log('old_abort'); }
   window._tgSending = false; btn.disabled = false; btn.textContent = 'Выгрузить текущий каталог в облако';
 }, true);
 </script>
@@ -11124,7 +11288,7 @@ window.uploadStapStoryFile = async function(inp, idx, kind) {
     }
     if (Array.isArray(backup.stories) && backup.stories.length) {
       const next = JSON.stringify(backup.stories);
-      if ((localStorage.getItem('stap_stories_v1') || localStorage.getItem('stap_stories_v2') || '') !== next) {
+      if ((localStorage.getItem('stap_stories_v2') || '') !== next) {
         localStorage.setItem('stap_stories_v2', next);
         localStorage.setItem('stap_stories', next);
         changed = true;
@@ -11208,7 +11372,7 @@ window.addEventListener('load', async () => {
     setIf('stap_cats_v2', b.cats);
     if (Array.isArray(b.stories) && b.stories.length) {
       const s = JSON.stringify(b.stories);
-      if ((localStorage.getItem('stap_stories_v1') || localStorage.getItem('stap_stories_v2') || '') !== s) {
+      if ((localStorage.getItem('stap_stories_v2') || '') !== s) {
         localStorage.setItem('stap_stories_v2', s);
         localStorage.setItem('stap_stories', s);
         ch = true;
@@ -11270,48 +11434,66 @@ window.stapSaveAllNow = async function(btn) {
 
 
 
-
-
-
-
-<script id="stapLoadRepoJsonJS">
+<script id="stapDirectExportJsonJS">
 (function() {
-  async function loadPublishedData() {
+  document.addEventListener('click', async function(e) {
+    const btn = e.target && e.target.closest('button');
+    if (!btn) return;
+    if (!(btn.textContent || '').includes('Выгрузить текущий каталог в облако')) return;
+
+    e.preventDefault();
+    e.stopImmediatePropagation();
+
+    const oldText = btn.textContent;
+    btn.textContent = 'Отправляем в репозиторий и Telegram...';
+    btn.disabled = true;
+
     try {
-      const res = await fetch('stapmobile_data.json?v=' + Date.now(), { cache: 'no-store' });
-      if (!res.ok) return;
-      const data = await res.json();
-      if (!data || typeof data !== 'object') return;
+      const rawStories = (() => {
+        try {
+          const r = localStorage.getItem('stap_stories_v2') || localStorage.getItem('stap_stories') || localStorage.getItem('tg_stories');
+          return r ? JSON.parse(r) : (typeof stories !== 'undefined' ? stories : []);
+        } catch (err) { return []; }
+      })();
+      const fullTradeIn = (() => {
+        try {
+          const r = localStorage.getItem('stap_ti_prices_v2') || localStorage.getItem('stap_tradein_v2');
+          return r ? JSON.parse(r) : [];
+        } catch (err) { return []; }
+      })();
+      const widePids = (() => {
+        try { return JSON.parse(localStorage.getItem('stap_wide_pids_v1') || '[]'); } catch (err) { return []; }
+      })();
 
-      const prevStamp = localStorage.getItem('stap_repo_v3_stamp') || '';
-      if (data.updatedAt && data.updatedAt === prevStamp) return;
+      const payload = {
+        products: (typeof products !== 'undefined' && Array.isArray(products)) ? products : [],
+        cats: (typeof cats !== 'undefined' && Array.isArray(cats)) ? cats : [],
+        stories: Array.isArray(rawStories) ? rawStories : [],
+        tradeIn: fullTradeIn,
+        widePids: widePids,
+        updatedAt: new Date().toISOString()
+      };
 
-      if (Array.isArray(data.products) && data.products.length) {
-        localStorage.setItem('stap_products', JSON.stringify(data.products)); localStorage.setItem('stap_products_v3', JSON.stringify(data.products));
-        localStorage.setItem('stap_products_v2', JSON.stringify(data.products));
+      const targetUrl = 'http://127.0.0.1' + String.fromCharCode(58) + '8105';
+      const res = await fetch(targetUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const ans = await res.json();
+      if (ans && ans.ok) {
+        alert('Готово! База (' + payload.products.length + ' товаров, ' + payload.stories.length + ' историй) сохранена в репозитории и отправлена в Telegram!');
+      } else {
+        alert('Ошибка при выгрузке: ' + (ans && ans.error ? ans.error : 'неизвестная ошибка'));
       }
-      if (Array.isArray(data.cats) && data.cats.length) {
-        localStorage.setItem('stap_cats_v2', JSON.stringify(data.cats));
-        localStorage.setItem('stap_cats_v1', JSON.stringify(data.cats));
-      }
-      if (Array.isArray(data.stories) && data.stories.length) {
-        localStorage.setItem('stap_stories_v1', JSON.stringify(data.stories));
-        localStorage.setItem('stap_stories_v2', JSON.stringify(data.stories));
-      }
-      if (Array.isArray(data.tradeIn) && data.tradeIn.length) {
-        localStorage.setItem('stap_ti_prices_v2', JSON.stringify(data.tradeIn));
-      }
-      if (Array.isArray(data.widePids)) {
-        localStorage.setItem('stap_wide_pids_v1', JSON.stringify(data.widePids));
-      }
-      if (data.updatedAt) {
-        localStorage.setItem('stap_repo_v3_stamp', data.updatedAt);
-      }
-      location.reload();
-    } catch (e) {}
-  }
-
-  if (location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') { window.addEventListener('load', loadPublishedData); }
+    } catch (err) {
+      alert('Не удалось связаться с приёмником в Терминале: ' + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = oldText;
+    }
+  }, true);
 })();
 </script>
+
 </body></html>
