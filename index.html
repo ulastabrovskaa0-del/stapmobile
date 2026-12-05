@@ -6132,7 +6132,7 @@ document.addEventListener('click', async function(e) {
     })();
 
     const payload = {
-      products: (typeof products !== 'undefined' && Array.isArray(products) && products.length) ? products : JSON.parse(localStorage.getItem('stap_products_v3') || '[]'),
+      products: (() => { try { if (typeof products !== 'undefined' && Array.isArray(products) && products.length) return products; const p3 = JSON.parse(localStorage.getItem('stap_products_v3') || 'null'); if (Array.isArray(p3) && p3.length) return p3; const p2 = JSON.parse(localStorage.getItem('stap_products_v2') || 'null'); return Array.isArray(p2) ? p2 : []; } catch(e) { return []; } })(),
       cats: (typeof cats !== 'undefined' && Array.isArray(cats)) ? cats : [],
       stories: (typeof stories !== 'undefined' && Array.isArray(stories) && stories.length) ? stories : (Array.isArray(rawStories) ? rawStories : []),
       tradeIn: fullTradeIn,
@@ -6148,7 +6148,7 @@ document.addEventListener('click', async function(e) {
     });
     const ans = await res.json();
     if (ans && ans.ok) {
-      alert('Готово! База (' + payload.products.length + ' товаров, ' + payload.stories.length + ' историй) сохранена в репозитории и отправлена в Telegram!');
+      alert('Изменения сохранены и отправлены в Telegram!');
     } else {
       alert('Ошибка при выгрузке: ' + (ans && ans.error ? ans.error : 'неизвестная ошибка'));
     }
