@@ -11253,4 +11253,44 @@ window.stapSaveAllNow = async function(btn) {
 
 
 
+<script id="stapLoadRepoJsonJS">
+(function() {
+  async function loadPublishedData() {
+    try {
+      const res = await fetch('stapmobile_data.json?v=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data || typeof data !== 'object') return;
+
+      const prevStamp = localStorage.getItem('stap_repo_updated_at') || '';
+      if (data.updatedAt && data.updatedAt === prevStamp) return;
+
+      if (Array.isArray(data.products) && data.products.length) {
+        localStorage.setItem('stap_products_v2', JSON.stringify(data.products));
+      }
+      if (Array.isArray(data.cats) && data.cats.length) {
+        localStorage.setItem('stap_cats_v2', JSON.stringify(data.cats));
+      }
+      if (Array.isArray(data.stories) && data.stories.length) {
+        localStorage.setItem('stap_stories_v2', JSON.stringify(data.stories));
+        localStorage.setItem('stap_stories', JSON.stringify(data.stories));
+      }
+      if (Array.isArray(data.tradeIn) && data.tradeIn.length) {
+        localStorage.setItem('stap_ti_prices_v2', JSON.stringify(data.tradeIn));
+      }
+      if (Array.isArray(data.widePids)) {
+        localStorage.setItem('stap_wide_pids_v1', JSON.stringify(data.widePids));
+      }
+      if (data.updatedAt) {
+        localStorage.setItem('stap_repo_updated_at', data.updatedAt);
+      }
+      location.reload();
+    } catch (e) {}
+  }
+
+  if (location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+    window.addEventListener('load', loadPublishedData);
+  }
+})();
+</script>
 </body></html>
