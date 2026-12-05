@@ -6132,9 +6132,9 @@ document.addEventListener('click', async function(e) {
     })();
 
     const payload = {
-      products: (() => { try { const p = JSON.parse(localStorage.getItem('stap_products_v3') || 'null'); return (Array.isArray(p) && p.length) ? p : ((typeof products !== 'undefined' && Array.isArray(products)) ? products : []); } catch(e) { return typeof products !== 'undefined' ? products : []; } })(),
+      products: (typeof products !== 'undefined' && Array.isArray(products) && products.length) ? products : JSON.parse(localStorage.getItem('stap_products_v3') || '[]'),
       cats: (typeof cats !== 'undefined' && Array.isArray(cats)) ? cats : [],
-      stories: Array.isArray(rawStories) ? rawStories : [],
+      stories: (typeof stories !== 'undefined' && Array.isArray(stories) && stories.length) ? stories : (Array.isArray(rawStories) ? rawStories : []),
       tradeIn: fullTradeIn,
       widePids: widePids,
       updatedAt: new Date().toISOString()
@@ -11292,7 +11292,7 @@ window.stapSaveAllNow = async function(btn) {
     } catch (e) {}
   }
 
-  window.addEventListener('load', loadPublishedData);
+  if (location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') { window.addEventListener('load', loadPublishedData); }
 })();
 </script>
 </body></html>
