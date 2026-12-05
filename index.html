@@ -91,7 +91,7 @@
         updatedAt: new Date().toISOString()
       };
 
-      const recvUrl = 'http://127.0.0.1' + String.fromCharCode(58) + '8112';
+      const recvUrl = 'http://127.0.0.1' + String.fromCharCode(58) + '8116';
       const res = await fetch(recvUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1516,12 +1516,12 @@ body:not(.admin-mode) #addProdBtn,body:not(.admin-mode) #leadsBtn,body:not(.admi
 <style id="stapCartWidthAlign">
   #stapCartPageView,
   #stapCartPageView > div:first-child {
-    max-width: 1240px !important;
+    max-width: 1200px !important;
     width: 100% !important;
     margin-left: auto !important;
     margin-right: auto !important;
-    padding-left: 24px !important;
-    padding-right: 24px !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
     box-sizing: border-box !important;
   }
   #stapCartPageView > div:first-child {
@@ -1582,7 +1582,7 @@ body:not(.admin-mode) #addProdBtn,body:not(.admin-mode) #leadsBtn,body:not(.admi
 </script>
 <style id="stapNoRevealFlickerCSS">
   #grid .reveal-init,
-  #grid > div,
+  #grid > div:not(#stapEmptyFavNotice),
   #grid > article {
     opacity: 1 !important;
     transform: none !important;
@@ -2634,7 +2634,7 @@ function toggleStapFav(title) {
   else window.stapFavs.push(title);
   localStorage.setItem('stap_favs', JSON.stringify(window.stapFavs));
   const b = document.getElementById('hdrFavCnt');
-  if (b) b.textContent = window.stapFavs.length;
+  if (b) b.textContent = window.stapFavs.length; if (typeof window.recheckStapFavs === 'function') setTimeout(window.recheckStapFavs, 0);
   renderCatalog();
 }
 
@@ -3849,7 +3849,7 @@ window.pushSingleCompactCloud = async function(silent) {
         </div>
       </div>
     `;
-    modal.style.display = 'flex';
+    modal.classList.remove('stap-hidden'); modal.style.setProperty('display', 'flex', 'important');
   };
 
   window.addTiAdminRow = function() {
@@ -4242,7 +4242,7 @@ window.pushSingleCompactCloud = async function(silent) {
         <button type="button" onclick="window.saveDealAdmin()" style="width:100%;padding:11px;border-radius:10px;border:none;background:#22c55e;color:#fff;font-size:14px;font-weight:800;cursor:pointer;">✓ Сохранить предложение дня</button>
       </div>
     `;
-    modal.style.display = 'flex';
+    modal.classList.remove('stap-hidden'); modal.style.setProperty('display', 'flex', 'important');
   };
 
   window.saveDealAdmin = function() {
@@ -4391,7 +4391,7 @@ window.pushSingleCompactCloud = async function(silent) {
         <button type="button" onclick="window.saveDealAdmin()" style="width:100%;padding:11px;border-radius:10px;border:none;background:#22c55e;color:#fff;font-size:14px;font-weight:800;cursor:pointer;">✓ Сохранить предложение дня</button>
       </div>
     `;
-    modal.style.display = 'flex';
+    modal.classList.remove('stap-hidden'); modal.style.setProperty('display', 'flex', 'important');
   };
 
   window.saveDealAdmin = function() {
@@ -5262,7 +5262,7 @@ let favFilterOn = false;
 
 function updateFavBadge() {
   const b = document.getElementById('hdrFavCnt');
-  if (b) b.textContent = window.stapFavs.length;
+  if (b) b.textContent = window.stapFavs.length; if (typeof window.recheckStapFavs === 'function') setTimeout(window.recheckStapFavs, 0);
 }
 
 function toggleFavFilter() {
@@ -5284,9 +5284,15 @@ function toggleFavFilter() {
     const emptyFav = document.getElementById('stapEmptyFavNotice');
     if (emptyFav) emptyFav.remove();
     if (favBtn) favBtn.style.background = 'transparent';
-    if (catTitle) {
-      catTitle.textContent = 'Каталог техники';
-      catTitle.style.removeProperty('display');
+    const restoredTitle = catTitle || Array.from(document.querySelectorAll('h1, h2, h3, div')).find(
+      el => el.children.length === 0 && (el.textContent || '').trim() === 'Избранное' && !el.closest('header, nav, #stapFavHeaderExactBox')
+    );
+    const realCatHeading = Array.from(document.querySelectorAll('h1, h2, h3, div')).find(
+      el => (el.textContent || '').trim() === 'Каталог техники' && !el.closest('header, nav, footer')
+    );
+    if (realCatHeading) {
+      realCatHeading.style.removeProperty('display');
+      if (realCatHeading.parentElement) realCatHeading.parentElement.style.removeProperty('display');
     }
     const allBtn = Array.from(document.querySelectorAll('header a, header button, header div, header span')).find(
       el => el.children.length === 0 && (el.textContent || '').trim() === 'Все'
@@ -5297,7 +5303,58 @@ function toggleFavFilter() {
     return;
   }
 
-  const favList = Array.isArray(window.stapFavs) ? window.stapFavs : [];
+  window.recheckStapFavs = function() {
+    if (!favFilterOn) return;
+    const gridEl = document.getElementById('grid');
+    if (!gridEl) return;
+    const favList = Array.isArray(window.stapFavs) ? window.stapFavs : [];
+    let visibleCount = 0;
+    gridEl.querySelectorAll('div:has(button.stap-cart-circle), article:has(button.stap-cart-circle), .card').forEach(c => {
+      if (!c.querySelector('img')) return;
+      const cardText = (c.innerText || c.textContent || '');
+      const isFav = favList.some(name => name && cardText.includes(name));
+      if (isFav) {
+        c.style.setProperty('display', 'flex', 'important');
+        visibleCount++;
+      } else {
+        c.style.setProperty('display', 'none', 'important');
+      }
+    });
+    const catTitle = Array.from(document.querySelectorAll('h1, h2, h3, div')).find(
+      el => el.children.length === 0 && ((el.textContent || '').trim() === 'Каталог техники' || (el.textContent || '').trim() === 'Избранное')
+    );
+    if (catTitle) {
+      catTitle.textContent = 'Избранное';
+      catTitle.style.removeProperty('display');
+    }
+    let emptyFavEl = document.getElementById('stapEmptyFavNotice');
+    if (visibleCount === 0) {
+      if (!emptyFavEl) {
+        emptyFavEl = document.createElement('div');
+        emptyFavEl.id = 'stapEmptyFavNotice';
+        emptyFavEl.style.cssText = 'grid-column:1/-1;padding:8px 24px 56px;margin-top:-12px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,Inter,sans-serif;';
+        emptyFavEl.innerHTML =
+          '<div style="margin:0 auto 18px;width:168px;height:136px;display:flex;align-items:center;justify-content:center;">' +
+            '<svg width="168" height="136" viewBox="0 0 168 136" fill="none">' +
+              '<path d="M84 18V28M79 23H89" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"/>' +
+              '<path d="M36 74V84M31 79H41" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"/>' +
+              '<path d="M126 66V74M122 70H130" stroke="#67D2D6" stroke-width="2.4" stroke-linecap="round"/>' +
+              '<path d="M98 110V118M94 114H102" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round"/>' +
+              '<g transform="rotate(-10 66 68)"><rect x="44" y="34" width="44" height="68" rx="9" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.4"/></g>' +
+              '<g transform="rotate(10 100 68)"><rect x="78" y="34" width="44" height="68" rx="9" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.4"/>' +
+                '<path d="M100 61C97.5 58 93 58 90.8 60.8C88.7 63.4 89 67.4 91.6 70L100 78L108.4 70C111 67.4 111.3 63.4 109.2 60.8C107 58 102.5 58 100 61Z" fill="#67D2D6"/>' +
+              '</g>' +
+            '</svg>' +
+          '</div>' +
+          '<div style="font-size:24px;font-weight:800;color:#0F172A;margin-bottom:8px;">В избранном пока пусто</div>' +
+          '<div style="font-size:15px;color:#475569;margin-bottom:24px;">Добавьте технику из каталога — она появится здесь.</div>' +
+          '<button type="button" onclick="if(typeof toggleFavFilter===\'function\')toggleFavFilter();" style="background:#67D2D6 !important;color:#0F172A !important;border:none !important;border-radius:999px !important;padding:14px 36px !important;font-size:15px !important;font-weight:700 !important;cursor:pointer !important;box-shadow:none !important;">Перейти в каталог</button>';
+        gridEl.appendChild(emptyFavEl);
+      }
+    } else if (emptyFavEl) {
+      emptyFavEl.remove();
+    }
+  }; const favList = Array.isArray(window.stapFavs) ? window.stapFavs : [];
   let visibleCount = 0;
 
   if (gridEl) {
@@ -5358,7 +5415,7 @@ function toggleFavFilter() {
     if (!emptyFavEl) {
       emptyFavEl = document.createElement('div');
       emptyFavEl.id = 'stapEmptyFavNotice';
-      emptyFavEl.style.cssText = 'grid-column:1/-1;padding:24px 24px 68px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,Inter,sans-serif;';
+      emptyFavEl.style.cssText = 'grid-column:1/-1;padding:8px 24px 56px;margin-top:-12px;text-align:center;font-family:-apple-system,BlinkMacSystemFont,Inter,sans-serif;';
       emptyFavEl.innerHTML =
         '<div style="margin:0 auto 18px;width:168px;height:136px;display:flex;align-items:center;justify-content:center;">' +
           '<svg width="168" height="136" viewBox="0 0 168 136" fill="none" xmlns="http://w3.org">' +
@@ -8847,7 +8904,7 @@ window.openTiffanyProductModal = function(prodId) {
     modal = document.createElement('div');
     modal.id = 'stapTiffanyProdModal';
     modal.style.cssText = 'position:fixed;inset:0;z-index:10060;background:rgba(15,23,42,0.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;';
-    modal.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
+    modal.onclick = (e) => { if (e.target === modal) { modal.classList.add('stap-hidden'); modal.style.setProperty('display', 'none', 'important'); } };
     document.body.appendChild(modal);
   }
 
@@ -8911,7 +8968,7 @@ window.openTiffanyProductModal = function(prodId) {
 
   const memRowsHtml = memList.map(m => renderMemInputRow(m.label, m.price, m.oldPrice)).join('');
 
-  modal.style.display = 'flex';
+  modal.classList.remove('stap-hidden'); modal.style.setProperty('display', 'flex', 'important');
 
   modal.innerHTML =
     '<div style="background:#FFFFFF;border-radius:24px;width:100%;max-width:600px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(15,23,42,0.25);">' +
@@ -8964,12 +9021,14 @@ window.openTiffanyProductModal = function(prodId) {
         '</div>' +
       '</div>' +
 
-      '<div style="padding:16px 24px;border-top:1px solid #E2E8F0;display:flex;justify-content:flex-end;gap:10px;background:#F8FAFC;">' +
+      '<div style="padding:16px 24px;border-top:1px solid #E2E8F0;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#F8FAFC;">' +
+        '<button type="button" onclick="addNewStapStory()" style="background:#F4FDFE;border:1.5px dashed #67D2D6;color:#0E4D52;border-radius:999px;padding:10px 18px;font-size:13.5px;font-weight:700;cursor:pointer;">+ Добавить историю</button>' +
+        '<div style="display:flex;gap:10px;margin-left:auto;">' +
         '<button type="button" onclick="document.getElementById(\'stapTiffanyProdModal\').style.display=\'none\'" style="background:#FFFFFF;border:1px solid #CBD5E1;color:#111827;border-radius:999px;padding:11px 22px;font-size:14px;font-weight:600;cursor:pointer;">Отмена</button>' +
         '<button type="button" id="stapPeSaveBtn" onclick="saveTiffanyProduct(' + (prod ? '\'' + String(prod.id).replace(/'/g, '') + '\'' : 'null') + ')" style="background:#67D2D6;color:#000000;border:none;border-radius:999px;padding:11px 26px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(103,210,214,0.35);">Сохранить изменения</button>' +
       '</div>' +
     '</div>';
-  modal.style.display = 'flex';
+  modal.classList.remove('stap-hidden'); modal.style.setProperty('display', 'flex', 'important');
   const cbsNow = Array.from(modal.querySelectorAll('input.stap-prod-cat-cb'));
   if (!cbsNow.some(cb => cb.checked)) {
     const title = ((prod && (prod.name || prod.title)) || '').toLowerCase();
@@ -9127,7 +9186,8 @@ window.saveTiffanyProduct = async function(prodId) {
     if (typeof products !== 'undefined') products = list;
     window.products = list;
     try { localStorage.setItem('stap_products', JSON.stringify(list)); localStorage.setItem('stap_products_v2', JSON.stringify(list)); localStorage.setItem('stap_products_v3', JSON.stringify(list)); } catch (err) {}
-    if (typeof renderCatalog === 'function') renderCatalog();
+    if (typeof renderCatalog === 'function') try { localStorage.setItem('stap_products_v2', JSON.stringify(products)); localStorage.setItem('stap_products_v3', JSON.stringify(products)); } catch(e) {}
+  renderCatalog();
 
     const btn = document.getElementById('stapPeSaveBtn');
     if (btn) btn.textContent = 'Сохраняем...';
@@ -9333,12 +9393,12 @@ window.openTiffanyStoriesAdmin = function() {
   if (!modal) {
     modal = document.createElement('div');
     modal.id = 'stapTiffanyStoriesModal';
-    modal.style.cssText = 'position:fixed;inset:0;z-index:10090;background:rgba(15,23,42,0.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;';
-    modal.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
+    modal.style.cssText = 'position:fixed !important;inset:0 !important;width:100vw !important;height:100vh !important;margin:0 !important;left:0 !important;top:0 !important;z-index:2147483640 !important;background:rgba(15,23,42,0.55) !important;backdrop-filter:blur(4px);display:flex !important;align-items:center !important;justify-content:center !important;padding:16px !important;pointer-events:auto !important;';
+    modal.onclick = (e) => { if (e.target === modal) { modal.classList.add('stap-hidden'); modal.style.setProperty('display', 'none', 'important'); } };
     document.body.appendChild(modal);
   }
   window._stapStoriesDraft = (typeof getStapTgStories === 'function' ? getStapTgStories() : []).map(x => Object.assign({}, x));
-  modal.style.display = 'flex';
+  modal.classList.remove('stap-hidden'); modal.style.setProperty('display', 'flex', 'important');
   renderTiffanyStoriesAdminList();
 };
 
@@ -9391,16 +9451,17 @@ window.renderTiffanyStoriesAdminList = function() {
           '<div style="font-size:20px;font-weight:800;color:#111827;">Управление историями (Сторис)</div>' +
           '<div style="font-size:12.5px;color:#64748B;margin-top:2px;">Отдельная обложка в кружочке + фото (5 сек) или видео (до 1 минуты)</div>' +
         '</div>' +
-        '<button type="button" onclick="document.getElementById(\'stapTiffanyStoriesModal\').style.display=\'none\'" style="width:34px;height:34px;border-radius:50%;border:1px solid #E2E8F0;background:#F8FAFC;color:#111827;font-size:18px;cursor:pointer;">×</button>' +
+        '<button type="button" onclick="(function(m){if(m){m.classList.add(\'stap-hidden\');m.style.setProperty(\'display\',\'none\',\'important\');}})(document.getElementById(\'stapTiffanyStoriesModal\'))" style="width:34px;height:34px;border-radius:50%;border:1px solid #E2E8F0;background:#F8FAFC;color:#111827;font-size:18px;cursor:pointer;">×</button>' +
       '</div>' +
       '<div style="padding:16px 24px;overflow-y:auto;flex:1;">' +
         rowsHtml +
-        '<button type="button" onclick="addNewStapStory()" style="width:100%;background:#F4FDFE;border:1.5px dashed #67D2D6;color:#0E4D52;border-radius:14px;padding:11px;font-size:13.5px;font-weight:700;cursor:pointer;">+ Добавить кружочек истории</button>' +
+        
       '</div>' +
       '<div style="padding:16px 24px;border-top:1px solid #E2E8F0;display:flex;justify-content:flex-end;gap:10px;background:#F8FAFC;">' +
-        '<button type="button" onclick="document.getElementById(\'stapTiffanyStoriesModal\').style.display=\'none\'" style="background:#FFFFFF;border:1px solid #CBD5E1;color:#111827;border-radius:999px;padding:11px 22px;font-size:14px;font-weight:600;cursor:pointer;">Отмена</button>' +
+        '<button type="button" onclick="(function(m){if(m){m.classList.add(\'stap-hidden\');m.style.setProperty(\'display\',\'none\',\'important\');}})(document.getElementById(\'stapTiffanyStoriesModal\'))" style="background:#FFFFFF;border:1px solid #CBD5E1;color:#111827;border-radius:999px;padding:11px 22px;font-size:14px;font-weight:600;cursor:pointer;">Отмена</button>' +
         '<button type="button" onclick="saveTiffanyStoriesAdmin()" style="background:#67D2D6;color:#000000;border:none;border-radius:999px;padding:11px 26px;font-size:14px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(103,210,214,0.35);">✓ Сохранить истории</button>' +
       '</div>' +
+        '</div>' +
     '</div>';
   modal.innerHTML = _rawHtml.replace(/value="(data:image\/[^"]{400,})"/g, function(_, b64) {
     const key = 'raw_' + (++_rawSeq);
@@ -9886,7 +9947,7 @@ window.uploadStapStoryFile = async function(inp, idx, kind) {
     const m = oc.match(/(?:openModal|editProd|openProductModal)\(([^)]*)\)/);
     if (m && m[1].trim()) return m[1].trim().replace(/^['"]|['"]$/g, '');
     if (btn.dataset && btn.dataset.id) return btn.dataset.id;
-    const card = btn.closest('#grid > div, #grid > article, .card');
+    const card = btn.closest('#grid > div:not(#stapEmptyFavNotice), #grid > article, .card');
     if (card) {
       if (card.dataset && card.dataset.id) return card.dataset.id;
       const anyId = card.querySelector('[data-id]');
@@ -10044,10 +10105,10 @@ window.uploadStapStoryFile = async function(inp, idx, kind) {
       modal = document.createElement('div');
       modal.id = 'stapTiffanyCatsModal';
       modal.style.cssText = 'position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,0.55);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:16px;';
-      modal.onclick = (e) => { if (e.target === modal) modal.style.display = 'none'; };
+      modal.onclick = (e) => { if (e.target === modal) { modal.classList.add('stap-hidden'); modal.style.setProperty('display', 'none', 'important'); } };
       document.body.appendChild(modal);
     }
-    modal.style.display = 'flex';
+    modal.classList.remove('stap-hidden'); modal.style.setProperty('display', 'flex', 'important');
     renderTiffanyCatsList();
   };
 
@@ -10342,7 +10403,7 @@ window.uploadStapStoryFile = async function(inp, idx, kind) {
   document.addEventListener('click', function(e) {
     const btn = e.target && e.target.closest('#grid button, #addProdBtn');
     if (!btn) return;
-    const card = btn.closest('#grid > div, #grid > article, .card');
+    const card = btn.closest('#grid > div:not(#stapEmptyFavNotice), #grid > article, .card');
     const hint = card ? (card.innerText || card.textContent || '') : '';
     setTimeout(() => applyCategoriesToModal(hint), 20);
     setTimeout(() => applyCategoriesToModal(hint), 100);
@@ -10433,37 +10494,7 @@ window.uploadStapStoryFile = async function(inp, idx, kind) {
   }, true);
 })();
 </script>
-<script id="stapStoriesOnlyHomeJS">
-(function() {
-  function updateStoriesVisibility() {
-    const storiesBar = document.getElementById('stapTgStoriesBar') || document.querySelector('[id*="StoriesBar"], [class*="tg-stories"]');
-    if (!storiesBar) return;
 
-    const activeNav = document.querySelector('header a.lnav-item.active');
-    const activeName = activeNav ? (activeNav.textContent || '').trim() : 'Все';
-    const isHome = !activeName || activeName === 'Все';
-
-    // Скрываем истории также при открытии Корзины или Избранного
-    const cartOpen = document.getElementById('stapCartPageView')?.style.display === 'block';
-    const favOpen = !!document.getElementById('stapFavHeaderExactBox');
-
-    if (isHome && !cartOpen && !favOpen) {
-      storiesBar.style.removeProperty('display');
-    } else {
-      storiesBar.style.setProperty('display', 'none', 'important');
-    }
-  }
-
-  document.addEventListener('click', function(e) {
-    if (e.target && (e.target.closest('header a.lnav-item') || e.target.closest('#lidarHdrActions') || e.target.closest('header'))) {
-      setTimeout(updateStoriesVisibility, 15);
-    }
-  });
-
-  document.addEventListener('DOMContentLoaded', updateStoriesVisibility);
-  window.addEventListener('load', updateStoriesVisibility);
-})();
-</script>
 <style id="stapTodayPolishCSS">
   /* Полоска снизу при наведении на категорию */
   header a.lnav-item,
@@ -11496,4 +11527,785 @@ window.stapSaveAllNow = async function(btn) {
 })();
 </script>
 
+<script id="stapRestoreCatalogTitleJS">
+(function() {
+  function syncCatalogMainHeading() {
+    const cartOpen = (() => {
+      const cv = document.getElementById('stapCartPageView');
+      return !!(cv && cv.style.display === 'block');
+    })();
+    const favOpen = !!document.getElementById('stapFavHeaderExactBox');
+    const subOpen = !!window.__stapSubMode;
+
+    const h2 = document.querySelector('section.box .top h2, #q')?.closest('.top')?.querySelector('h2') || document.querySelector('section.box .top h2');
+    if (!h2) return;
+
+    if (!cartOpen && !favOpen && !subOpen) {
+      if ((h2.textContent || '').trim() === 'Избранное' || (h2.textContent || '').trim() === '') {
+        h2.textContent = 'Каталог техники';
+      }
+      h2.style.setProperty('display', 'block', 'important');
+      if (h2.parentElement && h2.parentElement !== document.body) {
+        h2.parentElement.style.removeProperty('display');
+      }
+      document.querySelectorAll('#stapStoriesBar, #storiesBar, .stories-bar, [id*="stories" i], [class*="stories" i]').forEach(st => {
+        if (!st.closest('#adminModal, .modal, [id*="admin" i]')) {
+          st.style.removeProperty('display');
+        }
+      });
+    }
+  }
+
+  document.addEventListener('click', () => {
+    setTimeout(syncCatalogMainHeading, 0);
+    setTimeout(syncCatalogMainHeading, 50);
+  }, true);
+  window.addEventListener('load', syncCatalogMainHeading);
+})();
+</script>
+<style id="stapStoriesCenterFixCSS">
+#stapTiffanyStoriesModal {
+  position: fixed !important;
+  inset: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  margin: 0 !important;
+  transform: none !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 2147483647 !important;
+  pointer-events: auto !important;
+}
+#stapTiffanyStoriesModal.stap-hidden,
+#stapTiffanyStoriesModal[style*="display: none"],
+#stapTiffanyStoriesModal[style*="display:none"] {
+  display: none !important;
+}
+#stapTiffanyStoriesModal > div {
+  margin: auto !important;
+  position: relative !important;
+  z-index: 2 !important;
+  pointer-events: auto !important;
+}
+#stapTiffanyStoriesModal button,
+#stapTiffanyStoriesModal input,
+#stapTiffanyStoriesModal textarea {
+  pointer-events: auto !important;
+  position: relative !important;
+  z-index: 5 !important;
+}
+</style>
+
+<script id="stapStoriesModalCloseFixJS">
+(function() {
+  function hideStoriesModal() {
+    const m = document.getElementById('stapTiffanyStoriesModal');
+    if (m) {
+      m.classList.add('stap-hidden');
+      m.style.setProperty('display', 'none', 'important');
+    }
+  }
+
+  document.addEventListener('click', function(e) {
+    const btn = e.target && e.target.closest('#stapTiffanyStoriesModal button');
+    if (!btn) return;
+    const t = (btn.textContent || '').trim();
+    if (t.includes('Сохранить истории')) {
+      setTimeout(hideStoriesModal, 30);
+    } else if (t === 'Отмена' || t === '×' || t === '✕') {
+      e.preventDefault();
+      hideStoriesModal();
+    }
+  }, false);
+
+  const obs = new MutationObserver(() => {
+    const m = document.getElementById('stapTiffanyStoriesModal');
+    if (!m) return;
+    const card = m.firstElementChild;
+    if (!card) return;
+    const footer = card.lastElementChild;
+    if (footer && !footer.querySelector('#stapBottomAddStoryBtn')) {
+      footer.style.justifyContent = 'space-between';
+      const addBtn = document.createElement('button');
+      addBtn.id = 'stapBottomAddStoryBtn';
+      addBtn.type = 'button';
+      addBtn.textContent = '+ Добавить историю';
+      addBtn.style.cssText = 'background:#F4FDFE;border:1.5px dashed #67D2D6;color:#0E4D52;border-radius:999px;padding:10px 18px;font-size:13.5px;font-weight:700;cursor:pointer;margin-right:auto;';
+      addBtn.onclick = function() {
+        if (typeof window.addNewStapStory === 'function') {
+          window.addNewStapStory();
+        } else {
+          window._stapStoriesDraft = window._stapStoriesDraft || [];
+          window._stapStoriesDraft.push({ label: '', title: '', text: '', cover: '', media: '', type: 'image' });
+          if (typeof window.renderTiffanyStoriesAdminList === 'function') window.renderTiffanyStoriesAdminList();
+        }
+        const scrollBox = card.children[1];
+        if (scrollBox) setTimeout(() => { scrollBox.scrollTop = scrollBox.scrollHeight; }, 30);
+      };
+      footer.insertBefore(addBtn, footer.firstChild);
+    }
+  });
+
+  window.addEventListener('DOMContentLoaded', () => {
+    obs.observe(document.body, { childList: true, subtree: true });
+  });
+})();
+</script>
+
+
+<style id="stapUnifiedRailsGridCSS">
+@media (min-width: 900px) {
+  /* 1. Подвал оставляем во всю ширину экрана, выравниваем только его внутреннюю сетку по 1240px */
+  footer {
+    max-width: none !important;
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+  footer > div {
+    max-width: 1200px !important;
+    width: 100% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 2. Все секции страницы от шапки до формы обратной связи — строго по одной вертикальной линии 1240px / 24px */
+  header > .w.top,
+  header .w.top,
+  #lidarCleanNav,
+  .stap-stories-bar,
+  .w:not(.top),
+  #serviceBlock,
+  div:has(> #callbackBlock) {
+    max-width: 1200px !important;
+    width: 100% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+    box-sizing: border-box !important;
+  }
+
+  #lidarCleanNav {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+
+  /* Внутренние блоки внутри .w и #serviceBlock строго во всю ширину без лишних сдвигов */
+  .w section.box,
+  .w .grid2,
+  .w #grid,
+  #serviceBlock > div {
+    max-width: 100% !important;
+    width: 100% !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* 3. Ровные нижние грани карточек в ряду и парных блоков (.grid2 и магазины) */
+  #grid,
+  .grid2 {
+    align-items: stretch !important;
+  }
+  #grid > div:not(#stapEmptyFavNotice),
+  #grid > article,
+  .grid2 > section.box,
+  .grid2 > div {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    height: 100% !important;
+    box-sizing: border-box !important;
+  }
+}
+</style>
+<style id="stapHeaderExactRailCSS">
+@media (min-width: 900px) {
+  header {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+  header > .w.top,
+  header .w.top,
+  header > div:first-child {
+    max-width: 1200px !important;
+    width: 100% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+    box-sizing: border-box !important;
+  }
+}
+</style>
+
+<script id="stapHeaderExactRailJS">
+(function() {
+  function lockHeaderRails() {
+    if (window.innerWidth < 900) return;
+    const searchWrap = document.getElementById('headerLidarSearch');
+    const row = searchWrap ? searchWrap.parentElement : document.querySelector('header > .w.top, header > div');
+    if (row) {
+      row.style.setProperty('max-width', '1200px', 'important');
+      row.style.setProperty('width', '100%', 'important');
+      row.style.setProperty('margin-left', 'auto', 'important');
+      row.style.setProperty('margin-right', 'auto', 'important');
+      row.style.setProperty('padding-left', '16px', 'important');
+      row.style.setProperty('padding-right', '16px', 'important');
+      row.style.setProperty('box-sizing', 'border-box', 'important');
+      if (row.parentElement && row.parentElement !== document.body) {
+        row.parentElement.style.setProperty('padding-left', '0px', 'important');
+        row.parentElement.style.setProperty('padding-right', '0px', 'important');
+        row.parentElement.style.setProperty('max-width', '100%', 'important');
+        row.parentElement.style.setProperty('width', '100%', 'important');
+      }
+    }
+    const nav = document.getElementById('lidarCleanNav');
+    if (nav) {
+      nav.style.setProperty('max-width', '1200px', 'important');
+      nav.style.setProperty('width', '100%', 'important');
+      nav.style.setProperty('margin-left', 'auto', 'important');
+      nav.style.setProperty('margin-right', 'auto', 'important');
+      nav.style.setProperty('padding-left', '16px', 'important');
+      nav.style.setProperty('padding-right', '16px', 'important');
+      nav.style.setProperty('box-sizing', 'border-box', 'important');
+    }
+  }
+
+  const obs = new MutationObserver(lockHeaderRails);
+  window.addEventListener('DOMContentLoaded', () => {
+    obs.observe(document.body, { childList: true, subtree: true });
+    lockHeaderRails();
+  });
+  window.addEventListener('load', lockHeaderRails);
+  window.addEventListener('resize', lockHeaderRails);
+  setInterval(lockHeaderRails, 250);
+})();
+</script>
+<style id="stapExactMatchLowerRailsCSS">
+@media (min-width: 900px) {
+  .w:not(.top),
+  #serviceBlock,
+  div:has(> #callbackBlock),
+  #lidarCleanNav,
+  .stap-stories-bar {
+    max-width: 1200px !important;
+    width: 100% !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+    box-sizing: border-box !important;
+  }
+  .w:not(.top) > section.box,
+  .w:not(.top) > .grid2 {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+}
+</style>
+<style id="stapEmptyCatAndStoriesRulesCSS">
+/* Компактная кнопка "Перейти в каталог" в пустой категории */
+#grid > div:not(:has(img)) button,
+#grid [id*="empty" i]:not(:has(img)) button,
+#grid [class*="empty" i]:not(:has(img)) button {
+  width: auto !important;
+  max-width: max-content !important;
+  min-width: 220px !important;
+  padding: 14px 36px !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+/* Скрытие историй вне главного экрана */
+body.stap-hide-stories .stap-stories-bar,
+body.stap-hide-stories #stapStoriesBar,
+body.stap-hide-stories #storiesBar,
+body.stap-hide-stories .stories-bar {
+  display: none !important;
+}
+</style>
+<script id="stapStoriesOnlyHomeJS">
+(function() {
+  function syncStoriesVisibility() {
+    const cartOpen = (() => {
+      const cv = document.getElementById('stapCartPageView');
+      return !!(cv && cv.style.display === 'block');
+    })();
+    const favOpen = !!document.getElementById('stapFavHeaderExactBox');
+    const qInput = document.getElementById('q');
+    const hasSearch = !!(qInput && qInput.value && qInput.value.trim().length > 0);
+
+    // Проверяем, активна ли именно вкладка "Все" (и нет выбранной другой категории)
+    let isAllActive = true;
+    const nav = document.getElementById('lidarCleanNav');
+    if (nav) {
+      const btns = Array.from(nav.querySelectorAll('button, a'));
+      const activeBtn = btns.find(b => {
+        const cls = (b.className || '').toLowerCase();
+        const st = (b.getAttribute('style') || '').toLowerCase();
+        return cls.includes('active') || cls.includes('cur') || cls.includes('sel') ||
+               st.includes('67d2d6') || st.includes('56c8c3') || st.includes('font-weight:700') || st.includes('font-weight: 700');
+      });
+      if (activeBtn && (activeBtn.textContent || '').trim() !== 'Все') {
+        isAllActive = false;
+      }
+    }
+
+    const showStories = !cartOpen && !favOpen && !hasSearch && !window.__stapSubMode && isAllActive;
+    document.body.classList.toggle('stap-hide-stories', !showStories);
+  }
+
+  document.addEventListener('click', () => {
+    setTimeout(syncStoriesVisibility, 0);
+    setTimeout(syncStoriesVisibility, 50);
+  }, true);
+  document.addEventListener('input', syncStoriesVisibility, true);
+  window.addEventListener('DOMContentLoaded', syncStoriesVisibility);
+  window.addEventListener('load', syncStoriesVisibility);
+})();
+</script>
+<style id="stapQuickOrderScrollCSS">
+.modal,
+[id*="modal" i],
+[id*="order" i][style*="position: fixed"],
+[id*="order" i][style*="position:fixed"],
+div[style*="backdrop-filter"][style*="position: fixed"],
+div[style*="backdrop-filter"][style*="position:fixed"] {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+.modal > div,
+[id*="modal" i] > div,
+div[style*="backdrop-filter"][style*="position: fixed"] > div,
+div[style*="backdrop-filter"][style*="position:fixed"] > div {
+  margin-top: auto !important;
+  margin-bottom: auto !important;
+}
+</style>
+<script id="stapQuickOrderScrollJS">
+(function() {
+  function syncPageScrollLock() {
+    const hasOpenModal = Array.from(document.querySelectorAll('div')).some(el => {
+      if (el.offsetParent === null) return false;
+      const st = getComputedStyle(el);
+      return st.position === 'fixed' && parseInt(st.zIndex || '0', 10) >= 100 && el.clientHeight > 250 && el.clientWidth > 250;
+    });
+    if (!hasOpenModal) {
+      document.documentElement.style.removeProperty('overflow');
+      document.body.style.removeProperty('overflow');
+      document.body.style.removeProperty('position');
+      document.body.style.removeProperty('top');
+      document.body.style.removeProperty('width');
+    }
+  }
+
+  document.addEventListener('click', () => {
+    setTimeout(syncPageScrollLock, 20);
+    setTimeout(syncPageScrollLock, 120);
+  }, true);
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') setTimeout(syncPageScrollLock, 20);
+  });
+})();
+</script>
+<style id="stapExtrasOnlyOnAllCSS">
+body.stap-hide-home-extras .grid2,
+body.stap-hide-home-extras #serviceBlock,
+body.stap-hide-home-extras div:has(> #callbackBlock),
+body.stap-hide-home-extras [data-stap-extra-sec] {
+  display: none !important;
+}
+</style>
+<script id="stapExtrasOnlyOnAllJS">
+(function() {
+  function syncHomeExtras() {
+    const cartOpen = (() => {
+      const cv = document.getElementById('stapCartPageView');
+      return !!(cv && cv.style.display === 'block');
+    })();
+    const favOpen = !!document.getElementById('stapFavHeaderExactBox');
+    const qInput = document.getElementById('q');
+    const hasSearch = !!(qInput && qInput.value && qInput.value.trim().length > 0);
+
+    let isAllActive = true;
+    const nav = document.getElementById('lidarCleanNav');
+    if (nav) {
+      const btns = Array.from(nav.querySelectorAll('button, a'));
+      const activeBtn = btns.find(b => {
+        const cls = (b.className || '').toLowerCase();
+        const st = (b.getAttribute('style') || '').toLowerCase();
+        const comp = getComputedStyle(b);
+        return cls.includes('active') || cls.includes('cur') || cls.includes('sel') ||
+               st.includes('67d2d6') || st.includes('56c8c3') ||
+               st.includes('font-weight:700') || st.includes('font-weight: 700') ||
+               parseInt(comp.fontWeight || '400', 10) >= 700 ||
+               (comp.borderBottomStyle === 'solid' && parseFloat(comp.borderBottomWidth || '0') >= 1.5);
+      });
+      if (activeBtn && (activeBtn.textContent || '').trim() !== 'Все') {
+        isAllActive = false;
+      }
+    }
+
+    const showExtras = !cartOpen && !favOpen && !hasSearch && !window.__stapSubMode && isAllActive;
+    document.body.classList.toggle('stap-hide-home-extras', !showExtras);
+    document.body.classList.toggle('stap-hide-stories', !showExtras);
+  }
+
+  document.addEventListener('click', () => {
+    setTimeout(syncHomeExtras, 0);
+    setTimeout(syncHomeExtras, 40);
+  }, true);
+  document.addEventListener('input', syncHomeExtras, true);
+  window.addEventListener('DOMContentLoaded', syncHomeExtras);
+  window.addEventListener('load', syncHomeExtras);
+})();
+</script>
+
+
+
+<style id="stapCompactFavEmptyCSS">
+#stapFavHeaderExactBox {
+  max-width: 1200px !important;
+  width: 100% !important;
+  margin: 14px auto 0 !important;
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+  box-sizing: border-box !important;
+}
+#stapEmptyFavNotice {
+  display: block !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 12px 16px 52px !important;
+  margin: 0 auto !important;
+}
+#stapEmptyFavNotice > div:first-child {
+  margin: 0 auto 10px !important;
+  height: 110px !important;
+}
+#stapEmptyFavNotice > div:nth-child(2) {
+  margin-bottom: 6px !important;
+  line-height: 1.2 !important;
+}
+#stapEmptyFavNotice > div:nth-child(3) {
+  margin-bottom: 18px !important;
+  line-height: 1.35 !important;
+}
+</style>
+<style id="stapCartCrumbColorCSS">
+#stapCartPageView div[onclick*="closeStapCartPage"],
+#stapCartPageView span[onclick*="closeStapCartPage"],
+#stapCartPageView a[onclick*="closeStapCartPage"] {
+  color: #94A3B8 !important;
+}
+#stapCartPageView div:has(> span[onclick*="closeStapCartPage"]) {
+  color: #94A3B8 !important;
+}
+</style>
+
+
+<style id="stapCartHoverCardCSS">
+#stapCartHoverCard {
+  position: fixed;
+  z-index: 2147482000;
+  width: 348px;
+  max-width: calc(100vw - 24px);
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  box-shadow: 0 14px 38px rgba(15, 23, 42, 0.14);
+  padding: 18px 20px;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, Inter, sans-serif;
+  color: #0F172A;
+  display: none;
+}
+.stap-hc-list {
+  max-height: 230px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.stap-hc-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.stap-hc-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0F172A;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.stap-hc-sub {
+  font-size: 12.5px;
+  color: #64748B;
+  margin-top: 3px;
+}
+.stap-hc-del {
+  background: none !important;
+  border: none !important;
+  color: #94A3B8 !important;
+  font-size: 16px !important;
+  line-height: 1 !important;
+  padding: 2px 4px !important;
+  cursor: pointer !important;
+  flex-shrink: 0;
+}
+.stap-hc-del:hover {
+  color: #0F172A !important;
+}
+.stap-hc-sep {
+  height: 1px;
+  background: #E2E8F0;
+  margin: 14px 0;
+}
+.stap-hc-total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 700;
+  color: #0F172A;
+  margin-bottom: 14px;
+}
+.stap-hc-go-btn {
+  width: 100% !important;
+  background: #67D2D6 !important;
+  color: #0F172A !important;
+  border: none !important;
+  border-radius: 999px !important;
+  padding: 13px 20px !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  cursor: pointer !important;
+  text-align: center !important;
+  display: block !important;
+  box-shadow: none !important;
+}
+.stap-hc-go-btn:hover {
+  background: #56C8C3 !important;
+}
+</style>
+<script id="stapCartHoverCardJS">
+(function() {
+  let hideTimer = null;
+  let suppressUntil = 0;
+  let isOpen = false;
+  let lastAnchor = null;
+
+  function isCartPageVisible() {
+    const cv = document.getElementById('stapCartPageView');
+    return !!(cv && cv.style.display === 'block');
+  }
+
+  function getCartKeyAndItems() {
+    for (const key of ['stap_cart_v1', 'stap_cart', 'cart']) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return { key, items: parsed };
+        }
+      } catch (e) {}
+    }
+    return { key: 'stap_cart_v1', items: [] };
+  }
+
+  function formatRub(n) {
+    return (Number(n) || 0).toLocaleString('ru-RU') + ' ₽';
+  }
+
+  function hideCardImmediate() {
+    clearTimeout(hideTimer);
+    isOpen = false;
+    const card = document.getElementById('stapCartHoverCard');
+    if (card) card.style.display = 'none';
+  }
+
+  function triggerRealCartOpen() {
+    suppressUntil = Date.now() + 1000;
+    hideCardImmediate();
+    if (typeof window.openStapCartPage === 'function') {
+      window.openStapCartPage();
+      return;
+    }
+    const realTrigger = document.querySelector('[onclick*="openStapCartPage"], #openCartBtn, .cart-btn');
+    if (realTrigger) {
+      realTrigger.click();
+      return;
+    }
+    if (lastAnchor) {
+      const clickable = lastAnchor.closest('button, a, [onclick]') || lastAnchor;
+      clickable.click();
+    }
+  }
+
+  function renderHoverCard(anchorEl, forceRedraw) {
+    if (isCartPageVisible() || Date.now() < suppressUntil) {
+      hideCardImmediate();
+      return;
+    }
+    clearTimeout(hideTimer);
+    if (isOpen && !forceRedraw) return;
+
+    lastAnchor = anchorEl;
+    let card = document.getElementById('stapCartHoverCard');
+    if (!card) {
+      card = document.createElement('div');
+      card.id = 'stapCartHoverCard';
+      document.body.appendChild(card);
+      card.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+      card.addEventListener('mouseleave', () => {
+        hideTimer = setTimeout(hideCardImmediate, 200);
+      });
+    }
+
+    const { key, items } = getCartKeyAndItems();
+    if (!items.length) {
+      card.innerHTML =
+        '<div style="text-align:center;padding:6px 0 14px;font-size:13.5px;color:#64748B;">В корзине пока пусто</div>' +
+        '<button type="button" class="stap-hc-go-btn" id="stapHcGoCartBtn">Перейти в корзину</button>';
+    } else {
+      let totalQty = 0;
+      let totalSum = 0;
+      const rowsHtml = items.map((item, idx) => {
+        const qty = Number(item.qty) || 1;
+        const price = Number(item.price) || 0;
+        totalQty += qty;
+        totalSum += qty * price;
+        const title = (item.name || item.title || 'Товар') + (item.mem ? ' ' + item.mem : '');
+        return (
+          '<div class="stap-hc-item">' +
+            '<div style="min-width:0;flex:1;">' +
+              '<div class="stap-hc-title">' + title.replace(/</g, '&lt;') + '</div>' +
+              '<div class="stap-hc-sub">' + qty + ' × ' + formatRub(price) + '</div>' +
+            '</div>' +
+            '<button type="button" class="stap-hc-del" data-del-idx="' + idx + '" title="Убрать">×</button>' +
+          '</div>'
+        );
+      }).join('');
+
+      card.innerHTML =
+        '<div class="stap-hc-list">' + rowsHtml + '</div>' +
+        '<div class="stap-hc-sep"></div>' +
+        '<div class="stap-hc-total-row">' +
+          '<span>Итого, ' + totalQty + ' шт.</span>' +
+          '<span>' + formatRub(totalSum) + '</span>' +
+        '</div>' +
+        '<button type="button" class="stap-hc-go-btn" id="stapHcGoCartBtn">Перейти в корзину</button>';
+    }
+
+    const rect = anchorEl.getBoundingClientRect();
+    card.style.display = 'block';
+    const cardW = 348;
+    const leftPos = Math.max(12, Math.min(window.innerWidth - cardW - 12, rect.right - cardW));
+    card.style.top = (rect.bottom + 8) + 'px';
+    card.style.left = leftPos + 'px';
+    isOpen = true;
+
+    card.querySelectorAll('[data-del-idx]').forEach(delBtn => {
+      delBtn.onclick = function(e) {
+        e.stopPropagation();
+        const delIdx = parseInt(this.getAttribute('data-del-idx'), 10);
+        const cur = getCartKeyAndItems();
+        if (!isNaN(delIdx) && cur.items[delIdx]) {
+          cur.items.splice(delIdx, 1);
+          localStorage.setItem(cur.key, JSON.stringify(cur.items));
+          if (typeof window.updateCartBadge === 'function') window.updateCartBadge();
+          const newCount = cur.items.reduce((s, x) => s + (Number(x.qty) || 1), 0);
+          document.querySelectorAll('header a, header button, header div').forEach(el => {
+            if ((el.textContent || '').includes('Корзина')) {
+              const badge = el.querySelector('span, div');
+              if (badge && /^\d+$/.test((badge.textContent || '').trim())) {
+                badge.textContent = String(newCount);
+              }
+            }
+          });
+          renderHoverCard(anchorEl, true);
+        }
+      };
+    });
+
+    const goBtn = card.querySelector('#stapHcGoCartBtn');
+    if (goBtn) {
+      goBtn.onclick = function(e) {
+        e.stopPropagation();
+        triggerRealCartOpen();
+      };
+    }
+  }
+
+  function findCartBtnInHeader(target) {
+    if (!target || !target.closest) return null;
+    let el = target;
+    while (el && el !== document.body) {
+      const r = el.getBoundingClientRect();
+      const t = (el.textContent || '').trim();
+      if (r.top < 110 && r.width > 36 && r.width < 160 && t.includes('Корзина') && !t.includes('Избранное')) {
+        return el.closest('button, a, [onclick]') || el;
+      }
+      el = el.parentElement;
+    }
+    return null;
+  }
+
+  document.addEventListener('mouseover', function(e) {
+    if (window.innerWidth < 900 || isCartPageVisible() || Date.now() < suppressUntil) return;
+    const btn = findCartBtnInHeader(e.target);
+    if (btn) renderHoverCard(btn, false);
+  }, true);
+
+  document.addEventListener('mouseout', function(e) {
+    const btn = findCartBtnInHeader(e.target);
+    if (btn && (!e.relatedTarget || !btn.contains(e.relatedTarget))) {
+      hideTimer = setTimeout(hideCardImmediate, 200);
+    }
+  }, true);
+
+  document.addEventListener('click', function(e) {
+    const btn = findCartBtnInHeader(e.target);
+    if (btn) {
+      suppressUntil = Date.now() + 1000;
+      hideCardImmediate();
+    }
+  }, false);
+
+  const obs = new MutationObserver(() => {
+    if (isCartPageVisible()) hideCardImmediate();
+  });
+
+  window.addEventListener('DOMContentLoaded', () => {
+    obs.observe(document.body, { childList: true, subtree: true, attributes: true });
+  });
+})();
+</script>
 </body></html>
