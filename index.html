@@ -6132,7 +6132,7 @@ document.addEventListener('click', async function(e) {
     })();
 
     const payload = {
-      products: (() => { try { if (typeof products !== 'undefined' && Array.isArray(products) && products.length) return products; const p3 = JSON.parse(localStorage.getItem('stap_products_v3') || 'null'); if (Array.isArray(p3) && p3.length) return p3; const p2 = JSON.parse(localStorage.getItem('stap_products_v2') || 'null'); return Array.isArray(p2) ? p2 : []; } catch(e) { return []; } })(),
+      products: (() => { try { const p1 = JSON.parse(localStorage.getItem('stap_products') || 'null'); if (Array.isArray(p1) && p1.length) return p1; const p3 = JSON.parse(localStorage.getItem('stap_products_v3') || 'null'); if (Array.isArray(p3) && p3.length) return p3; const p2 = JSON.parse(localStorage.getItem('stap_products_v2') || 'null'); return Array.isArray(p2) ? p2 : []; } catch(e) { return []; } })(),
       cats: (typeof cats !== 'undefined' && Array.isArray(cats)) ? cats : [],
       stories: (typeof stories !== 'undefined' && Array.isArray(stories) && stories.length) ? stories : (Array.isArray(rawStories) ? rawStories : []),
       tradeIn: fullTradeIn,
@@ -8943,7 +8943,7 @@ window.saveTiffanyProduct = async function(prodId) {
 
     if (typeof products !== 'undefined') products = list;
     window.products = list;
-    try { localStorage.setItem('stap_products', JSON.stringify(list)); } catch (err) {}
+    try { localStorage.setItem('stap_products', JSON.stringify(list)); localStorage.setItem('stap_products_v2', JSON.stringify(list)); localStorage.setItem('stap_products_v3', JSON.stringify(list)); } catch (err) {}
     if (typeof renderCatalog === 'function') renderCatalog();
 
     const btn = document.getElementById('stapPeSaveBtn');
@@ -11268,7 +11268,7 @@ window.stapSaveAllNow = async function(btn) {
       if (data.updatedAt && data.updatedAt === prevStamp) return;
 
       if (Array.isArray(data.products) && data.products.length) {
-        localStorage.setItem('stap_products_v3', JSON.stringify(data.products));
+        localStorage.setItem('stap_products', JSON.stringify(data.products)); localStorage.setItem('stap_products_v3', JSON.stringify(data.products));
         localStorage.setItem('stap_products_v2', JSON.stringify(data.products));
       }
       if (Array.isArray(data.cats) && data.cats.length) {
